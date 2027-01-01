@@ -14,7 +14,7 @@ const over = (c, PATH, px, k) => { c.save(); c.globalCompositeOperation = 'hard-
 
 // ---- country names ----
 // A small picture of the world where each region has its own number tells which land lies under a letter.
-const Q = .4, GW = Math.round(MAP.W * Q), GH = Math.round(MAP.H * Q), IDS = MAP.R.map(r => r.id); let grid = null; const cells = {}, memo = {}, small = new Set();
+const Q = .4, GW = Math.round(MAP.W * Q), GH = Math.round(MAP.H * Q), IDS = MAP.R.map(r => r.id); let grid = null; const cells = {}, memo = {}, small = new Set(); (G.onMap ||= []).push(() => { IDS.length = 0; IDS.push(...MAP.R.map(r => r.id)); grid = null; for (const o of [cells, memo]) for (const k in o) delete o[k]; });
 const makeGrid = PATH => { const s = document.createElement('canvas'); s.width = GW; s.height = GH; const c = s.getContext('2d', { willReadFrequently: true }); c.setTransform(Q / 10, 0, 0, Q / 10, 0, 0); IDS.forEach((id, i) => { c.fillStyle = `rgb(${i + 1},0,0)`; c.fill(PATH[id]); }); const d = c.getImageData(0, 0, GW, GH).data; grid = new Uint8Array(GW * GH); for (let i = 0; i < grid.length; i++) if (d[i * 4 + 3] > 250) { grid[i] = d[i * 4]; (cells[grid[i]] ||= []).push(i); } };
 // The biggest place for a name of len letters on this land: [x, y, angle, height of a letter, map units]
 const place = (ids, len) => { const key = ids.join() + len; if (key in memo) return memo[key]; const on = new Uint8Array(256), C = []; for (const id of ids) { const i = IDS.indexOf(id) + 1; on[i] = 1; const a = cells[i] || []; for (const q of a) C.push(q); } let best = null, top = 3 * Q; const step = Math.max(1, C.length / 70), wide = .78;

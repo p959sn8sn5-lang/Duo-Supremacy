@@ -14,7 +14,7 @@ const fill = s => { tags(); if (!s.cw) s.cw = { w: [], done: {}, plot: [], ask: 
 // Each great power has one spare country, 'xGER' and so on. It can be looked up by name but is in no list until it is alive.
 const tag = n => 'x' + n, T36 = {}, tags = () => { for (const n of G.PID) if (!T36[tag(n)]) { T36[tag(n)] = n; Object.defineProperty(NEWN, tag(n), { enumerable: false, get: () => [S() && C() && C().names[tag(n)] || 'Rebels', [], 'aut'] }); } }; tags();
 { const old = globalThis.ARTICLE; globalThis.ARTICLE = n => T36[n] ? true : old ? old(n) : null; }
-const of = t => T36[t] || null, foe = (n, c) => T36[c] == n || T36[n] == c, ADJ = { dem: 'democratic', com: 'communist', fas: 'fascist', aut: 'army', mon: 'royalist' };
+const of = t => T36[t] || null, foe = (n, c) => T36[c] == n || T36[n] == c, ADJ1 = { dem: 'democratic', com: 'communist', fas: 'fascist', aut: 'army', mon: 'royalist' }, ADJ = new Proxy(ADJ1, { get: (o, g) => G.age() < 5 ? OLDGOVS[g] && OLDGOVS[g][1] : o[g] }); // old words before 1936
 const title = (n, g) => `${POWERS[n].adj} ${{ dem: 'Free State', com: 'People’s Republic', fas: 'National State', aut: 'Military Council', mon: 'Kingdom' }[g]}`;
 const color = t => { const n = T36[t]; if (!n || !S() || !S().n[t]) return null; return { dem: '#6f9fd8', com: '#c8525c', fas: '#a87a48', aut: '#a3a768', mon: '#a383cc' }[POL.gov(t)]; };
 const war = n => C() ? C().w.find(w => w.n == n || w.map && tag(w.n) == n) : null, reb = t => !!(T36[t] && C() && war(t));

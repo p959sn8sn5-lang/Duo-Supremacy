@@ -14,8 +14,8 @@ globalThis.MARKET = { // all the numbers to tune
   civil: .12, ships: .1, motor: 40, // oil for one unit of output and of navy, and the years in which cars and lorries add as much again. Electric cars bring it down after 2005
   idle: .15, steelHurt: .6, hungerMen: .55, hungerSta: 3.2 };
 G.mk = (() => {
-const { N, RM, clamp, sum, isP, powers, alive, atWar, enemies, allied, boss, the, The, rn } = G, M = MARKET, GK = ['o', 's', 'f'], S = () => G.S, me = () => G.S.me, yr = () => G.year();
-const IND0 = {}; for (const r of MAP.R) IND0[r.id] = r.ind;
+const { N, RM, clamp, sum, isP, powers, alive, atWar, enemies, allied, boss, the, The, rn } = G, M = MARKET, GK = ['o', 's', 'f'], S = () => G.S, me = () => G.S.me, yr = () => Math.max(1936, G.year());
+const IND0 = {}; for (const r of MAP.R) IND0[r.id] = r.ind; const first = { ...IND0 }, base = old => { Object.assign(IND0, first); if (old) for (const r of MAP.R) IND0[r.id] = r.ind * 1.5; };
 // pol: the player's choice for each good (auto, stock, even, sell). no: who refuses to trade with whom. rs: reserves. p: price against normal. k: what counts as normal. h: short harvests and the like.
 const X = () => { const s = S(); return s.mk ||= { pol: { o: 'auto', s: 'auto', f: 'auto' }, no: {}, rs: {}, n: {}, p: { o: 1, s: 1, f: 1 }, k: {}, hi: { o: [], s: [], f: [] }, h: {}, w: {}, say: {}, hun: {}, ev: s.day, sd: (s.seed0 || s.seed || 1) | 0, oil: 0 }; };
 const hash = s => { let h = X().sd; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
@@ -24,7 +24,7 @@ let own = {}, pal = {}; const dm = {}, regs = n => own[n] || [], friend = (a, b)
 let raw = 0, C = null, CS = null; // C: what the last count found. It is not saved, `calc` makes it again.
 
 // ---------- what a country makes and needs ----------
-const harvest = id => { const y = Math.floor(yr() + .35), h = X().h[id]; return (.86 + .28 * hash(id + y)) * (.95 + .1 * hash('all' + y)) * (h && h[0] > S().day ? h[1] : 1); };
+const harvest = id => { const y = Math.floor(G.year() + .35), h = X().h[id]; return (.86 + .28 * hash(id + y)) * (.95 + .1 * hash('all' + y)) * (h && h[0] > S().day ? h[1] : 1); };
 const works = id => { const R = S().r[id]; return S().bat[id] ? .15 : R.raz ? .3 : 1; };
 // How much industry grew since 1936: in a country, or in the whole world. Mines and mills grow along.
 let gr = {}; const grow = (n, id) => { const v = gr[n] ??= (() => { const l = n == '*' ? MAP.R.map(r => r.id) : regs(n); return clamp(sum(l.map(id => S().r[id].ind)) / (sum(l.map(id => IND0[id])) || 1), .1, 60); })(); return !id || IND0[id] < .2 ? v : Math.min(v, v * .5 + .5 * clamp(S().r[id].ind / IND0[id], 0, 60)); };
@@ -143,6 +143,6 @@ const men0 = G.pol.men; G.pol.men = n => men0(n) * (on(n) && S().mk.n[n].f < 1 ?
 const tick0 = G.su.tick; G.su.tick = () => { tick0(); if (S().day % 10 == 8 || !S().mk) step(); };
 const month0 = G.mn.month; G.mn.month = () => { month0(); if (!S().over) month(); };
 const about0 = G.sm.MO.trade.d; G.sm.MO.trade.d = m => about0(m) + ' Goods cost a tenth less, and nobody may refuse to trade.';
-return { X, now, calc, step, count: n => now().c[n], policy, minister, set: (g, p) => { X().pol[g] = p; C = null; calc(); }, cap, held, short, ban, lift, refuses, grip, between, danger: (n, z) => { now(); return danger(n, z); }, shut, GATE, reason: g => { now(); return reason(g); }, price: g => X().p[g], money: n => on(n) ? S().mk.n[n].b || 0 : 0, idle: n => on(n) && isP(n) ? M.idle * (1 - (S().mk.n[n].q ?? 1)) : 0, steel, EV, GK,
+return { base, X, now, calc, step, count: n => now().c[n], policy, minister, set: (g, p) => { X().pol[g] = p; C = null; calc(); }, cap, held, short, ban, lift, refuses, grip, between, danger: (n, z) => { now(); return danger(n, z); }, shut, GATE, reason: g => { now(); return reason(g); }, price: g => X().p[g], money: n => on(n) ? S().mk.n[n].b || 0 : 0, idle: n => on(n) && isP(n) ? M.idle * (1 - (S().mk.n[n].q ?? 1)) : 0, steel, EV, GK,
   hurt: (id, days, f) => { X().h[id] = [S().day + days, f, S().day]; } }; // for other parts: a region's harvest drops to f for some days
 })();

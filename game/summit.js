@@ -131,9 +131,10 @@ const deals = n => { // computer powers look for votes
   const sec = G.rnd() < .7; for (const cl of tries) if (G.ai.offer({ a: n, b: o, cl, sec })) return;
   if (N(n).inf > 30 && o != me()) lobby(n, o, m.id, d);
 };
-// More than half of the world's political points for ten years wins the game.
+// More than half of the world's political points for ten years wins the game. In a game that starts in ancient times this counts from 1800: before that nobody can lead a world they can't reach.
+const early = () => !!G.off && G.age() < 4;
 const lead = () => {
-  const k = M(), v = voters(), top = v.map(n => [n, shareOf(n)]).sort((a, b) => b[1] - a[1]).map(x => x[0])[0]; if (!top || v.length < 2 || S().over) return;
+  const k = M(), v = voters(), top = v.map(n => [n, shareOf(n)]).sort((a, b) => b[1] - a[1]).map(x => x[0])[0]; if (!top || v.length < 2 || S().over || early()) return;
   if (shareOf(top) > .5) { if (k.lead != top) { k.lead = top; k.lm = 0; } k.lm++; if (k.lm == 1 || k.lm == 60 || k.lm == 108) { if ((k.said || {})[top + k.lm] == null || S().day - k.said[top + k.lm] > 900) { (k.said = k.said || {})[top + k.lm] = S().day; G.stop({ k: 'lead', n: top, left: WIN - k.lm }); } for (const p of v) if (p != top) { N(p).base[top] = (N(p).base[top] || 0) - 6; G.addOp(p, top, -6); } }
     if (k.lm >= WIN) { S().over = { win: top == me() ? 1 : 0, pol: 1, by: top, d: S().day }; S().q = []; G.story(`${The(top)} held most of the world’s political points for ten years and leads the world.`); G.onOver && G.onOver(); } }
   else if (k.lm > 0) { k.lm = Math.max(0, k.lm - 2); if (!k.lm) k.lead = null; }
@@ -149,6 +150,6 @@ const voteText = (x, old) => { const m = find(x); return `${dir(x) > 0 ? 'yes' :
 const upset = c => { const m = find(c.x); return m ? voters().filter(p => p != c.from && p != c.to && lean(p, m) * dir(c.x) < -40) : []; };
 const prod = n => rule('sanction', n) ? .8 : rule('trade') ? 1.06 : 1;
 const unit = () => rule('disarm') ? 1.25 : 1;
-G.sm = { YEARS, WIN, ASK, LOBBY, MO, fill, voters, rule, title, about, base, lean, say, weight, find, dir, pledged, ideas, mine, propose, lobby, lobbyGain, vote, apply, end, exposed, attack, tick, month, worth, wishes, voteText, upset, prod, unit, shareOf, followers, lends, FULL, call };
+G.sm = { early, YEARS, WIN, ASK, LOBBY, MO, fill, voters, rule, title, about, base, lean, say, weight, find, dir, pledged, ideas, mine, propose, lobby, lobbyGain, vote, apply, end, exposed, attack, tick, month, worth, wishes, voteText, upset, prod, unit, shareOf, followers, lends, FULL, call };
 if (G.S) fill(G.S);
 }

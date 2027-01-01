@@ -3,6 +3,12 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 6, d: '1 January 2027', t: 'The ancient world', l: [
+    ['Start in 336 BC', 'A new game now begins with Rome, Carthage, Macedon, Athens, Sparta, Persia, Egypt, Magadha, Qin or Gaul, on an old map with its own history paths. 1936, 1950, 2000 and 2040 are still there.'],
+    ['One game, every age', 'Play from hoplites and war elephants through knights, sailing ships and tanks to the stars. Years pass quicker in old times. New powers such as the Franks, the Norse and the Ottomans rise when their time comes.'],
+    ['Every age looks its own', 'Armies, ships, buildings, wonders, newspapers and rulers change with the centuries.'],
+    ['Leave the year to chance', 'Pick Random and the game draws a starting year, earlier ones a little more often.'],
+    ['Leading the world takes ships', 'In an ancient game, political points count towards a win from the year 1800.']] },
   { n: 5, d: '1 January 2027', t: 'Know your nation', l: [
     ['Your nation at a glance', 'The Nation tab shows your numbers, your place in the world and how close you are to each way to win. It was called Home before. Factories and generals are under Orders, on the same tab.'],
     ['Generals keep guards at home', 'They no longer empty your own regions to fight far away.'],

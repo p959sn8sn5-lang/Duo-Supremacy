@@ -14,8 +14,8 @@ const b36 = (v, w) => Math.max(0, Math.round(v)).toString(36).padStart(w, '0').s
 const num = (h, n) => { let i = h.N.indexOf(n); if (i < 0) i = h.N.push(n) - 1; return ABC[i] || ABC[0]; };
 const land = h => h.R.map(id => num(h, S().r[id] ? S().r[id].c : '-')).join('');
 const ties = h => Object.keys(S().n).filter(n => G.boss(n) && alive(n)).map(n => num(h, n) + num(h, G.boss(n))).join('');
-const make = () => { const s = S(), old = !(s.hb && s.hb.raw) && s.day > 40, h = s.hb = { v: 1, id: Math.random().toString(36).slice(2, 9), R: MAP.R.map(r => r.id), N: [], d0: s.day, b: '', pb: '', m: [], i: {}, iy: 0, p: [], n: {}, f: {}, a: {} };
-  if (old) { h.old = s.day; h.d0 = 0; h.b = h.R.map(id => num(h, G.RM[id].o)).join(''); for (const e of s.story) page(e.t, e.d, 1); } else { h.b = land(h); h.pb = ties(h); }
+const make = () => { const s = S(), old = !(s.hb && s.hb.raw) && s.day - (G.t0 || 0) > 40, h = s.hb = { v: 1, id: Math.random().toString(36).slice(2, 9), R: MAP.R.map(r => r.id), N: [], d0: G.off ? G.t0 : s.day, b: '', pb: '', m: [], i: {}, iy: 0, p: [], n: {}, f: {}, a: {} };
+  if (old) { h.old = s.day; h.d0 = G.t0 || 0; h.b = h.R.map(id => num(h, G.RM[id].o)).join(''); for (const e of s.story) page(e.t, e.d, 1); } else { h.b = land(h); h.pb = ties(h); }
   h.L = h.b; h.P = h.pb; if (old) snap(); names(); meet(); return h; };
 const hb = () => { const s = S(); if (!s) return null; return s.hb && s.hb.v ? s.hb : make(); };
 // Write down what changed since last time.
@@ -29,7 +29,7 @@ const film = h => { const un = s => h.N[ABC.indexOf(s)], tie = s => { const o = 
 // Countries can change their name on the way. nl: {country: [[day, name, name with "the"], ...]}, only for those that did.
 const names = () => { const h = hb(), o = h.nl ||= {}, w = h.nn ||= {}; for (const n of new Set([...G.PID, me()])) { const t = nm(n); if (w[n] && w[n] != t) (o[n] ||= [[h.d0, w[n], w[n + '_']]]).push([S().day, t, the(n)]); w[n] = t; w[n + '_'] = the(n); } };
 const nameAt = (h, n, d, art) => { const l = h.nl && h.nl[n]; if (!l) return null; let x = l[0]; for (const q of l) if (q[0] <= d) x = q; return x[art ? 2 : 1]; };
-const census = () => { const h = hb(), y = G.date().getUTCFullYear(), v = {}; let all = 0; for (const n of Object.keys(S().n)) if (alive(n)) { const k = G.boss(n) || n, x = isP(n) ? G.output(n) : G.indOf(n) * .3; all += x; v[k] = (v[k] || 0) + x; } if (!h.iy) h.iy = y; const at = (y - h.iy) * 2; for (const n of new Set([...G.PID, me()])) { const s = (h.i[n] || '').padEnd(at, '0'); if (s.length > at) continue; if (h.i[n] || v[n]) h.i[n] = s + b36((v[n] || 0) / (all || 1) * 1000, 2); } };
+const census = () => { const h = hb(), y = G.off ? Math.floor(G.year()) : G.date().getUTCFullYear(), v = {}; let all = 0; for (const n of Object.keys(S().n)) if (alive(n)) { const k = G.boss(n) || n, x = isP(n) ? G.output(n) : G.indOf(n) * .3; all += x; v[k] = (v[k] || 0) + x; } if (!h.iy) h.iy = y; const at = (y - h.iy) * 2; for (const n of new Set([...G.PID, me()])) { const s = (h.i[n] || '').padEnd(at, '0'); if (s.length > at) continue; if (h.i[n] || v[n]) h.i[n] = s + b36((v[n] || 0) / (all || 1) * 1000, 2); } };
 const tick = mon => { const s = S(); names(); snap(); if (mon == 0 || !hb().iy) census(); watch(); };
 
 // ---------- big moments ----------
@@ -111,7 +111,7 @@ const watch = () => { const h = hb(), m = me(), f = h.f, foes = G.enemies(m), o 
   if (f.war == null) f.war = h.old || h.d0; if (foes.length) f.war = S().day; if (foes.filter(isP).length > 3) f.four ||= S().day; else if (S().day - (f.four || 0) < 366) delete f.four;
   if (isP(m) && G.homeLost(m) > .333) f.low = 1; (f.gov ||= {})[gov()] = 1; if (o.inv) { f.inv = 1; const v = o.inv.hero || {}, k = Object.keys(v).sort((a, b) => v[b] - v[a])[0]; if (k) f.hero = v[m] == v[k] ? m : k; } if (o.b) f.beast = 1; if (o.mine != null && o.mine != f.mine) { if (f.mine != null && o.mine > 0) h.n.dis = (h.n.dis || 0) + 1; f.mine = o.mine; }
   if (won()) { const w = store()._w ||= {}; if (!w[m]) { w[m] = 1; keep(); } }
-  const got = []; for (const k in FEATS) if (!store()[k]) { let y = false; try { y = FEATS[k].ok(); } catch {} if (y) { store()[k] = { n: m, d: S().day }; got.push(k); } } if (got.length) { h.a = store(); (h.got ||= []).push(...got); keep(); G.onFeat && G.onFeat(got); } return got; };
+  const got = []; for (const k in FEATS) if (!store()[k]) { let y = false; try { y = FEATS[k].ok(); } catch {} if (y) { store()[k] = { n: m, d: S().day, ...(G.off ? { y: G.yn() } : {}) }; got.push(k); } } if (got.length) { h.a = store(); (h.got ||= []).push(...got); keep(); G.onFeat && G.onFeat(got); } return got; };
 // Called when a battle ends in the player's favour while defending.
 const held = (id, won1, B) => { if (S() && !won1 && B && B.fought && S().r[id].c == me() && B.an != me()) { const h = hb(); h.n.held = (h.n.held || 0) + 1; } };
 const finish = () => { names(); snap(); watch(); };

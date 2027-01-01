@@ -74,7 +74,7 @@ const event = n => {
   const l = Object.keys(EV).filter(id => S().day - (k.seen[id] ?? -9e9) > (id == 'mvote' ? 60 : 900)).map(id => ({ id, c: EV[id].on() })).filter(x => x.c); if (!l.length) return; const e = l.find(x => x.id == 'mvote') || G.pick(l); k.ev = S().day; k.seen[e.id] = S().day; G.stop({ k: 'event', id: e.id, c: e.c }); };
 
 // ---------- every month ----------
-const cap = m => 2 + G.regs(m).length + G.indOf(m) * 1.3 + POL.size(m) * 1.5 + (G.year() - 1936) * .06;
+const cap = m => 2 + G.regs(m).length + G.indOf(m) * 1.3 + POL.size(m) * 1.5 + Math.max(0, G.year() - 1936) * .06;
 const month = () => {
   const s = S(), D = M().d;
   for (const m in D) for (const n in D[m]) { // deals end when the friendship does

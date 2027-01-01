@@ -4,17 +4,31 @@ globalThis.G = (() => {
 const RM = {}; MAP.R.forEach(r => RM[r.id] = r);
 const PID = Object.keys(POWERS);
 let S = null;
-const G = { RM, PID, get S() { return S; } };
+const G = { RM, PID, get S() { return S; }, get off() { return OFF; } };
 
 // ---------- small helpers ----------
 const rnd = () => { let t = S.seed = (S.seed + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pick = a => a[Math.floor(rnd() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sum = a => a.reduce((x, y) => x + y, 0);
-const date = (d = S.day) => new Date(Date.UTC(1936, 0, 1 + d));
-const year = (d = S.day) => 1936 + d / 365.25;
+// The clock. A world may begin on a later day of the count (G.off is the day that is 1 January 1936), and may run through old times faster: cal is
+// a list of [first year, calendar days in one game day] up to 1936. G.date and G.year count game days and give months and seasons. G.cy, G.dateText and G.yt give the calendar.
+let OFF = 0, cal = null, life = null;
+const steps = (l, max) => { const o = []; let d = 0; for (let i = l.length - 2; i >= 0; i--) { const r = Math.min(max, l[i][1]), a = l[i][0], b = l[i + 1][0]; o.push({ r, b, y: a, len: (b - a) * 365.25 / l[i][1], top: 0 }); } let top = 1936; for (const s of o) { s.d1 = -d; d += s.len; s.d0 = -d; s.top = top; top -= s.len * s.r / 365.25; } return o; };
+const setCal = (l, off = 0) => { cal = l ? steps(l, 1e9) : null; life = l ? steps(l, 12) : null; OFF = off; };
+const back = (t, e) => { for (const s of t) if (e > s.d0) return s.top - (s.d1 - e) * s.r / 365.25; const s = t[t.length - 1]; return s.top - (s.d1 - e) * s.r / 365.25; };
+const span = l => Math.round(steps(l, 1e9).reduce((a, s) => a + s.len, 0));
+const date = (d = S ? S.day : G.t0 || 0) => new Date(Date.UTC(1936, 0, 1 + d - OFF));
+const year = (d = S ? S.day : G.t0 || 0) => 1936 + (d - OFF) / 365.25; // in game years of 365 days, also before 1936
+const cy = (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? back(cal, d - OFF) : year(d); // on the calendar
+const dayAt = y => { if (!cal || y >= 1936) return Math.round((y - 1936) * 365.25) + OFF; for (const s of cal) if (y >= s.y) return Math.round(s.d1 - (s.b - y) * 365.25 / s.r) + OFF; return Math.round(cal[cal.length - 1].d0) + OFF; };
+const lin = y => !cal || y >= 1936 ? y : year(dayAt(y)), unlin = y => !cal || y >= 1936 ? y : cy((y - 1936) * 365.25 + OFF); // a calendar year in game years, and back
+const lifeAt = (d = S ? S.day : G.t0 || 0) => life && d < OFF ? back(life, d - OFF) : 1936 + (d - OFF) / 365.25;                         // people grow old at most 12 times faster
+const rate = (d = S ? S.day : G.t0 || 0) => { if (!cal || d >= OFF) return 1; for (const s of cal) if (d - OFF > s.d0) return s.r; return cal[cal.length - 1].r; };
+const yt = y => { y = Math.floor(y); return y < 1 ? 1 - y + ' BC' : '' + y; };
+const age = () => cal ? S && S.ag || 1 : 5;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const dateText = (d = S.day) => { const t = date(d); return t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear(); };
+const dateText = (d = S ? S.day : G.t0 || 0) => { if (cal && d < OFF) { const y = cy(d); return MONTHS[Math.min(11, Math.floor((y - Math.floor(y)) * 12))] + ' ' + yt(y); } const t = date(d); return t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear(); };
 const isP = n => !!POWERS[n];
 const nm = n => isP(n) ? POWERS[n].name : MINORS[n] ? MINORS[n][0] : NEWN[n] ? NEWN[n][0] : n;
 const the = n => ((globalThis.ARTICLE && ARTICLE(n)) ?? (n == 'USA' || n == 'SOV' || n == 'NED' || n == 'BAL' || n == 'CAR' || n == 'PRU' || /^(PHL|SML|SAH|EQT|WAU|EAF)$/.test(n)) ? 'the ' : '') + nm(n);
@@ -405,7 +419,7 @@ const spy = (n, o) => { if (N(n).inf < spyCost) return null; N(n).inf -= spyCost
 
 // ---------- time ----------
 const day = () => {
-  S.day++;
+  S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; }
   const d = date(), dom = d.getUTCDate(), mon = d.getUTCMonth();
   // production, every day
   for (const n of powers()) {
@@ -437,7 +451,7 @@ const month = mon => {
     for (const o of powers()) if (o != n) { const b = P.base[o] || 0, v = op(n, o); P.op[o] = v + clamp(b - v, -1, 1) * .7; const t = tr(n, o); P.tr[o] = t + clamp(50 - t, -1, 1) * .5; if (shareFoe(n, o)) { addOp(n, o, 1.2); P.base[o] = Math.min(60, b + .6); } if (atWar(n, o)) { addOp(n, o, -2); P.base[o] = Math.max(-80, b - .6); } }
   }
   // partisans in China, winter in Russia
-  for (const r of MAP.R) { const R = S.r[r.id]; if (N('CHN').alive && isCore(r.id, 'CHN') && R.o == 'CHN' && R.c != 'CHN' && atWar(R.c, 'CHN') && rnd() < .22) { const u = R.st[R.c]; if (u && u[0] > 1) { u[0]--; if (R.c == me()) news(`Partisans in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['CHN']); } } if (isCore(r.id, 'SOV') && (G.we ? G.we.frost(r.id) : winter()) && alive('SOV')) for (const n of Object.keys(R.st)) if (atWar(n, 'SOV') && R.st[n][0] > 1 && rnd() < .35) { R.st[n][0]--; if (n == me()) news(`Winter in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['SOV']); } }
+  for (const r of MAP.R) { const R = S.r[r.id]; if (alive('CHN') && isCore(r.id, 'CHN') && R.o == 'CHN' && R.c != 'CHN' && atWar(R.c, 'CHN') && rnd() < .22) { const u = R.st[R.c]; if (u && u[0] > 1) { u[0]--; if (R.c == me()) news(`Partisans in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['CHN']); } } if (isCore(r.id, 'SOV') && (G.we ? G.we.frost(r.id) : winter()) && alive('SOV')) for (const n of Object.keys(R.st)) if (atWar(n, 'SOV') && R.st[n][0] > 1 && rnd() < .35) { R.st[n][0]--; if (n == me()) news(`Winter in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['SOV']); } }
   // treaties
   for (const t of T()) {
     for (const c of t.cl) if (live(c)) {
@@ -454,7 +468,7 @@ const month = mon => {
   peaceFooting(me());
   if (G.ai) G.ai.month(mon);
   G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon); if (G.cw) { G.cw.month(); G.nk.month(); } if (S.over) return; if (G.cm) G.cm.month(); if (G.pc) G.pc.month(); if (G.gl) G.gl.month();
-  const y = date().getUTCFullYear(); if (mon == 0 && S.day > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
+  const y = date().getUTCFullYear(); if (mon == 0 && S.day - (cal ? G.t0 : 0) > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
 };
 // Factories switch to the army until the war is over. Offered when the generals take over the defence.
 const warFooting = n => { const P = N(n); if (!P.w0) P.w0 = P.w.slice(); P.w = [6, 1, 2, P.w[3] ? 1 : 0, 0, P.w[5] ? 1 : 0]; }, peaceFooting = n => { const P = N(n); if (P.w0 && atPeace(n)) { P.w = P.w0; delete P.w0; } };
@@ -465,17 +479,17 @@ const pace = () => { const n = me(); if (atPeace(n)) return 30; if (enemies(n).s
 
 // ---------- new game and saving ----------
 const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
-  S = { v: 1, seed, day: G.t0 || 0, me: player, ten: 10, uid: 0, r: {}, n: {}, war: [], tru: {}, tre: [], mv: [], bat: {}, q: [], log: [], story: [], gen: 0, over: null, offer: -60 };
+  S = { v: 1, seed, day: G.t0 || 0, me: player, ten: 10, uid: 0, r: {}, n: {}, war: [], tru: {}, tre: [], mv: [], bat: {}, q: [], log: [], story: [], gen: 0, over: null, offer: (cal ? G.t0 : 0) - 60, ...(cal ? { ag: 1, sea: 1 } : {}) };
   for (const r of MAP.R) S.r[r.id] = { o: r.o, c: r.o, ind: r.ind, st: {} };
   for (const n of PID) { const P = POWERS[n]; S.n[n] = { alive: 1, inf: 30, mp: P.mp, w: P.make.slice(), pr: [0, 0, 0, 0, 0, 0], navy: P.navy, mus: P.cap, op: {}, tr: {}, base: {}, pup: null, aims: P.aims.map(a => ({ x: a[0], y: a[1] + (rnd() - .4) * 1.1, w: a[2], how: a[3], off: rnd() < .14 })) }; for (const id in P.army) S.r[id].st[n] = P.army[id].slice(); }
   for (const n in MINORS) { S.n[n] = { alive: 1, loy: {}, pup: null }; const rs = regs(n), big = rs.slice().sort((a, b) => RM[b].ind + RM[b].mp - RM[a].ind - RM[a].mp)[0]; for (const id of rs) S.r[id].st[n] = id == big ? [Math.max(1, MINORS[n][1] - (rs.length - 1)), 0, MINORS[n][2], 0] : [1, 0, 0, 0]; }
   for (const k in OPINIONS) { const [a, b] = k.split('-'), v = OPINIONS[k]; N(a).op[b] = N(a).base[b] = v[0]; N(b).op[a] = N(b).base[a] = v[1]; }
-  for (const [a, b, k, y] of TREATIES36) T().push({ id: ++S.uid, a, b, sec: false, d: 0, known: [], cl: [{ k, from: a, to: b, until: y ? Math.round((y - 1936) * 365.25) : 0 }] });
+  for (const [a, b, k, y] of TREATIES36) T().push({ id: ++S.uid, a, b, sec: false, d: cal ? S.day : 0, known: [], cl: [{ k, from: a, to: b, until: y ? dayAt(y) : 0 }] });
   G.pol.fill(S); G.sm.fill(S); G.hi.fill(S); G.mn.fill(S); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); if (!G.t0 && S.n.ETH) { S.war.push({ a: 'ITA', b: 'ETH', d: 0 }); news('Italy is already fighting in Ethiopia.', 'war', ['ITA', 'ETH']); }
   return S;
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

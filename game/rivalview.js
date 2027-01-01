@@ -2,7 +2,7 @@
 'use strict';
 globalThis.RV = (() => {
 const S = () => G.S, me = () => S().me, R = G.rv, { The, the, nm } = G; let U = null;
-const year = d => G.date(d).getUTCFullYear(), dots = v => { const n = Math.max(1, Math.min(4, Math.round(Math.abs(v) / 12))); return `<b class="${v > 0 ? 'bad' : 'good'}" style="white-space:nowrap;flex:none" aria-label="${n} of 4">${'●'.repeat(n)}<span style="opacity:.25">${'●'.repeat(4 - n)}</span></b>`; };
+const year = d => G.yn(d), dots = v => { const n = Math.max(1, Math.min(4, Math.round(Math.abs(v) / 12))); return `<b class="${v > 0 ? 'bad' : 'good'}" style="white-space:nowrap;flex:none" aria-label="${n} of 4">${'●'.repeat(n)}<span style="opacity:.25">${'●'.repeat(4 - n)}</span></b>`; };
 const line = (e, n, o) => `<div class="row sm" style="margin-top:5px;gap:10px"><span>${R.grudgeText(e, n, o)}${e.d != null && e.d > 30 ? ` <span class="dim">${year(e.d)}</span>` : ''}</span>${dots(e.v)}</div>`;
 const mood = (n, m) => { const v = R.spite(n, m), g = R.hate(n, m); return v == -99 ? '' : v > R.LEVEL[R.level()].hate + 20 ? '<b class="bad">Working against you</b>' : v > R.LEVEL[R.level()].hate ? '<b class="hi">Looking for a chance to hurt you</b>' : g < -12 ? '<b class="good">Grateful to you</b>' : '<span class="dim">Not working against you</span>'; };
 // on the page of a power

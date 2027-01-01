@@ -33,9 +33,9 @@ globalThis.CSKILL = {
 globalThis.CRULE = { base: .03, xp: [0, 4, 12, 26, 48], kmd: 600, slots: 3, machines: 2060 }; // base: bonus per star. xp: points for each star. kmd: how far they travel in a day
 G.cm = (() => {
 const { RM, N, clamp, sum, rn, isP } = G, S = () => G.S, me = () => G.S.me, { the, The } = G, R = CRULE, K = CSKILL;
-const M = () => S().cm, yr = () => G.year(), age = c => Math.floor(yr() - c.b), roll = () => { const s = M(); s.rs = s.rs + 0x6D2B79F5 | 0; let t = s.rs; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pick = a => a[Math.floor(roll() * a.length)];
+const M = () => S().cm, yr = () => G.lifeAt(), age = c => Math.floor(yr() - c.b), roll = () => { const s = M(); s.rs = s.rs + 0x6D2B79F5 | 0; let t = s.rs; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pick = a => a[Math.floor(roll() * a.length)];
 const hosts = () => [...new Set([...G.powers(), ...(G.alive(me()) ? [me()] : [])])], of = (n, t) => M().l.filter(c => c.n == n && (!t || c.t == t)), get = id => M().l.find(c => c.id == id);
-const ADJ = {}; for (const r of MAP.R) ADJ[r.id] = new Set([...r.n, ...r.s]);
+const ADJ = {}, seas = () => { for (const r of MAP.R) ADJ[r.id] = new Set([...r.n, ...r.s]); }; seas();
 const title = c => c.ai ? 'Battle mind' : c.t == 'sea' ? c.lv > 4 ? 'Grand Admiral' : 'Admiral' : c.lv > 4 ? 'Marshal' : 'General', full = c => `${title(c)} ${c.nm}`, stars = c => '★'.repeat(c.lv);
 const fit = c => !(c.hurt > S().day) && !c.go;
 // ---------- who is there ----------
@@ -111,7 +111,7 @@ const month = () => {
   for (const p of m.pow.slice()) { if (!G.alive(p.c.n)) m.pow = m.pow.filter(x => x != p); else if (!G.atWar(p.c.n, p.by)) { m.pow = m.pow.filter(x => x != p); m.past = m.past.filter(x => !(x.nm == p.c.nm && x.n == p.c.n && x.why == 'taken')); delete p.c.go; delete p.c.man; delete p.c.hurt; if (of(p.c.n, p.c.t).length <= slots(p.c.n, p.c.t)) { join(p.c); if (p.c.n == me()) G.news(`${full(p.c)} comes home from captivity.`, 'good', [me()]); } } }
   for (const c of m.l.slice()) { if (c.ai || !m.l.includes(c)) continue; const a = age(c); if (a > 60 && roll() < .0005 * Math.pow(1.11, a - 60)) lose(c, 'died'); else if (a > 66 && (G.atPeace(c.n) ? roll() < .03 : a > 74 && roll() < .04)) lose(c, 'old'); }
   for (const n of H) { const wait = s.q.some(q => q.k == 'cdr'); for (const t of ['land', 'sea']) if (of(n, t).length < slots(n, t) && !(n == me() && wait) && (n == me() || roll() < .5)) { const c = join(make(n, t)); if (n == me()) G.news(`${full(c)} takes a command.`, 'good', [n]); } staff(n); } };
-const look = c => ({ s: c.s, f: c.f, age: clamp(yr() - c.b, 30, 84), look: c.lk, gov: 'aut', year: yr(), tint: POWERS[c.n] ? POWERS[c.n].color : '#5b6e75', mood: c.n == me() ? .15 : G.atWar(c.n, me()) ? -.6 : 0 });
-return { fill, of, get, age, title, full, stars, fit, slots, make, mul, sea, lead, ofFleet, vs, post, staff, ended, seaEnded, lose, choose, learn, tick, month, look, hosts, ready, spare, WHY, near: (n, id) => lead(n, id, 'd') };
+const look = c => ({ s: c.s, f: c.f, age: clamp(yr() - c.b, 30, 84), look: c.lk, gov: 'aut', year: G.cy(), ...(G.off ? { fam: G.old.FAM[c.n] } : {}), tint: POWERS[c.n] ? POWERS[c.n].color : '#5b6e75', mood: c.n == me() ? .15 : G.atWar(c.n, me()) ? -.6 : 0 });
+return { seas, fill, of, get, age, title, full, stars, fit, slots, make, mul, sea, lead, ofFleet, vs, post, staff, ended, seaEnded, lose, choose, learn, tick, month, look, hosts, ready, spare, WHY, near: (n, id) => lead(n, id, 'd') };
 })();
 if (G.S) G.cm.fill(G.S);
