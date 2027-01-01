@@ -57,7 +57,7 @@ const setGov = (n, g, how = '') => {
   if (n != S().me && G.isP(n) && !G.boss(n)) G.stop({ k: 'news', title: `New government in ${the(n)}`, text: `${t} ${leader(n)} takes power.`, who: [n], ru: 1 });
 };
 // Spread your own politics in another country.
-const spreadCost = o => (G.isP(o) ? 15 : 10) * (G.sm.rule('quiet') ? 2 : 1), size = m => 1 + (G.sum(G.regs(m).map(id => G.RM[id].ind)) > 1.5 ? 1 : 0) + (G.sum(G.regs(m).map(id => G.RM[id].mp)) > 4.5 ? 1 : 0);
+const spreadCost = o => (G.isP(o) ? 15 : 10) * (G.sm.rule('quiet') ? 2 : 1), size = m => G.kept ? G.keep('size', m, size0) : size0(m), size0 = m => 1 + (G.sum(G.regs(m).map(id => G.RM[id].ind)) > 1.5 ? 1 : 0) + (G.sum(G.regs(m).map(id => G.RM[id].mp)) > 4.5 ? 1 : 0);
 let nk = '', nc = {}; const near = (n, o) => { const k = S().seed0 + '|' + S().me + Math.floor(S().day / 30); if (k != nk) nk = k, nc = {}; return nc[n + o] ??= G.reach(n, o); };
 const spreadGain = (n, o) => G.hi.mul(n, 'spread') * (G.isP(o) ? 5 : 13) * wall(o) * (near(n, o) ? 1 : .55) * (N(o).sta < 35 ? 1.4 : N(o).sta > 70 ? .75 : 1);
 const spread = (n, o) => {
@@ -69,9 +69,9 @@ const rally = n => { if (N(n).inf < 12) return false; N(n).inf -= 12; shift(n, g
 const reform = (n, g) => { if (N(n).inf < 40 || N(n).sup[g] < 30 || g == gov(n) || G.boss(n)) return false; N(n).inf -= 40; setGov(n, g, ' by reform'); N(n).sta = clamp(N(n).sta - 18, 5, 100); return true; };
 
 // Which great power a small country leans to, and everyone's political points.
-const leans = m => { if (G.boss(m)) return G.boss(m); const l = Object.entries(N(m).loy || {}).filter(x => G.isP(x[0]) && G.alive(x[0]) && x[1] >= 20).sort((a, b) => b[1] - a[1])[0]; return l ? l[0] : null; };
+const leans = m => { if (G.boss(m)) return G.boss(m); const l = N(m).loy; let b = null, v = 0; for (const x in l) if (l[x] >= 20 && l[x] > v && G.isP(x) && G.alive(x)) v = l[x], b = x; return b; };
 const points = n => { const a = [['Stability at home', N(n).sta / 10], ['Great power allies', G.allies(n).filter(x => G.isP(x) && G.boss(x) != n).length * 3]]; let f = 0, v = 0; for (const m in S().n) { if (m == n || !G.alive(m)) continue; if (G.boss(m) == n) v += G.isP(m) ? 5 : size(m) * 2; else if (!G.isP(m) && leans(m) == n) f += size(m) * (gov(m) == gov(n) ? 2 : 1); } a.push(['Small countries on your side', f], ['Vassals', v], ['Summit votes', S().sm.p[n] || 0], ['Leading the council', S().sm.chair == n ? 5 : 0], ['Kept and broken promises', N(n).cred || 0]); return a; };
-const total = n => Math.max(0, G.sum(points(n).map(x => x[1])));
+const total = n => G.kept ? G.keep('total', n, total0) : total0(n), total0 = n => Math.max(0, G.sum(points(n).map(x => x[1])));
 
 // ---------- unrest and what to do with land you took ----------
 const isForeign = (id, n) => origin(id) != n;

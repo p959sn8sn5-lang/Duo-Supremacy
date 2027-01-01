@@ -4,7 +4,9 @@ globalThis.G = (() => {
 const RM = {}; MAP.R.forEach(r => RM[r.id] = r);
 const PID = Object.keys(POWERS);
 let S = null;
-const G = { RM, PID, get S() { return S; }, get off() { return OFF; } };
+// G.still(f): while f runs nothing in the world may change, so the rules below may remember what they worked out (G.kept). Forgotten when f ends. G.plain = 1 switches the remembering off: node tools/think.js --check plays both ways and compares.
+let kept = null; const still = f => { if (kept || G.plain) return f(); kept = {}; try { return f(); } finally { kept = null; } }, keep = (k, x, f) => { if (!kept) return f(x); const m = kept[k] ||= {}, v = m[x]; return v !== undefined ? v : m[x] = f(x); };
+const G = { RM, PID, still, keep, get kept() { return kept; }, get S() { return S; }, get off() { return OFF; } };
 
 // ---------- small helpers ----------
 const rnd = () => { let t = S.seed = (S.seed + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -71,13 +73,16 @@ const nap = (a, b) => bound(a, b, 'nap');
 const allies = n => Object.keys(S.n).filter(x => alive(x) && allied(n, x));
 const shareFoe = (a, b) => a != 'XEN' && b != 'XEN' && !atWar(a, b) && foe2(a, b);
 const foe2 = (a, b) => { const l = S.war; for (let i = 0; i < l.length; i++) { const w = l[i], e = w.a == a ? w.b : w.b == a ? w.a : null; if (e && atWar(b, e)) return true; } return false; };
-const access = (n, c) => n == c || n != 'XEN' && c != 'XEN' && ( allied(n, c) || shareFoe(n, c) || !!(S.mn && S.mn.d[c] && /[bp]/.test(S.mn.d[c][n] || '')));
+const access = (n, c) => { if (!kept) return access0(n, c); const m = (kept.access ||= {})[n] ||= {}; return m[c] ??= mates(n, c) || access1(n, c); }, access1 = (n, c) => n != 'XEN' && c != 'XEN' && !!(S.mn && S.mn.d[c] && /[bp]/.test(S.mn.d[c][n] || '')),
+  // the same answer as allied or shareFoe, from two short lists instead of every war and treaty for each pair
+  mates = (a, b) => { if (a == b) return true; const k = kept.sides ||= { foe: {}, tie: {} }; if (!k.on) { k.on = 1; for (const w of S.war) { (k.foe[w.a] ||= []).push(w.b); (k.foe[w.b] ||= []).push(w.a); } for (const t of S.tre) for (const c of t.cl) if (c.k == 'ally' && !c.end) { (k.tie[t.a] ||= []).push(t.b); (k.tie[t.b] ||= []).push(t.a); } }
+    if (a == 'XEN' || b == 'XEN') return false; const x = boss(a), y = boss(b); if (x == b || y == a || x && x == y || k.tie[a] && k.tie[a].includes(b)) return true; const f = k.foe[a], g = k.foe[b]; return !!f && !!g && !f.includes(b) && f.some(e => g.includes(e)); }, access0 = (n, c) => n == c || n != 'XEN' && c != 'XEN' && ( allied(n, c) || shareFoe(n, c) || !!(S.mn && S.mn.d[c] && /[bp]/.test(S.mn.d[c][n] || '')));
 const openAllies = (n, viewer) => allies(n).filter(x => boss(n) == x || boss(x) == n || clausesOf(n, x, 'ally').some(({ t }) => !t.sec || t.a == viewer || t.b == viewer || t.known.includes(viewer)));
 
 // ---------- strength ----------
 const mil = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20; } for (const m of S.mv) if (m.n == n) v += m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20; return v; };
 const indOf = n => sum(regs(n).map(id => G.pol.eff(id, n)));
-const strength = n => mil(n) + indOf(n) * 5;
+const strength = n => kept ? keep('strength', n, strength0) : strength0(n), strength0 = n => mil(n) + indOf(n) * 5;
 const side = (n, viewer) => strength(n) + sum(openAllies(n, viewer).map(x => strength(x) * .6));
 const atPeace = n => { const l = S.war; for (let i = 0; i < l.length; i++) if (l[i].a == n || l[i].b == n) return false; return true; };
 const prodMod = n => n == 'USA' && !G.t0 ? (atPeace(n) ? clamp(.38 + S.ten / 130, .38, 1) : 1) : n == 'CHN' ? (N(n).united ? 1 : .6) : 1;
@@ -85,9 +90,10 @@ const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * 
 const upkeep = n => mil(n) * .007 * thrift();
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
 const tribute = n => { let v = 0; for (const p in S.n) { const b = S.n[p].pup; if (!b || b != n && p != n || !alive(p)) continue; const x = output(p) * .3; if (b == n) v += x; if (p == n) v -= x; } return v; };
-const net = n => Math.max(output(n) * .25, output(n) * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n));
+const net = n => { const made = output(n); return Math.max(made * .25, made * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n)); };
 const count = (n, i) => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[i]; } for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
-const oil = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = (count(n, 1) + count(n, 3)) * .25 * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
+const motors = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[1] + u[3]; } for (const m of S.mv) if (m.n == n) v += m.u[1] + m.u[3]; return v; };
+const oil = n => kept ? keep('oil', n, oil0) : oil0(n), oil0 = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = motors(n) * .25 * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
 const navyOf = n => N(n).navy || 0;
 const navySide = (n, z) => S.nv ? G.nv.side(n, z) : navyOf(n) + sum(enemies(n).length ? Object.keys(S.n).filter(x => x != n && alive(x) && shareFoe(n, x)).map(x => navyOf(x) * .6) : [0]);
 const seaRatio = (n, foe, z) => { if (S.nv) return G.nv.share(n, foe, z); const a = navySide(n), b = navySide(foe); return a + b ? a / (a + b) : .5; };
@@ -137,11 +143,11 @@ const sidePower = (list, role, id, air, foeAir, foe) => {
   return p * (1 + .2 * (air - foeAir) / (air + foeAir + 2));
 };
 const bodies = list => sum(list.map(s => s.u[0] * UNITS[0].hp + s.u[1] * UNITS[1].hp + s.u[2] * UNITS[2].hp));
-const setup = (id, att, foe) => { // att: [{n,u,sea}]
+const setup = (id, att, foe) => still(() => setup0(id, att, foe)), setup0 = (id, att, foe) => { // att: [{n,u,sea}]
   const ns = [...new Set(att.map(a => a.n))];
-  const A = att.map(a => ({ n: a.n, u: a.u.slice(), src: a, m: [0, 1, 2].map(i => roleMul(a.n, i, 'a', id, a.sea, foe, a.from) * G.su.mul(a.n, a.from && access(a.n, S.r[a.from].c) ? a.from : id) * (G.cm ? G.cm.mul(a.n, id, 'a', i, a.sea, a.from) : 1)) }));
+  const A = att.map(a => { const fed = G.su.mul(a.n, a.from && access(a.n, S.r[a.from].c) ? a.from : id); return ({ n: a.n, u: a.u.slice(), src: a, m: [0, 1, 2].map(i => roleMul(a.n, i, 'a', id, a.sea, foe, a.from) * fed * (G.cm ? G.cm.mul(a.n, id, 'a', i, a.sea, a.from) : 1)) }); });
   const guard = !S.bat[id] && foe ? guards(id) : 0; if (guard && !S.r[id].st[foe]) S.r[id].st[foe] = [0, 0, 0, 0];
-  const D = Object.keys(S.r[id].st).filter(n => ns.some(a => atWar(a, n) || (foe && n == foe))).map(n => ({ n, u: S.r[id].st[n].map((x, i) => x + (i == 0 && n == foe ? guard : 0)), src: S.r[id].st[n], m: [0, 1, 2].map(i => roleMul(n, i, 'd', id, false, ns[0]) * G.su.mul(n, id) * (G.cm ? G.cm.mul(n, id, 'd', i) : 1)) }));
+  const D = Object.keys(S.r[id].st).filter(n => ns.some(a => atWar(a, n) || (foe && n == foe))).map(n => { const fed = G.su.mul(n, id); return ({ n, u: S.r[id].st[n].map((x, i) => x + (i == 0 && n == foe ? guard : 0)), src: S.r[id].st[n], m: [0, 1, 2].map(i => roleMul(n, i, 'd', id, false, ns[0]) * fed * (G.cm ? G.cm.mul(n, id, 'd', i) : 1)) }); });
   return { A, D, aa: airAt(id, ns) * G.bl.sky(id) * flak(D), da: airAt(id, foe ? [foe, ...D.map(d => d.n).filter(n => n != foe)] : D.map(d => d.n)) * flak(A) };
 };
 const lossOrder = [.62, .2, .18];
@@ -176,10 +182,10 @@ const ratio = (id, att, foe) => { const c = setup(id, att, foe), d = bodies(c.D)
 const spd = (n, i, sea) => sea ? 420 : UNITS[i].kmd * (mod(n).spd || 1) * G.te.spd(n, i) * (i == 1 ? mod(n).spdTan || 1 : 1);
 const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + dist(a, b) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
 // Shortest way through friendly land, ending at `to` (which may be hostile). null if there is none.
-const route = (n, from, to) => {
+const route = (n, from, to) => still(() => route0(n, from, to)), route0 = (n, from, to) => {
   const D = { [from]: 0 }, prev = {}, open = [from], done = new Set();
   while (open.length) {
-    open.sort((a, b) => D[a] - D[b]); const a = open.shift(); if (a == to) break; if (done.has(a)) continue; done.add(a);
+    let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]] < D[open[k]]) k = i; const a = open.splice(k, 1)[0]; if (a == to) break; if (done.has(a)) continue; done.add(a);
     if (a != from && !access(n, S.r[a].c)) continue;
     for (const b of adj(a)) { if (b != to && !access(n, S.r[b].c)) continue; const d = D[a] + dist(a, b) * (bySea(a, b) ? .6 : 1) + 60; if (D[b] == null || d < D[b]) { D[b] = d; prev[b] = a; open.push(b); } }
   }
@@ -283,13 +289,14 @@ const tension = v => S.ten = clamp(S.ten + v, 0, 100);
 const reach = (a, b) => { const ok = {}, own = x => { const c = S.r[x].c; return ok[c] ??= c == a || !!alive(c) && allied(a, c); }; for (const r of regs(b)) { const m = RM[r]; if (m.n.some(own) || m.s.some(own)) return true; } return false; };
 const breakTreaties = (a, b, kinds) => { let broke = 0; for (const t of T()) if ((t.a == a && t.b == b) || (t.a == b && t.b == a)) for (const c of t.cl) if (live(c) && (!kinds || kinds.includes(c.k))) { if (c.k == 'nap' || c.k == 'ally') broke = 1; c.end = 'broken'; c.by = a; } return broke; };
 const addWar = (a, b) => { if (a == b || atWar(a, b) || !alive(a) || !alive(b)) return false; breakTreaties(a, b); S.war.push({ a, b, d: S.day }); S.warDay = S.day; if (b == 'CHN' && isP(a) || a == 'CHN' && isP(b)) { if (!N('CHN').united) { N('CHN').united = 1; news('China unites against the invader. Its factories and recruits are back to full strength.', '', ['CHN']); } } return true; };
+const warTen = (a, b) => (isP(b) ? 10 : cal && age() < 4 ? 5 * OLDWAR.tension : 5) * (mod(a).tension || 1); // how much an attack raises tension, before the government counts
 const declare = (a, b, why = '') => {
   if (!alive(a) || !alive(b) || atWar(a, b)) return;
   const betray = allied(a, b) || nap(a, b), K = N(a);
   if (isP(a) && K.gov == 'dem') K.sta = Math.max(0, K.sta - 15); if (betray && isP(a)) K.cred = (K.cred || 0) - 3;
   if (betray) { G.hi.mark(b, 'betrayed', a); addTr(b, a, -60); addOp(b, a, -60); for (const p of powers()) if (p != b) addTr(p, a, -18); }
   addWar(a, b);
-  tension((isP(b) ? 10 : cal && age() < 4 ? 5 * OLDWAR.tension : 5) * (mod(a).tension || 1) * (G.pol.GV(a).tens || 1)); addOp(b, a, -50);
+  tension(warTen(a, b) * (G.pol.GV(a).tens || 1)); addOp(b, a, -50);
   for (const p of powers()) if (p != a && p != b) addOp(p, a, op(p, b) < -25 || (CLAIMS[p] || []).some(c => S.r[c].o == b) ? 4 : isP(b) ? -12 : cal && age() < 4 ? -3 : -7);
   const t = `${The(a)} ${betray ? 'broke its word and ' : ''}declared war on ${the(b)}${why}.`;
   news(t, 'war', [a, b]); story(t);
@@ -322,6 +329,7 @@ const tidy = () => { // send home anyone standing where they no longer may
   for (const r of MAP.R) { const R = S.r[r.id]; for (const n of Object.keys(R.st)) { if (!units(R.st[n])) { if (n != R.c) delete R.st[n]; continue; } if (!alive(n)) { delete R.st[n]; continue; } if (!access(n, R.c) && !atWar(n, R.c)) { const u = R.st[n]; delete R.st[n]; home(n, u, r.id); } else if (atWar(n, R.c) && !S.bat[r.id]) { const u = R.st[n]; delete R.st[n]; home(n, u, r.id); } } }
 };
 const kill = n => { N(n).alive = 0; S.war = S.war.filter(w => w.a != n && w.b != n); S.mv = S.mv.filter(m => m.n != n); for (const r of MAP.R) delete S.r[r.id].st[n]; for (const t of T()) if (t.a == n || t.b == n) t.cl.forEach(c => { if (live(c)) c.end = 'void'; }); for (const p in S.n) if (boss(p) == n) N(p).pup = null; };
+const taken = n => POWERS[n].core.filter(id => atWar(n, S.r[id].c)).sort((a, b) => RM[b].ind - RM[a].ind), strong = n => strength(n) > sum(enemies(n).map(strength));
 const checkFall = (n, by) => {
   if (n == 'XEN' || by == 'XEN') return; // odd.js ends that war
   if (G.cw && G.cw.fall(n, by)) return; // civil.js ends that war
@@ -329,7 +337,8 @@ const checkFall = (n, by) => {
   if (!isP(n)) { if (!left.length) { const t = `${The(n)} has fallen to ${the(by)}.`; news(t, 'war', [n, by]); story(t); if (by == me()) stop({ k: 'victory', n }); else G.pol.fate(n, by, isP(by) ? G.pol.aiFate(n, by) : 'annex'); } return; }
   if (left.length && homeLost(n) < POWERS[n].falls - 1e-6) return;
   // In the old world one city can be the whole home. A power that still holds other land has two months to win it back.
-  if (cal && age() < 4 && left.some(id => S.r[id].o == n)) { const k = N(n); if (k.lh == null) { k.lh = S.day; if (n == me()) stop({ k: 'news', title: `${rn(POWERS[n].cap)} is lost`, text: `Your armies fight on from ${rn(left[0])}. Win ${rn(POWERS[n].cap)} back before ${G.yn(S.day + OLDWAR.exile)}, or ${the(n)} surrenders.`, who: [by], bad: 1 }); } if (S.day - k.lh < OLDWAR.exile) return; }
+  // From 1936 on the same goes for a power that is still stronger than everyone it fights.
+  const old = cal && age() < 4; if ((old || strong(n)) && left.some(id => S.r[id].o == n)) { const k = N(n); if (k.lh == null) { k.lh = S.day; if (n == me()) stop(!old ? { k: 'news', title: 'Too much of your home is lost', text: `Your armies are still the stronger ones and fight on. Win back ${rn(taken(n)[0])} or enough of your other home regions before ${G.dateText(S.day + OLDWAR.exile)}, or make peace. Otherwise ${the(n)} surrenders.`, who: [by], bad: 1 } : { k: 'news', title: `${rn(POWERS[n].cap)} is lost`, text: `Your armies fight on from ${rn(left[0])}. Win ${rn(POWERS[n].cap)} back before ${G.yn(S.day + OLDWAR.exile)}, or ${the(n)} surrenders.`, who: [by], bad: 1 }); } if (S.day - k.lh < OLDWAR.exile) return; }
   delete N(n).lh;
   // A power surrenders. The enemy holding most of its home leads the peace.
   const foes = enemies(n), held = {}; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == n && foes.includes(R.c)) held[R.c] = (held[R.c] || 0) + RM[r.id].ind + 1; }
@@ -433,7 +442,7 @@ const spy = (n, o) => { if (N(n).inf < spyCost) return null; N(n).inf -= spyCost
 
 // ---------- time ----------
 const day = () => {
-  S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; for (const n of powers()) { const k = N(n); if (k.lh == null) continue; if (atPeace(n) || boss(n) || homeLost(n) < POWERS[n].falls - 1e-6) { delete k.lh; if (n == me() && !atPeace(n)) news(`${rn(POWERS[n].cap)} is yours again.`, 'good', [n]); } else if (S.day - k.lh >= OLDWAR.exile) checkFall(n, S.r[POWERS[n].cap].c); if (S.over) return; } }
+  S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; } { for (const n of powers()) { const k = N(n); if (k.lh == null) continue; if (atPeace(n) || boss(n) || homeLost(n) < POWERS[n].falls - 1e-6) { delete k.lh; if (n == me() && !atPeace(n)) news(cal && age() < 4 ? `${rn(POWERS[n].cap)} is yours again.` : 'Your home is safe again.', 'good', [n]); } else if (S.day - k.lh >= OLDWAR.exile) checkFall(n, atWar(n, S.r[POWERS[n].cap].c) || !taken(n).length ? S.r[POWERS[n].cap].c : S.r[taken(n)[0]].c); if (S.over) return; } }
   const d = date(), dom = d.getUTCDate(), mon = d.getUTCMonth();
   // production, every day
   for (const n of powers()) {
@@ -504,6 +513,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { storm, ashore, spare, walls, quietTill, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { storm, ashore, spare, walls, quietTill, warTen, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

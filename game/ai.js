@@ -55,7 +55,7 @@ const value = (n, c, d) => {
   return [0, ''];
 };
 // How n sees the whole deal. Signs when score >= 0.
-const judge = (n, d) => {
+const judge = (n, d) => G.still(() => judge0(n, d)), judge0 = (n, d) => {
   const o = d.a == n ? d.b : d.a; let s = 0; const parts = [];
   const atw = G.atWar(n, o), pc = d.cl.some(c => c.k == 'peace');
   for (const c of d.cl) { const [v, why] = value(n, c, d); s += v; parts.push({ c, v, why }); }
@@ -80,7 +80,7 @@ const wishes = (n, o) => {
   return w.filter(c => value(n, c, { a: n, b: o, cl: [] })[0] > 2).sort((a, b) => value(n, b, { a: n, b: o, cl: [] })[0] - value(n, a, { a: n, b: o, cl: [] })[0]);
 };
 // n adds the smallest thing that makes the deal acceptable. null if nothing would.
-const counter = (n, d) => {
+const counter = (n, d) => G.still(() => counter0(n, d)), counter0 = (n, d) => {
   const o = d.a == n ? d.b : d.a; let j = judge(n, d); if (j.score >= 0) return d.cl; if (j.score < -95) return null;
   const has = c => d.cl.some(e => e.k == c.k && e.x == c.x && e.from == c.from) || (c.k == 'ind' || c.k == 'oil' || c.k == 'men') && d.cl.some(e => e.k == c.k && e.from == c.from);
   const opts = wishes(n, o).filter(c => !has(c)).flatMap(c => c.k == 'ind' ? [1, 2, 3, 4, 6].filter(x => x <= G.output(o) * .45).map(x => ({ ...c, x })) : c.k == 'men' ? [1, 2, 3].filter(x => x <= c.x).map(x => ({ ...c, x })) : [c]);
@@ -204,29 +204,30 @@ const war = n => {
   const army = id => R[id].st[n], can = id => army(id) && !(s.bat[id] && R[id].c == n) && G.units(army(id));
   const mine = MAP.R.map(r => r.id).filter(can); if (!mine.length) return;
   const going = {}; for (const m of s.mv) if (m.n == n) { const t = m.p[m.p.length - 1]; going[t] = (going[t] || 0) + G.ground(m.u); }
-  const threat = id => G.sum(RM[id].n.filter(isE).map(a => G.sum([...E].map(e => G.ground(R[a].st[e])))));
+  const foes = [...E], tm = {}, wm = {}, nm = {}; // nobody else moves while these generals think, so what they see of others is looked up once
+  const threat = id => tm[id] ??= G.sum(RM[id].n.filter(isE).map(a => G.sum(foes.map(e => G.ground(R[a].st[e])))));
   // The player's generals never empty the home regions: two units where an enemy could land or march in, three in the capital, one where a neighbour dislikes us.
-  const watch = f => { if (n != me() || !G.isCore(f, n)) return 0; const c = P(n).cap == f ? 1 : 0; if (RM[f].n.some(isE) || RM[f].s.length && [...E].some(e => RM[f].s.some(a => R[a].c == e && G.canLand(e, n, G.nv.edge(a, f))))) return c ? Math.max(3, P(n).core.length < 3 ? Math.min(12, Math.ceil(G.sum([0, 1, 2].map(i => G.count(n, i))) * .35)) : 0) : 2; return RM[f].n.some(a => { const o = R[a].c; return o != n && !G.allied(n, o) && (!G.isP(o) || G.op(o, n) < 0); }) ? 1 + c : c; };
+  const watch = f => wm[f] ??= watch0(f), watch0 = f => { if (n != me() || !G.isCore(f, n)) return 0; const c = P(n).cap == f ? 1 : 0; if (RM[f].n.some(isE) || RM[f].s.length && [...E].some(e => RM[f].s.some(a => R[a].c == e && G.canLand(e, n, G.nv.edge(a, f))))) return c ? Math.max(3, P(n).core.length < 3 ? Math.min(12, Math.ceil(G.sum([0, 1, 2].map(i => G.count(n, i))) * .35)) : 0) : 2; return RM[f].n.some(a => { const o = R[a].c; return o != n && !G.allied(n, o) && (!G.isP(o) || G.op(o, n) < 0); }) ? 1 + c : c; };
   { // generals who only defend still take back land that is ours
     const tg = {}; for (const id of mine) if (G.ground(army(id))) for (const a of G.adj(id)) if (isE(a) && (!hold || R[a].o == n || s.bat[a] && s.bat[a].att.some(x => x.n == n)) && !(G.bySea(id, a) && !G.canLand(n, R[a].c, G.nv.edge(id, a))) && !G.resting(id, n) && !(s.bat[a] && !s.bat[a].att.some(x => G.access(n, x.n)))) (tg[a] ??= []).push(id);
-    const list = Object.keys(tg).map(t => {
+    const list = G.still(() => Object.keys(tg).map(t => {
       const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = Math.max(threat(f) > 0 || G.isCore(f, n) ? 1 : 0, watch(f)), keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))), kept = n == me() ? Math.min(army(f)[0], Math.max(keepN, left)) : keepN; u[0] -= G.isP(n) && P(n).core.length < 3 && P(n).cap == f ? Math.max(kept, Math.ceil(u[0] * .4)) : kept; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
       if (!att.length) return null; const B = s.bat[t], extra = B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []; const r = G.ratio(t, [...att, ...extra], R[t].c);
       const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3); return { t, att, r, v };
-    }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v);
+    }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v));
     const used = new Set(); let k = 0;
     for (const x of list) { if (going[x.t] > 0 && x.r < 3) continue; const a = x.att.filter(y => !used.has(y.f)); if (!a.length) continue; if (a.length < x.att.length && G.ratio(x.t, a, R[x.t].c) < 1.42 - bold * .3) continue;
       // send only what is needed against weak defence
       G.assault(n, x.t, a.map(y => [y.f, x.r > 3 ? y.u.map(z => Math.ceil(z * .5)) : y.u])); for (const y of a) used.add(y.f); if (++k > 4) break; }
   }
   // move spare troops to the front
-  const D = {}, q = []; const front = MAP.R.map(r => r.id).filter(id => G.access(n, R[id].c) && RM[id].n.some(isE)); let sea = !front.length;
-  const fr = front.length ? front : MAP.R.map(r => r.id).filter(id => G.access(n, R[id].c) && RM[id].s.some(isE)); if (!fr.length) return;
-  const need = id => (sea ? 6 : threat(id) + 2) * (G.isP(n) && P(n).cap == id ? 2 : G.isCore(id, n) ? 1.5 : 1) - G.ground(army(id)) - (going[id] || 0) - G.sum(Object.keys(R[id].st).filter(a => a != n && G.access(n, a)).map(a => G.ground(R[id].st[a]))) * .7;
+  const D = {}, q = []; const may = {}, ours = c => may[c] ??= G.access(n, c), front = MAP.R.map(r => r.id).filter(id => RM[id].n.some(isE) && ours(R[id].c)); let sea = !front.length;
+  const fr = front.length ? front : MAP.R.map(r => r.id).filter(id => RM[id].s.some(isE) && ours(R[id].c)); if (!fr.length) return;
+  const need0 = id => [(sea ? 6 : threat(id) + 2) * (G.isP(n) && P(n).cap == id ? 2 : G.isCore(id, n) ? 1.5 : 1), G.sum(Object.keys(R[id].st).filter(a => a != n && ours(a)).map(a => G.ground(R[id].st[a]))) * .7], need = id => { const q = nm[id] ||= need0(id); return q[0] - G.ground(army(id)) - (going[id] || 0) - q[1]; };
   for (const f of mine) {
     const u = army(f); if (!G.units(u)) continue; const onFront = fr.includes(f), extra = onFront ? need(f) < -4 : true; if (!extra) { continue; }
     const guard = Math.max(watch(f), onFront ? Math.ceil(G.ground(u) * .6) : (hold || G.isP(n) && P(n).core.length < 3) && G.isCore(f, n) && RM[f].s.length ? Math.max(f == P(n).cap ? 6 : 3, Math.ceil(G.ground(u) * .6)) : G.isCore(f, n) && f == P(n).cap ? 2 : RM[f].n.some(a => !G.access(n, R[a].c)) ? 1 : 0);
-    const best = fr.filter(t => t != f && !(hold && G.isCore(f, n) && !G.isCore(t, n) && need(t) > G.ground(army(t)) + 3)).map(t => ({ t, v: need(t) * 2 - G.dist(f, t) / 260 - (RM[f].n.length && G.dist(f, t) > 7000 ? 12 : 0) })).sort((a, b) => b.v - a.v)[0]; if (!best || best.v < -12) continue;
+    let best = null; for (const t of fr) { if (t == f) continue; const q = need(t); if (best && q * 2 <= best.v || hold && G.isCore(f, n) && !G.isCore(t, n) && q > G.ground(army(t)) + 3) continue; const far = G.dist(f, t), v = q * 2 - far / 260 - (RM[f].n.length && far > 7000 ? 12 : 0); if (!best || v > best.v) best = { t, v }; } if (!best || best.v < -12) continue;
     const g = [Math.max(0, u[0] - guard), onFront ? 0 : u[1], onFront ? 0 : u[2], !onFront || !RM[f].n.some(isE) ? u[3] : 0]; if (G.units(g) && (G.ground(g) || g[3])) { if (G.order(n, f, best.t, g)) going[best.t] = (going[best.t] || 0) + G.ground(g); }
   }
 };

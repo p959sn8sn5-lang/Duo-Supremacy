@@ -3,6 +3,14 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 14, d: '1 January 2027', t: 'Ask the map anything', l: [
+    ['Search', 'Tap the magnifier and type a country, a city or an army, and the map goes there. It lists every page of the game too. Press / on a PC.'],
+    ['Words that explain themselves', 'Tap a word with dots under it, or hold a button, to read what it does and when it is worth it. Compare puts two nations side by side.'],
+    ['Buttons near your thumb', 'With the phone closed and upright, play, speed and search now sit at the bottom. Choose your hand in the Menu. Sound moved into the Menu.'],
+    ['A living map', 'Cities grow as regions get richer and change with every age. War leaves ruins, until the scaffolding goes up.'],
+    ['Great people', 'Inventors, artists and explorers look for a home. Make them an offer before another ruler does, on the page Faith and culture.'],
+    ['Fairer wins', 'If another nation rules over yours, you can break free from the World page. You can also speak out against a rival who is close to winning by politics, and a strong nation gets two months to win its home back.'],
+    ['Faster late game', 'The other powers need about half as long to think in big modern wars.']] },
   { n: 13, d: '1 January 2027', t: 'Your people have opinions', l: [
     ['Rewind', 'Go back to an earlier moment and choose differently. The game keeps moments by itself, above all before your wars. You find it in the Menu, also after a defeat.'],
     ['Lands you rule', 'Lands you conquer fight back now. Rule them with a soft hand or a strict one, or set them free. Politics, then Your people.'],

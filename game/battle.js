@@ -31,6 +31,7 @@ const why = o => {
   if (G.fa) { const u = a(s => G.fa.fight(s.n, 'a', id)), v = d(s => G.fa.fight(s.n, 'd', id)); add('Belief', u > v ? 'The attackers believe in this war' : 'The defenders guard their homes', u / v); }
   if (G.dy) { const f = s => G.isP(s.n) ? G.dy.fight(s.n) : 1, x = a(f), y = d(f); add('The rulers', x > y ? 'The attackers have the better war leader' : 'The defenders have the better war leader', x / y); }
   if (G.pp) { const u = a(s => G.pp.fight(s.n, 'a', id)); add('The people here', 'They help the attackers', u); }
+  if (G.gp) { const x = a(s => G.gp.fight(s.n)), y = d(s => G.gp.fight(s.n)); add('New weapons', x > y ? 'An inventor armed the attackers' : 'An inventor armed the defenders', x / y); }
   const fuel = (s, i) => i == 1 ? .5 + .5 * G.oil(s.n).r : 1; add('Oil', a(fuel) < d(fuel) ? 'The attackers’ tanks lack fuel' : 'The defenders’ tanks lack fuel', a(fuel) / d(fuel), 'oil');
   add('Home ground', 'They know this land', 1 / d(s => G.mod(s.n).home && G.isCore(id, s.n) ? G.mod(s.n).home : 1)); if (S().day < 1827) add('Officers', 'The Soviet army lost its best officers', a(s => s.n == 'SOV' ? .75 : 1));
   if (G.cm) add('Commanders', G.cm.vs(B, id, own), a((s, i) => G.cm.mul(s.n, id, 'a', i, s.sea, s.from)) / d((s, i) => G.cm.mul(s.n, id, 'd', i)));
