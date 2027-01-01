@@ -91,7 +91,7 @@ const DO = {
   letter: (n, c, m) => { const o = m.o; if (!alive(o)) return 'The letter arrived too late.'; G.addOp(c, o, -18); G.addOp(o, c, -18); G.addTr(c, o, -12); G.addTr(o, c, -12); return `The forged letter worked. ${The(c)} and ${the(o)} now trust each other less.`; },
   pay: (n, c) => { N(c).loy[n] = clamp((N(c).loy[n] || 0) + 18, 0, 95); return `The ministers of ${the(c)} took the money. It is now ${Math.round(N(c).loy[n])}% loyal to you.`; },
   rails: (n, c) => { X().cut[c] = S().day + 91; return `The railways of ${the(c)} are cut. Its troops fight 10% worse for 3 months.`; },
-  blast: (n, c) => { const id = blast(n, c); return `A factory in ${G.rn(id)} burned down.`; },
+  blast: (n, c) => { const id = blast(n, c); return id ? `A factory in ${G.rn(id)} burned down.` : 'The factory had closed before they came.'; },
   silo: (n, c) => { const id = silos(c)[0]; if (!id) return 'The silos were empty.'; S().r[id].mt = S().day; return `The missiles in ${G.rn(id)} will not fly. ${The(c)} needs months to replace them.`; },
   project: (n, c) => { const k = G.te.k(c), P = G.te.proj(c), x = Math.min(k.pp, G.te.pcost(c) * (.07 + .08 * roll())); k.pp -= x; return `${P ? P.low[0].toUpperCase() + P.low.slice(1) : 'The giant project'} of ${the(c)} falls back by ${Math.round(x / G.te.pcost(c) * 100)}%.`; },
   lies: (n, c) => { X().lie[c + n] = S().day + 548; return `${The(c)} believes your false plan. It will not attack you for 18 months.`; },

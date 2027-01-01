@@ -1,23 +1,28 @@
-// The Duo Dispatch: a page with what is new after an update. It opens by itself once for each issue, and can be read again from the title and from Home, Menu.
+// The Duo Dispatch: a page with what is new after an update. It opens by itself once for each issue, and can be read again from the title and from Nation, Menu.
 // A new version that players should hear about gets a new issue at the top of ISSUES, with the next number. localStorage 'duo-news' keeps the newest number this device has seen.
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 5, d: '1 January 2027', t: 'Know your nation', l: [
+    ['Your nation at a glance', 'The Nation tab shows your numbers, your place in the world and how close you are to each way to win. It was called Home before. Factories and generals are under Orders, on the same tab.'],
+    ['Generals keep guards at home', 'They no longer empty your own regions to fight far away.'],
+    ['Know the odds', 'When an ally calls for help, you see how strong both sides are before you answer.'],
+    ['Alliances can sour', 'A power that can’t stand its ally leaves. Allies that like you lend you political points, so you can win through politics.']] },
   { n: 4, d: '1 January 2027', t: 'Take your time', l: [
     ['A much slower clock', 'A month of peace now takes about 18 seconds at 1×. You can still speed it up to 32×.'],
     ['News waits for you', 'Nothing fades away while you look elsewhere. It waits behind the envelope next to the clock.'],
     ['Time holds while you read', 'The clock stands still while a card is open. Small news arrives together, so the game stops less often.']] },
   { n: 3, d: '1 January 2027', t: 'A golden age begins', l: [
-    ['Golden and dark ages', 'Your deeds count. Every ten years the world looks back, and a busy decade brings a golden age. Find it in the first line under Home.'],
+    ['Golden and dark ages', 'Your deeds count. Every ten years the world looks back, and a busy decade brings a golden age. Find it under Nation.'],
     ['Twelve world wonders', 'Only one of each can exist. Whoever holds the region holds the wonder, so guard it well.'],
     ['Deliveries and one-time powers', 'Deeds also bring gifts from home. And once in each era you choose a power that you can use a single time.'],
     ['Doctrines and trenches', 'Your army learns from its battles. Troops that face an enemy for long dig themselves in.'],
     ['A new look', 'A title screen with a turning globe, mountains and sea floor on the map, and a proper ending for every game.'],
-    ['This newsletter', 'You get one after each big update. The tutorial is now offered only once on each device. It is still there under Home, Menu, How to play.']] },
+    ['This newsletter', 'You get one after each big update. The tutorial is now offered only once on each device. It is still there under Nation, Menu, How to play.']] },
   { n: 2, d: '1 January 2027', t: 'Stranger roads, shorter pages', l: [
     ['More alternate history', 'The games that start in 1950, 2000 and 2040 have many more strange turns, for powers and small countries.'],
     ['Small countries matter', 'A lesser nation makes the power it is closest to stronger, and votes with it at summits.'],
-    ['Simpler screens', 'Details are folded into one line. Tap a line to open it. Help and settings moved to Home, Menu.'],
+    ['Simpler screens', 'Details are folded into one line. Tap a line to open it. Help and settings moved to Nation, Menu.'],
     ['A faster game', 'The computer needs about half the time for each day.']] },
   { n: 1, d: '31 December 2026', t: 'Four beginnings', l: [
     ['Start in 1936, 1950, 2000 or 2040', 'Lead a great power, a lesser nation, or a country you make yourself.'],
