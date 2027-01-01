@@ -26,6 +26,7 @@ const why = o => {
   if (globalThis.WE) WE.why(B, id, a, d, add);
   const sea = A.filter(s => s.sea); if (sea.length) add('Landing from the sea', 'Troops come ashore under fire', a(s => s.sea ? G.landMul(s.n, own, G.nv.edge(s.from || id, id)) * (isP(own) && G.mod(own).landDef && G.isCore(id, own) ? G.mod(own).landDef : 1) : 1), 'land');
   const ta = a((s, i) => G.te.unit(s.n, i, 'a', ter)), td = d((s, i) => G.te.unit(s.n, i, 'd', ter)); add('Technology and special units', ta > td ? 'The attackers are better equipped' : 'The defenders are better equipped', ta / td);
+  if (G.fr) { const x = a(s => G.fr.fight(s.n)), y = d(s => G.fr.fight(s.n)); add('Friends abroad', x > y ? 'More lesser nations stand with the attackers' : 'More lesser nations stand with the defenders', x / y); }
   const fuel = (s, i) => i == 1 ? .5 + .5 * G.oil(s.n).r : 1; add('Oil', a(fuel) < d(fuel) ? 'The attackers’ tanks lack fuel' : 'The defenders’ tanks lack fuel', a(fuel) / d(fuel), 'oil');
   add('Home ground', 'They know this land', 1 / d(s => G.mod(s.n).home && G.isCore(id, s.n) ? G.mod(s.n).home : 1)); if (S().day < 1827) add('Officers', 'The Soviet army lost its best officers', a(s => s.n == 'SOV' ? .75 : 1));
   if (G.cm) add('Commanders', G.cm.vs(B, id, own), a((s, i) => G.cm.mul(s.n, id, 'a', i, s.sea, s.from)) / d((s, i) => G.cm.mul(s.n, id, 'd', i)));

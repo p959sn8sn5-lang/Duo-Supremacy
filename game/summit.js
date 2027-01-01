@@ -44,7 +44,7 @@ const base = (n, m) => {
 const lean = (n, m) => clamp(base(n, m) + (m.w[n] || 0) + (m.push[n] || 0) + (m.by && m.by != n ? G.op(n, m.by) * .15 : m.by == n ? 30 : 0), -100, 100);
 const say = v => v > 45 ? 'Yes' : v > 8 ? 'Leans yes' : v >= -8 ? 'Undecided' : v >= -45 ? 'Leans no' : 'No';
 // Votes: 5 for a great power, 3 more for the chair, 2 for each power and 1 for each small country that is its vassal. Free small countries vote for themselves.
-const weight = n => { let v = 5 + (M().chair == n ? 3 : 0); for (const m in S().n) if (m != n && G.alive(m) && G.boss(m) == n) v += G.isP(m) ? 2 : 1; return v; };
+const weight = n => { let v = 5 + (M().chair == n ? 3 : 0) + (G.fr ? G.fr.voice(n) : 0); for (const m in S().n) if (m != n && G.alive(m) && G.boss(m) == n) v += G.isP(m) ? 2 : 1; return v; };
 const find = x => M().mo && M().mo.find(m => m.id == parseInt(x));
 const dir = x => String(x).endsWith('y') ? 1 : -1;
 const promises = (n, m) => S().tre.flatMap(t => t.cl.filter(c => G.live(c) && c.k == 'vote' && c.from == n && parseInt(c.x) == m.id).map(c => ({ t, c })));

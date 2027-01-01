@@ -1,0 +1,23 @@
+// The screens for friends.js: what a lesser nation brings, your circle of friends, and the map colours.
+'use strict';
+globalThis.FR = (() => {
+const F = G.fr, me = () => G.S.me, { the, The, nm } = G, MN = G.mn, $pct = v => Math.round(v * 100) + '%', r1 = v => Math.round(v * 10) / 10; let T = {};
+const IDLE = '#47565d', screens = t => { T = t; }, tone = c => { if (G.isP(c)) return MV.colOf(c); const n = G.boss(c) || F.lead(c); return n && G.isP(n) ? MV.mix(MV.colOf(n), '#ffffff', .22) : IDLE; };
+const leg = () => G.powers().filter(n => !G.boss(n) && (n == me() || F.side(n).l.length)).map(n => [MV.colOf(n), nm(n)]).concat([[IDLE, 'On nobody’s side']]);
+const tag = m => { const n = F.lead(m), r = F.rank(m); return n == me() && r ? ` · ${F.RANK[r]}, +${F.gift(m, r)}% ${F.KIND[F.kind(m)].w}` : ''; };
+// On the page of a lesser nation.
+const card = m => { if (G.boss(m) || G.isP(m)) return ''; F.fresh(); const K = F.KIND[F.kind(m)], n = F.lead(m), r = n == me() ? F.rank(m) : 0, loy = MN.loy(m, me()), p = F.PARTNER;
+  const next = G.atWar(m, me()) ? 'You are at war.' : r == 3 ? 'It also votes with you, lets your troops and supply through, and fights beside you when you are attacked.' : r == 2 ? 'Sign the alliance to double this and win its vote.' : r == 1 ? `Next: ${loy < p ? `${p}% loyalty` : ''}${loy < p && !MN.str(m, me()) ? ' and ' : ''}${MN.str(m, me()) ? '' : 'any deal'}.` : n ? `It stands with ${the(n)}, which gets ${F.gift(m, F.rank(m))}% now. Become its closest friend to take over.` : 'It helps whoever it is closest to. Reach 20% loyalty first.';
+  return `<div class="card${r ? ' hot' : ''}"><div class="row"><h3>${r ? 'Your ' + F.RANK[r].toLowerCase() : 'What it could bring you'}</h3><span class="sm dim">${K.t}</span></div><p class="sm dim">${K.d}</p><div class="frs">${[1, 2, 3].map(i => `<div class="${i == r ? 'on' : ''}"><small>${F.RANK[i]}</small><b>+${F.gift(m, i)}%</b></div>`).join('')}</div><p class="sm">${K.w[0].toUpperCase() + K.w.slice(1)} for you. <span class="dim">${next}</span></p></div>`; };
+// Top of the list of lesser nations.
+const sum = () => { F.fresh(); const n = me(), s = F.side(n), sh = F.share(n), v = F.voice(n), [hi, lo] = F.VOICE, why = F.canAsk(), cnt = [3, 2, 1].map(r => [s.l.filter(x => x[1] == r).length, r]).filter(x => x[0]).map(([c, r]) => `${c} ${c == 1 ? F.RANK[r].toLowerCase() : ['', 'friends', 'partners', 'allies'][r]}`).join(', ');
+  const to = sh < lo[0] ? [`${$pct(lo[0])} gives you ${lo[1]} extra votes`, lo[0]] : sh < hi[0] ? [`A third gives you ${hi[1]}, and lets you call a summit`, hi[0]] : ['You can call a summit', 1];
+  return `<div class="card"><div class="row"><h3>On your side</h3><span class="sm dim">${cnt || 'nobody yet'}</span></div><div class="frs">${['ind', 'mil', 'sup'].map(k => `<div class="${F.plus(n, k) ? 'on' : ''}"><small>${{ ind: 'Industry', mil: 'Recruits', sup: 'Supply reach' }[k]}</small><b>+${r1(F.plus(n, k))}%</b></div>`).join('')}</div>${F.plus(n, 'mil') ? `<p class="sm dim">Your troops also fight ${r1((F.fight(n) - 1) * 100)}% better.</p>` : ''}
+  <div class="row sm" style="margin-top:9px"><span>${$pct(sh)} of their votes</span><span class="dim">${v ? `+${v} votes at summits` : 'no extra votes yet'}</span></div><div class="frv">${T.bar(sh)}</div><p class="sm dim">${to[0]}.</p>
+  <div class="btns">${sh >= hi[0] ? T.btn(`Call a summit (${F.ASK} influence)`, 'frask', 'go', !!why) : ''}${T.btn(MV.mode == 'side' ? 'Show countries on the map' : 'Show sides on the map', 'lmode:' + (MV.mode == 'side' ? 'own' : 'side'), 'flat')}</div>${sh >= hi[0] && why ? `<p class="sm dim">${why}</p>` : ''}</div>`; };
+// On the page of a great power.
+const power = n => { F.fresh(); const s = F.side(n); if (!s.l.length) return ''; const l = s.l.slice().sort((a, b) => b[1] - a[1]); return T.fold('pfri', 'Lesser nations on its side', `<div class="card"><p class="sm dim">Win them over and it loses this: ${['ind', 'mil', 'sup'].filter(k => s[k]).map(k => `${r1(F.plus(n, k))}% ${F.KIND[k].w}`).join(', ')}.</p><div class="list">${l.map(([m, r]) => `<button data-a="mini:${m}"><div>${nm(m)}<small>${F.RANK[r]}, +${F.gift(m, r)}% ${F.KIND[F.kind(m)].w}</small></div><span class="sm dim">${Math.round(MN.loy(m, n))}% loyal</span></button>`).join('')}</div></div>`, s.l.length); };
+MV.MODES.side = 'Who sides with whom';
+if (globalThis.TU) TU.SEEN.friend = [() => F.side(me()).l.length > 0 && G.S.day > 40, 'A lesser nation stands with you', 'Every country that leans to you makes you stronger: more industry, more recruits or longer supply. Allies also vote with you. See them under World, Lesser nations.', '[data-a="tab:world"]'];
+return { screens, tone, leg, tag, card, sum, power };
+})();

@@ -8,7 +8,7 @@ const M = () => S().mn, list = () => Object.keys(S().n).filter(n => !G.isP(n) &&
    loy: loyalty needed first. cost: influence. now: loyalty gained at once. mo, cap: loyalty gained every month, up to cap. */
 const DEAL = {
   t: { t: 'Trade deal', cost: 8, loy: 0, now: 5, mo: .5, cap: 45 }, o: { t: 'Buy its oil', cost: 10, loy: 15, now: 3, mo: .3, cap: 45 },
-  g: { t: 'Promise to protect it', cost: 0, loy: 0, now: 20, mo: .4, cap: 65 }, b: { t: 'Bases on its soil', cost: 12, loy: 40, now: 0, mo: 0, cap: 0 }, p: { t: 'Defence pact', cost: 20, loy: 60, now: 10, mo: .3, cap: 85 } };
+  g: { t: 'Promise to protect it', cost: 0, loy: 0, now: 20, mo: .4, cap: 65 }, b: { t: 'Bases on its soil', cost: 12, loy: 40, now: 0, mo: 0, cap: 0 }, p: { t: 'Alliance', cost: 20, loy: 60, now: 10, mo: .3, cap: 85 } };
 const str = (m, n) => (M().d[m] || {})[n] || '', has = (m, n, k) => str(m, n).includes(k), loy = (m, n) => N(m).loy[n] || 0;
 const warm = (m, n, v, cap = 95) => { if (!G.alive(m) || G.isP(m)) return; const l = N(m).loy, x = l[n] || 0; l[n] = v > 0 ? Math.max(x, Math.min(cap, x + v)) : Math.max(0, x + v); };
 const oilOf = m => G.sum(G.regs(m).map(id => G.RM[id].oil)), tradeOf = m => Math.round(Math.max(.2, G.indOf(m) * .13) * 10) / 10;
@@ -19,12 +19,12 @@ const threat = m => G.powers().filter(p => !G.boss(p) && covets(p, m)).sort((a, 
 const why = (m, n, k) => {
   const D = DEAL[k]; if (has(m, n, k)) return 'You have this deal.'; if (G.atWar(m, n)) return 'You are at war.'; if (G.boss(m)) return `${The(G.boss(m))} decides for it.`; if (feel(m, n) < -25) return 'It doesn’t trust you.';
   if (k == 't' && Object.values(M().d[m] || {}).filter(x => x.includes('t')).length > 1) return 'It already trades with two powers.'; if (k == 'o') { if (!oilOf(m)) return 'no oil'; if (Object.values(M().d[m] || {}).some(x => x.includes('o'))) return 'Another power buys its oil.'; }
-  if (k == 'p' && Object.values(M().d[m] || {}).some(x => x.includes('p'))) return 'It has a pact with another power.';
+  if (k == 'p' && Object.values(M().d[m] || {}).some(x => x.includes('p'))) return 'It is allied with another power.';
   if (k == 'g' && n == 'USA' && !G.t0 && S().ten < 30) return 'Your neutrality laws forbid it until world tension reaches 30.'; if (loy(m, n) < D.loy) return `It needs to be ${D.loy}% loyal to you first.`; if (N(n).inf < D.cost) return `You need ${D.cost} influence.`; return ''; };
 const sign = (m, n, k, free) => {
   if (!free && why(m, n, k)) return false; const D = DEAL[k]; if (!free) N(n).inf -= D.cost; (M().d[m] = M().d[m] || {})[n] = str(m, n).replace(k, '') + k; warm(m, n, D.now, 90);
   if (k == 'g') for (const p of G.powers()) if (p != n && covets(p, m)) G.addOp(p, n, -6);
-  const t = { t: `${The(m)} and ${the(n)} signed a trade deal.`, o: `${The(m)} now sells its oil to ${the(n)}.`, g: `${The(n)} promised to protect ${the(m)}.`, b: `${The(m)} opened its bases to ${the(n)}.`, p: `${The(m)} and ${the(n)} signed a defence pact.` }[k]; G.news(t, n == me() ? 'good' : '', [n, m]); if (k != 't' && k != 'o') G.story(t); return true; };
+  const t = { t: `${The(m)} and ${the(n)} signed a trade deal.`, o: `${The(m)} now sells its oil to ${the(n)}.`, g: `${The(n)} promised to protect ${the(m)}.`, b: `${The(m)} opened its bases to ${the(n)}.`, p: `${The(m)} and ${the(n)} became allies.` }[k]; G.news(t, n == me() ? 'good' : '', [n, m]); if (k != 't' && k != 'o') G.story(t); return true; };
 const drop = (m, n, k) => { if (!has(m, n, k)) return; M().d[m][n] = str(m, n).replace(k, ''); if (!M().d[m][n]) delete M().d[m][n]; warm(m, n, k == 'g' || k == 'p' ? -35 : -12); if (k == 'g') for (const o of lesser()) warm(o, n, -4); if (k == 'b') G.tidy(); };
 const arms = (m, n) => { const u = N(n).mus && S().r[N(n).mus].st[n]; if (!u || u[0] < 3) return false; u[0] -= 2; const id = G.regs(m).sort((a, b) => S().r[b].ind - S().r[a].ind)[0]; G.st(id, m)[0] += 2; warm(m, n, 15, 80); return true; };
 // what the deals are worth to a power every month
@@ -39,7 +39,7 @@ const mlean = (m, q) => {
     case 'chair': v += feel(m, q.x) * .9 - 20; break; case 'sanction': v += -feel(m, q.x) * .8 - 12 + ((N(q.x).cred || 0) < -3 ? 16 : 0) + (S().ten > 50 ? 8 : 0); break;
     case 'peace': v += 24; break; case 'disarm': v += 6 + (dem ? 10 : 0); break; case 'guard': v += q.x == m ? 200 : 16 + (dem ? 8 : 0); break; case 'ret': v += 12 - feel(m, q.y) * .7; break;
     case 'trade': v += dem ? 14 : g == 'com' ? -26 : -2; break; case 'quiet': v += 8; break; case 'open': v += 4; }
-  if (L && L != me() && q.w) v += SM.lean(L, q) * clamp(loy(m, L) / 100, .2, 1) * .5; if (L && L == me() && q.my) v += q.my * loy(m, L) * .6; return clamp(v, -100, 100); };
+  if (L && L != me() && q.w) v += SM.lean(L, q) * clamp(loy(m, L) / 100, .2, 1) * .5; if (L && L == me() && q.my) v += q.my * loy(m, L) * .6; v = clamp(v, -100, 100); return G.fr ? G.fr.vote(m, q, v) : v; };
 const LOB = 4; const lobby = (n, m, q, d) => { if (!q || N(n).inf < LOB || G.boss(m) || G.atWar(n, m)) return false; N(n).inf -= LOB; (q.push = q.push || {})[m] = (q.push[m] || 0) + d * clamp(22 + feel(m, n) * .35, 8, 50); return true; };
 const mvote = (q, my) => { const r = {}; q.my = my; for (const m of lesser()) { const pl = (q.pl || {})[m], v = mlean(m, q); r[m] = pl || (v > 8 ? 1 : v < -8 ? -1 : 0); } delete q.my; return r; };
 
@@ -80,7 +80,7 @@ const month = () => {
   for (const m in D) for (const n in D[m]) { // deals end when the friendship does
     if (!G.alive(m) || !G.alive(n) || G.boss(m) && G.boss(m) != n || G.atWar(m, n)) { delete D[m][n]; continue; } for (const k of str(m, n)) { const d = DEAL[k]; if (d.mo) warm(m, n, d.mo, d.cap); }
     if (feel(m, n) < -40) { delete D[m][n]; const t = `${The(m)} ended its deals with ${the(n)}.`; G.news(t, n == me() ? 'bad' : '', [n, m]); continue; }
-    if (has(m, n, 'b')) for (const e of G.enemies(n)) if (G.isP(e) && !G.atWar(m, e) && G.regs(m).some(id => G.ground(s.r[id].st[n]) && G.adj(id).some(a => s.r[a].c == e)) && G.addWar(m, e)) { const t = `${The(m)} is drawn into the war, because ${the(n)} fights from its soil.`; G.news(t, 'war', [n, m]); G.story(t); } }
+    if (has(m, n, 'b') || has(m, n, 'p')) for (const e of G.enemies(n)) if (G.isP(e) && !G.atWar(m, e) && G.regs(m).some(id => G.ground(s.r[id].st[n]) && G.adj(id).some(a => s.r[a].c == e)) && G.addWar(m, e)) { const t = `${The(m)} is drawn into the war, because ${the(n)} fights from its soil.`; G.news(t, 'war', [n, m]); G.story(t); } }
   for (const m of list()) if (!G.regs(m).length) { for (const r of MAP.R) if (s.r[r.id].o == m) G.give(r.id, s.r[r.id].c); G.kill(m); } // nothing left to rule
   for (const m of list()) { const war = !G.atPeace(m), r = N(m); r.pr = (r.pr || 0) + (.06 + G.indOf(m) * .05) * (war ? 1.6 : 1); if (r.pr >= 1) { r.pr = 0; let t = 0; for (const id of G.regs(m)) t += G.ground(s.r[id].st[m]); if (t < cap(m) * (war ? 1.25 : 1)) { const id = G.regs(m).sort((a, b) => G.ground(s.r[a].st[m]) - G.ground(s.r[b].st[m]) + (s.r[b].ind - s.r[a].ind))[0]; if (!s.bat[id]) G.st(id, m)[POL.size(m) > 1 && G.rnd() < .22 ? 2 : 0]++; } } }
   // other powers make deals too

@@ -48,7 +48,6 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
  #zoom{bottom:auto;top:calc(112px + var(--t));left:auto;right:calc(8px + var(--r));flex-direction:column}#toasts{width:min(330px,calc(100% - 76px))}
  #res{gap:10px;font-size:13.5px;padding:5px 10px}#clock>div{min-width:132px}
  .pick{grid-template-columns:1fr;gap:12px}.nine{grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px}.nine button{min-height:50px;padding:6px 8px;gap:7px}.nine small{display:none}h1{font-size:29px}
- .pick .go{position:sticky;bottom:0;box-shadow:0 20px 0 20px var(--bg)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #pol.go{background:var(--hi)!important;color:#1c1405}button.off{opacity:.45}#tabs button{white-space:nowrap}
@@ -66,6 +65,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
 @media(max-width:759px) and (min-height:521px),(max-width:759px) and (orientation:portrait){#zoom [data-z="1.5"],#zoom [data-z=".67"]{display:none}}
 
 #lay.on{background:var(--hi)!important;color:#1c1405}#layers{position:absolute;left:calc(10px + var(--l));bottom:calc(62px + var(--b));width:min(340px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:#13242cf7;border:1px solid var(--line);border-radius:6px;padding:8px 12px 12px;z-index:2;touch-action:pan-y}#layers[hidden]{display:none}#layers .chips button{min-height:40px}
+.frs{display:flex;gap:6px;margin:8px 0}.frs>div{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:5px 2px}.frs small{display:block;color:var(--dim);font:500 13px Barlow,sans-serif}.frs .on{border-color:var(--hi)}.frs .on b{color:var(--hi)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:9px;font-size:13px}.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 @media(max-width:759px) and (min-height:521px),(max-width:759px) and (orientation:portrait){#layers{bottom:auto;top:calc(112px + var(--t));left:auto;right:calc(60px + var(--r));width:min(330px,calc(100% - 76px));max-height:calc(100% - 200px)}}
 #app:has(#layers:not([hidden])) #toasts{display:none}
@@ -106,3 +106,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
 /* Duo upright: the clock and battery only fill the right half of the 82 points at the top, so the date moves up beside them. Other phones keep their full gap. */
 :root{--t1:env(safe-area-inset-top,0px)}@media(max-width:759px) and (min-height:521px),(max-width:759px) and (orientation:portrait){#hud,#toasts,#coach:not(.low),#layers{--t:calc(var(--t1) - min(72px,max(0px,(var(--t1) - 70px) * 100)))}}
 @media(max-width:759px) and (min-height:521px) and (max-height:760px){#zoom{gap:5px}#zoom button{min-height:40px;height:40px}}
+/* quieter pages: folded parts are one line, and the Play button always stays in reach */
+.fold b{flex:none}.fold span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold+.fold{margin-top:6px}.list+.fold,.fold+h3{margin-top:14px}.card .fold{background:none;min-height:44px}.card .fold+.card{border:0;padding:0;background:none}
+.two{flex:none;text-align:right}.two small{display:block;color:var(--dim);font-weight:500;font-size:13.5px}.menu{margin-left:auto;align-self:flex-start;flex:none}
+#start{padding-bottom:0}.playbar{position:sticky;bottom:-4px;box-shadow:0 0 0 2px var(--bg);isolation:isolate;background:var(--bg);padding:10px 3px calc(16px + var(--b));margin:8px -3px 0}.playbar .go{width:100%}#start>.top:last-of-type{padding-bottom:calc(14px + var(--b))}.list+h3{margin-top:14px}

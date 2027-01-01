@@ -53,7 +53,7 @@ const nap = (a, b) => bound(a, b, 'nap');
 const allies = n => Object.keys(S.n).filter(x => alive(x) && allied(n, x));
 const shareFoe = (a, b) => a != 'XEN' && b != 'XEN' && !atWar(a, b) && foe2(a, b);
 const foe2 = (a, b) => { const l = S.war; for (let i = 0; i < l.length; i++) { const w = l[i], e = w.a == a ? w.b : w.b == a ? w.a : null; if (e && atWar(b, e)) return true; } return false; };
-const access = (n, c) => n == c || n != 'XEN' && c != 'XEN' && ( allied(n, c) || shareFoe(n, c) || !!(S.mn && S.mn.d[c] && (S.mn.d[c][n] || '').includes('b')));
+const access = (n, c) => n == c || n != 'XEN' && c != 'XEN' && ( allied(n, c) || shareFoe(n, c) || !!(S.mn && S.mn.d[c] && /[bp]/.test(S.mn.d[c][n] || '')));
 const openAllies = (n, viewer) => allies(n).filter(x => boss(n) == x || boss(x) == n || clausesOf(n, x, 'ally').some(({ t }) => !t.sec || t.a == viewer || t.b == viewer || t.known.includes(viewer)));
 
 // ---------- strength ----------
@@ -66,7 +66,7 @@ const prodMod = n => n == 'USA' && !G.t0 ? (atPeace(n) ? clamp(.38 + S.ten / 130
 const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * hard(n, 'make');  // per month
 const upkeep = n => mil(n) * .007;
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
-const tribute = n => { let v = 0; for (const p in S.n) if (alive(p) && boss(p)) { const x = output(p) * .3; if (boss(p) == n) v += x; if (p == n) v -= x; } return v; };
+const tribute = n => { let v = 0; for (const p in S.n) { const b = S.n[p].pup; if (!b || b != n && p != n || !alive(p)) continue; const x = output(p) * .3; if (b == n) v += x; if (p == n) v -= x; } return v; };
 const net = n => Math.max(output(n) * .25, output(n) * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n));
 const count = (n, i) => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[i]; } for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
 const oil = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = (count(n, 1) + count(n, 3)) * .25 * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
@@ -90,7 +90,7 @@ const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], f
 
 // ---------- combat ----------
 const roleMul = (n, i, role, id, sea, foe, from) => {
-  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
+  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
@@ -260,7 +260,7 @@ const retreat = id => { if (S.bat[id]) endBattle(id, false); };
 const canWar = (a, b) => { if (b == S.me && a != b && S.hard === 0 && S.day < (G.t0 || 0) + 1461) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
 const truce = (a, b) => { const d = S.tru[[a, b].sort().join()]; return d > S.day ? d : 0; };
 const tension = v => S.ten = clamp(S.ten + v, 0, 100);
-const reach = (a, b) => { const mine = new Set(regs(a)); allies(a).forEach(x => regs(x).forEach(r => mine.add(r))); return regs(b).some(r => adj(r).some(x => mine.has(x))); };
+const reach = (a, b) => { const ok = {}, own = x => { const c = S.r[x].c; return ok[c] ??= c == a || !!alive(c) && allied(a, c); }; for (const r of regs(b)) { const m = RM[r]; if (m.n.some(own) || m.s.some(own)) return true; } return false; };
 const breakTreaties = (a, b, kinds) => { let broke = 0; for (const t of T()) if ((t.a == a && t.b == b) || (t.a == b && t.b == a)) for (const c of t.cl) if (live(c) && (!kinds || kinds.includes(c.k))) { if (c.k == 'nap' || c.k == 'ally') broke = 1; c.end = 'broken'; c.by = a; } return broke; };
 const addWar = (a, b) => { if (a == b || atWar(a, b) || !alive(a) || !alive(b)) return false; breakTreaties(a, b); S.war.push({ a, b, d: S.day }); S.warDay = S.day; if (b == 'CHN' && isP(a) || a == 'CHN' && isP(b)) { if (!N('CHN').united) { N('CHN').united = 1; news('China unites against the invader. Its factories and recruits are back to full strength.', '', ['CHN']); } } return true; };
 const declare = (a, b, why = '') => {
