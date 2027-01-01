@@ -15,11 +15,8 @@ h = h.replace(/<link[^>]+fonts\.g[^>]+>\s*/g, '').replace(/<meta name="claude:[^
 // 2. Testing tools out, for the App Store.
 const js = f => { let s = read(f); if (release && f == 'oddart.js') { const a = s.length; s = s.replace(/<div class="card"><h3>Try one now<\/h3>[\s\S]*?<\/div><\/div>(?=`)/, ''); if (s.length == a) stop('could not take out "Try one now". Look at V.odds in oddart.js.'); } return s.replace(/<\/script/gi, '<\\/script'); };
 
-// Until the game's own style.css does this: the side panel gets the width of the camera strip on top of its own, and the tabs sit lower.
-const fit = '@media(min-width:760px){#app{grid-template-columns:1fr calc(352px + var(--r))}#toasts{width:min(330px,calc(100% - 380px - var(--r)))}#bats{max-width:min(440px,calc(100vw - 372px - var(--r)))}}@media(max-width:759px) and (max-height:520px) and (orientation:landscape){#app{grid-template-columns:1fr calc(322px + var(--r))}#panel{width:auto}#zoom{width:calc(100% - 342px - var(--l) - var(--r))}}#tabs{padding-bottom:max(0px,calc(var(--b) - 14px))}';
-
 // 3. Everything into one file.
-h = h.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fonts + read('style.css') + fit + '</style>');
+h = h.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fonts + read('style.css') + '</style>');
 h = h.replace(/<script src="([\w./-]+\.js)"(?: async| defer)?><\/script>/g, (_, f) => '<script>' + js(f) + '</script>');
 if (/<script src=|<link rel="stylesheet"/.test(h)) stop('a file in index.html was not packed in.');
 if (release && /Try one now/.test(h)) stop('testing tools are still in.');

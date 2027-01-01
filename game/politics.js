@@ -119,8 +119,8 @@ const month = () => {
   for (const n of all) {
     if (!G.alive(n)) continue; const k = N(n), g = GK.filter(g => g != k.gov).sort((a, b) => k.sup[b] - k.sup[a])[0], v = k.sup[g], lead = v - k.sup[k.gov]; if (G.boss(n) && k.gov == gov(G.boss(n))) continue; if (s.day < (k.cr || 0)) continue;
     if ((lead > (G.isP(n) ? 0 : 8) && G.rnd() < (G.isP(n) ? .25 : .12)) || (k.sta < 28 && v > 24 && G.rnd() < (G.isP(n) ? .12 : .03))) {
-      if (n == me) { k.cr = s.day + 800; G.stop({ k: 'crisis', g }); }
-      else if (k.gov == 'dem' && lead > 0 && k.sta > 35) setGov(n, g, ' after an election'); else { setGov(n, g, ' after a revolution'); k.sta = 42; for (const r of MAP.R) { const u = s.r[r.id].st[n]; if (u) u[0] = Math.ceil(u[0] * .8); } }
+      if (n == me) { k.cr = s.day + 800; if (!(G.cw && G.cw.mine(g))) G.stop({ k: 'crisis', g }); }
+      else if (k.gov == 'dem' && lead > 0 && k.sta > 35) setGov(n, g, ' after an election'); else if (G.cw && G.cw.turn(n, g)) ; else { setGov(n, g, ' after a revolution'); k.sta = 42; for (const r of MAP.R) { const u = s.r[r.id].st[n]; if (u) u[0] = Math.ceil(u[0] * .8); } }
       if (n != me) k.cr = s.day + (G.isP(n) ? 700 : 1200);
     }
   }

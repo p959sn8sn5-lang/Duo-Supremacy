@@ -10,7 +10,7 @@ const v = { mode: 'own', sel: null, hot: {}, from: null, arrow: null, flash: {},
 const mid = h => { if (h[0] == 'r') return h.match(/\d+/g).map(Number); const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 const mix = (a, b, t) => { a = mid(a); b = mid(b); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t))})`; };
 const mcol = {}, minorCol = n => mcol[n] ||= (() => { const h = mk.indexOf(n) * 137.5 % 360, l = .36 + mk.indexOf(n) % 3 * .035, a = .13 * Math.min(l, 1 - l) * 1.5, f = k => { const q = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); })();
-const mk = Object.keys(MINORS).concat(Object.keys(NEWN)); const colOf = n => n == 'XEN' ? '#3fae7a' : !POWERS[n] && G.S && G.S.n[n] && G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n] ? (G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n].color) : minorCol(n);
+const mk = Object.keys(MINORS).concat(Object.keys(NEWN)); const colOf = n => G.cw && G.cw.color(n) && !G.boss(n) ? G.cw.color(n) : n == 'XEN' ? '#3fae7a' : !POWERS[n] && G.S && G.S.n[n] && G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n] ? (G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n].color) : minorCol(n);
 const resize = () => { const b = cv.parentElement.getBoundingClientRect(); dpr = Math.min(2.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; base.width = (W + EDGE * 2) * dpr; base.height = (H + EDGE * 2) * dpr; baseKey = ''; fit(); dirty = true; };
 // The part of the map not covered by the panel, so things are centred where you can see them.
 const fit = () => { const p = document.getElementById('panel').getBoundingClientRect(); free = innerWidth > 759 || innerWidth > innerHeight && innerHeight < 521 ? { x: 0, y: 0, w: p.left || W, h: H } : { x: 0, y: 0, w: W, h: p.top || H }; clampCam(); };
@@ -134,6 +134,6 @@ cv.addEventListener('pointerdown', e => { if (e.pointerType == 'touch' || e.butt
 cv.addEventListener('pointermove', e => { if (e.pointerType == 'touch' || !g.pts.length) return; if (!e.buttons) { g.pts = []; return; } move([[e.clientX, e.clientY]]); });
 cv.addEventListener('pointerup', e => { if (e.pointerType != 'touch') finish([], true); }); cv.addEventListener('pointercancel', e => { if (e.pointerType != 'touch') g.pts = []; });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); }, { passive: false });
-addEventListener('resize', resize); new ResizeObserver(() => { fit(); dirty = true; }).observe(document.getElementById('panel'));
+addEventListener('resize', resize); new ResizeObserver(() => { const b = cv.parentElement.getBoundingClientRect(); if (b.width && (b.width != W || b.height != H)) resize(); }).observe(cv.parentElement); new ResizeObserver(() => { fit(); dirty = true; }).observe(document.getElementById('panel'));
 return Object.assign(v, { minorCol, PAIR, SHIP, LOOKS, goSea, lay, MODES, legend, cam, draw, resize, goTo, show, zoomAt, shape, colOf, mix }), Object.defineProperties(v, { dirty: { get: () => dirty, set: x => { dirty = x; } }, free: { get: () => free } });
 })();

@@ -3,7 +3,7 @@
 {
 const S = () => G.S, N = G.N, me = () => S().me, { the, The, nm, clamp, rn } = G, POL = G.pol, SM = G.sm, HI = G.hi;
 const fill = s => { if (!s.mn) s.mn = { d: {}, ev: 0, seen: {}, sw: {} }; return s; };
-const M = () => S().mn, list = () => Object.keys(S().n).filter(n => !G.isP(n) && G.alive(n)), lesser = () => list().filter(n => !G.boss(n));
+const M = () => S().mn, list = () => Object.keys(S().n).filter(n => !G.isP(n) && G.alive(n)), lesser = () => list().filter(n => !G.boss(n) && !(G.cw && G.cw.reb(n)));
 /* Deals, kept as letters in S.mn.d[small country][power]: t trade, o oil, g protection, b bases, p pact.
    loy: loyalty needed first. cost: influence. now: loyalty gained at once. mo, cap: loyalty gained every month, up to cap. */
 const DEAL = {

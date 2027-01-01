@@ -110,7 +110,7 @@ const finish = (n, a) => {
   if (bad) caught(n, a, J); touch(); };
 // A spy is caught by the country it works in.
 const caught = (n, a, J) => {
-  const c = a.at, m = me(), o = J ? J.op : -5; if (isP(c)) G.addOp(c, n, o); else N(c).loy[n] = clamp((N(c).loy[n] || 0) + o * .6, 0, 95); if (J && J.tens) { G.tension(J.tens); for (const p of G.powers()) if (p != n && p != c) G.addTr(p, n, -2 * J.tens); }
+  const c = a.at, m = me(), o = J ? J.op : -5; if (isP(c)) { G.addOp(c, n, o); if (G.rv) G.rv.hurt(c, n, 'plot'); } else N(c).loy[n] = clamp((N(c).loy[n] || 0) + o * .6, 0, 95); if (J && J.tens) { G.tension(J.tens); for (const p of G.powers()) if (p != n && p != c) G.addTr(p, n, -2 * J.tens); }
   setNet(n, c, net(n, c) * .55); delete a.m; const what = J ? ` during “${J.t}”` : '';
   if (n == m) { a.jail = Math.max(1, S().day); a.at = c; log(`${a.c} was caught in ${the(c)}${what}.`, 'bad'); X().auto ? settle(a, N(n).inf > 40 ? 'buy' : 'deny') : G.stop({ k: 'spy', w: 'lost', i: a.i, c, j: J ? J.t : '' }); return; }
   if (c == m) { X().a[n] = of(n).filter(b => b != a); const j = { i: a.i, n, a, d: S().day }; X().jail.push(j); log(`Your people caught a spy from ${the(n)}${what}.`, 'good'); X().auto ? judge(j.i, 'swap') : G.stop({ k: 'spy', w: 'got', i: a.i, n, j: J ? J.t : '' }); return; }
