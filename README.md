@@ -23,7 +23,7 @@ tools/update.sh <game folder>                # take in the newest game, pack, ch
 - `iphone.yml`: started by hand. Makes an unsigned app file and a picture from an iPhone Duo simulator. With "send" ticked it makes the release version and uploads to TestFlight. That needs the secrets ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID and APPLE_TEAM_ID.
 
 ## Saves
-The game keeps writing to `localStorage`. `tools/shim.js` copies each save to two files in the app (Library folder), written in turn, and puts the newest whole one back if iOS cleared web storage. Saves don't move between the Claude link, the home screen version and the app.
+The game keeps writing to `localStorage`. `tools/shim.js` copies everything the game keeps (names starting with "duo") to two files in the app (Library folder), written in turn, and puts the newest whole one back if iOS cleared web storage. Saves don't move between the Claude link, the home screen version and the app.
 
 ## Sound
 Music in `game/music/` stays in separate files. The home screen version fetches it in the background after the first opening (about 20 MB). The app uses the "ambient" sound setting, so it follows the silent switch, and tells the game when other music plays.

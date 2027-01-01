@@ -22,7 +22,7 @@ if (/<script src=|<link rel="stylesheet"/.test(h)) stop('a file in index.html wa
 if (release && /Try one now/.test(h)) stop('testing tools are still in.');
 const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shim.js')], bundle: true, minify: true, format: 'iife', target: 'safari16', write: false }).outputFiles[0].text;
 h = h.replace('</head>', () => '<script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
-const outside = [...new Set((h.match(/(?:src|href)="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
+const outside = [...new Set((h.match(/src="https?:\/\/[^"]+"|<link[^>]+href="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
 
 const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && f != 'music' && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
 

@@ -204,7 +204,7 @@ const war = n => {
       const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = threat(f) > 0 || G.isCore(f, n) ? 1 : 0, keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))); u[0] -= keepN; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
       if (!att.length) return null; const B = s.bat[t], extra = B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []; const r = G.ratio(t, [...att, ...extra], R[t].c);
       const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3); return { t, att, r, v };
-    }).filter(x => x && x.r > 1.42 - bold * .3).sort((a, b) => b.v - a.v);
+    }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v);
     const used = new Set(); let k = 0;
     for (const x of list) { if (going[x.t] > 0 && x.r < 3) continue; const a = x.att.filter(y => !used.has(y.f)); if (!a.length) continue; if (a.length < x.att.length && G.ratio(x.t, a, R[x.t].c) < 1.42 - bold * .3) continue;
       // send only what is needed against weak defence

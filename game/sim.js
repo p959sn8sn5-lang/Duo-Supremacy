@@ -76,7 +76,7 @@ const winter = () => { const m = date().getUTCMonth(); return m == 11 || m < 2; 
 
 // ---------- news and stops ----------
 const news = (t, kind = '', who = []) => { S.log.push({ d: S.day, t, k: kind, w: who }); if (S.log.length > 260) S.log.splice(0, 60); G.onNews && G.onNews(t, kind, who); };
-const story = t => { S.story.push({ d: S.day, t }); };
+const story = t => { S.story.push({ d: S.day, t }); G.onStory && G.onStory(t); };
 // Small news does not stop the clock unless the player asks for everything (S.calm = 0). It still shows as a line on the map and under History.
 const small = o => o.k == 'arrive' ? !((globalThis.TYPES && TYPES[o.t] || globalThis.SHIPS && SHIPS[o.t] || {}).of) : o.k == 'year' ? o.y % 5 : o.k == 'spy' ? o.w == 'first' || o.w == 'old' : o.k == 'news' ? !o.art && !o.bad && !(o.who || []).includes(S.me) && /^New government| surrenders$| joins | attacks /.test(o.title) && !((o.who || []).length == 2 && o.who.every(isP)) : false;
 const stop = o => { if (S.over) return; if (S.calm !== 0 && small(o)) { G.onSmall && G.onSmall(o); return; } S.q.push(o); };            // time waits until the player answers
@@ -86,7 +86,7 @@ const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], f
 
 // ---------- combat ----------
 const roleMul = (n, i, role, id, sea, foe, from) => {
-  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * hard(n, 'fight') * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
+  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
@@ -102,7 +102,7 @@ const roleMul = (n, i, role, id, sea, foe, from) => {
   return v;
 };
 // Planes of side `ns` that are based in or next to the battle region.
-const airAt = (id, ns, foes) => { let v = 0; for (const a of [id, ...adj(id)]) for (const n of ns) { const u = S.r[a].st[n]; if (u && u[3]) v += u[3] * G.bl.wing(a) * (.5 + .5 * oil(n).r) * ((mod(n).atk || [])[3] || 1) * G.te.air(n, RM[id].t); } return v; };
+const airAt = (id, ns, foes) => { let v = 0; for (const a of [id, ...adj(id)]) for (const n of ns) { const u = S.r[a].st[n]; if (u && u[3]) v += u[3] * G.bl.wing(a) * (.5 + .5 * oil(n).r) * ((mod(n).atk || [])[3] || 1) * G.te.air(n, RM[id].t); } return v * (G.we ? G.we.air(id) : 1); };
 const sidePower = (list, role, id, air, foeAir, foe) => {
   let p = 0, kinds = [0, 0, 0], screen = 0, guns = 0;
   for (const s of list) for (let i = 0; i < 3; i++) if (s.u[i]) kinds[i] = 1, i < 2 ? screen += s.u[i] : guns += s.u[i];
@@ -150,7 +150,7 @@ const ratio = (id, att, foe) => { const c = setup(id, att, foe), d = bodies(c.D)
 
 // ---------- movement ----------
 const spd = (n, i, sea) => sea ? 420 : UNITS[i].kmd * (mod(n).spd || 1) * G.te.spd(n, i) * (i == 1 ? mod(n).spdTan || 1 : 1);
-const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + dist(a, b) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5))); };
+const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + dist(a, b) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
 // Shortest way through friendly land, ending at `to` (which may be hostile). null if there is none.
 const route = (n, from, to) => {
   const D = { [from]: 0 }, prev = {}, open = [from], done = new Set();
@@ -415,7 +415,7 @@ const day = () => {
   if (S.day % 5 == 0 && G.ai) for (const n of powers()) if (!atPeace(n) && (n != me() || S.gen)) G.ai.war(n);
   if (S.day % 10 == 3 && G.ai) for (const n of G.mn.list()) if (!atPeace(n) && !(G.alt && !boss(n) && (G.alt.X().wild[n] || allies(n).some(isP)))) G.ai.war(n); // paths.js moves the others
   if (S.day % 10 == 0) tidy();
-  G.te.tick(); if (S.over) return; G.bl.tick(); G.nv.tick(); G.su.tick(); G.sm.tick(); if (G.od) G.od.tick(); if (S.over) return;
+  G.te.tick(); if (S.over) return; G.bl.tick(); G.nv.tick(); G.su.tick(); G.sm.tick(); if (G.we) G.we.tick(); if (G.od) G.od.tick(); if (S.over) return;
   if (dom == 1) month(mon);
   checkWin();
 };
@@ -429,7 +429,7 @@ const month = mon => {
     for (const o of powers()) if (o != n) { const b = P.base[o] || 0, v = op(n, o); P.op[o] = v + clamp(b - v, -1, 1) * .7; const t = tr(n, o); P.tr[o] = t + clamp(50 - t, -1, 1) * .5; if (shareFoe(n, o)) { addOp(n, o, 1.2); P.base[o] = Math.min(60, b + .6); } if (atWar(n, o)) { addOp(n, o, -2); P.base[o] = Math.max(-80, b - .6); } }
   }
   // partisans in China, winter in Russia
-  for (const r of MAP.R) { const R = S.r[r.id]; if (N('CHN').alive && isCore(r.id, 'CHN') && R.o == 'CHN' && R.c != 'CHN' && atWar(R.c, 'CHN') && rnd() < .22) { const u = R.st[R.c]; if (u && u[0] > 1) { u[0]--; if (R.c == me()) news(`Partisans in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['CHN']); } } if (isCore(r.id, 'SOV') && winter() && alive('SOV')) for (const n of Object.keys(R.st)) if (atWar(n, 'SOV') && R.st[n][0] > 1 && rnd() < .35) { R.st[n][0]--; if (n == me()) news(`Winter in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['SOV']); } }
+  for (const r of MAP.R) { const R = S.r[r.id]; if (N('CHN').alive && isCore(r.id, 'CHN') && R.o == 'CHN' && R.c != 'CHN' && atWar(R.c, 'CHN') && rnd() < .22) { const u = R.st[R.c]; if (u && u[0] > 1) { u[0]--; if (R.c == me()) news(`Partisans in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['CHN']); } } if (isCore(r.id, 'SOV') && (G.we ? G.we.frost(r.id) : winter()) && alive('SOV')) for (const n of Object.keys(R.st)) if (atWar(n, 'SOV') && R.st[n][0] > 1 && rnd() < .35) { R.st[n][0]--; if (n == me()) news(`Winter in ${rn(r.id)} cost you an infantry unit.`, 'bad', ['SOV']); } }
   // treaties
   for (const t of T()) {
     for (const c of t.cl) if (live(c)) {

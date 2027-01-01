@@ -446,7 +446,7 @@ const mood = () => MOODS[H().mood] || MOODS.mixed;
 // ---------- new names ----------
 const BASE = {}; const rawName = n => G.isP(n) ? POWERS[n].name : MINORS[n][0];
 for (const n in POWERS) BASE[n] = [POWERS[n].name, POWERS[n].adj]; for (const n in MINORS) BASE[n] = [MINORS[n][0]];
-const names = () => { const k = S() && H() && H().alt ? H().alt.nm : {}; for (const n in BASE) { const v = k[n] ? [k[n][0].replace(/^the /, ''), k[n][1]] : BASE[n]; if (G.isP(n)) { POWERS[n].name = v[0]; POWERS[n].adj = v[1] || BASE[n][1]; } else MINORS[n][0] = v[0]; } };
+const names = plain => { const k = !plain && S() && H() && H().alt ? H().alt.nm : {}; for (const n in BASE) { const v = k[n] ? [k[n][0].replace(/^the /, ''), k[n][1]] : BASE[n]; if (G.isP(n)) { POWERS[n].name = v[0]; POWERS[n].adj = v[1] || BASE[n][1]; } else MINORS[n][0] = v[0]; } };
 // "the" in front of a new name, when it needs one
 globalThis.ARTICLE = n => { const k = S() && H() && H().alt && H().alt.nm[n]; return k ? /^the /.test(k[0]) : null; };
 const rename = (n, v) => { const old = the(n); X().nm[n] = v; names(); return `${old[0].toUpperCase() + old.slice(1)} is now called ${v[0]}.`; };

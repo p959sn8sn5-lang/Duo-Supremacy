@@ -5,7 +5,7 @@ const need = (ok, m) => { if (!ok) { console.error('STOPPED: ' + m); process.exi
 
 // Info.plist
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const KEYS = { CFBundleDisplayName: `<string>${esc(cfg.appName)}</string>`, ITSAppUsesNonExemptEncryption: '<false/>', LSApplicationCategoryType: '<string>public.app-category.strategy-games</string>', LSSupportsGameMode: '<true/>', UIStatusBarStyle: '<string>UIStatusBarStyleLightContent</string>', UIUserInterfaceStyle: '<string>Dark</string>', UIRequiredDeviceCapabilities: '<array>\n\t\t<string>arm64</string>\n\t</array>' };
+const KEYS = { CFBundleDisplayName: `<string>${esc(cfg.appName)}</string>`, ITSAppUsesNonExemptEncryption: '<false/>', LSApplicationCategoryType: '<string>public.app-category.strategy-games</string>', LSSupportsGameMode: '<true/>', NSPhotoLibraryAddUsageDescription: '<string>Saves the posters and moving maps you choose to keep.</string>', UIStatusBarStyle: '<string>UIStatusBarStyleLightContent</string>', UIUserInterfaceStyle: '<string>Dark</string>', UIRequiredDeviceCapabilities: '<array>\n\t\t<string>arm64</string>\n\t</array>' };
 edit(p.join(app, 'Info.plist'), s => { for (const [k, v] of Object.entries(KEYS)) { const r = new RegExp(`<key>${k}</key>\\s*(<(string|array)>[\\s\\S]*?</\\2>|<(true|false)/>)`); s = r.test(s) ? s.replace(r, () => `<key>${k}</key>\n\t${v}`) : s.replace(/<\/dict>\s*<\/plist>\s*$/, () => `\t<key>${k}</key>\n\t${v}\n</dict>\n</plist>\n`); } return s; });
 
 // Project file: ids, version, iPhone only, privacy file

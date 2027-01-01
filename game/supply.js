@@ -18,7 +18,7 @@ const calc = n => {
     const put = (b, d) => { if (!done.has(b) && (!D[b] || d < D[b][0])) { D[b] = [d, a]; open.push(b); } }, d0 = D[a][0], sea = a.endsWith('~'), x = sea ? a.slice(0, -1) : a; // 'XXX~' is a ship off the coast of XXX
     for (const b of RM[x].s) if (seaOpen(n, x, b)) put(b + '~', d0 + dist(x, b) * .1 + 20);
     if (sea) { if (access(n, S().r[x].c)) put(x, d0 + 60); continue; }
-    for (const b of RM[x].n) { const R = S().r[b], c = R.c; if (access(n, c)) put(b, d0 + dist(x, b) * (ROUGH[RM[b].t] || 1) * (isCore(b, n) ? .2 : R.o == c ? .4 : 1) * (R.raz ? 1.4 : 1) / G.bl.rail(x, b)); }
+    for (const b of RM[x].n) { const R = S().r[b], c = R.c; if (access(n, c)) put(b, d0 + dist(x, b) * (ROUGH[RM[b].t] || 1) * (isCore(b, n) ? .2 : R.o == c ? .4 : 1) * (R.raz ? 1.4 : 1) * (G.we ? G.we.haul(n, b) : 1) / G.bl.rail(x, b)); }
   } return D;
 };
 const map = n => { if (seen != S()) { memo = {}; seen = S(); } const m = memo[n]; if (m && S().day - m.d < 4 && S().day >= m.d) return m.m; const D = calc(n); memo[n] = { d: S().day, m: D }; return D; };
