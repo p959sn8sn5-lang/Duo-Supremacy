@@ -32,6 +32,8 @@ const why = o => {
   if (G.dy) { const f = s => G.isP(s.n) ? G.dy.fight(s.n) : 1, x = a(f), y = d(f); add('The rulers', x > y ? 'The attackers have the better war leader' : 'The defenders have the better war leader', x / y); }
   if (G.pp) { const u = a(s => G.pp.fight(s.n, 'a', id)); add('The people here', 'They help the attackers', u); }
   if (G.gp) { const x = a(s => G.gp.fight(s.n)), y = d(s => G.gp.fight(s.n)); add('New weapons', x > y ? 'An inventor armed the attackers' : 'An inventor armed the defenders', x / y); }
+  if (G.bp) { const x = a(s => G.bp.worth(s.n, 'a', id)), y = d(s => G.bp.worth(s.n, 'd', id)); add('Battle plan', x > y ? 'This attack was prepared' : 'The line was prepared', x / y); }
+  if (G.ac) { const x = a(s => G.ac.surprise(s.n, id)); if (x > 1) add('Paratroopers', 'They came out of the sky by surprise', x); }
   const fuel = (s, i) => i == 1 ? .5 + .5 * G.oil(s.n).r : 1; add('Oil', a(fuel) < d(fuel) ? 'The attackers’ tanks lack fuel' : 'The defenders’ tanks lack fuel', a(fuel) / d(fuel), 'oil');
   add('Home ground', 'They know this land', 1 / d(s => G.mod(s.n).home && G.isCore(id, s.n) ? G.mod(s.n).home : 1)); if (S().day < 1827) add('Officers', 'The Soviet army lost its best officers', a(s => s.n == 'SOV' ? .75 : 1));
   if (G.cm) add('Commanders', G.cm.vs(B, id, own), a((s, i) => G.cm.mul(s.n, id, 'a', i, s.sea, s.from)) / d((s, i) => G.cm.mul(s.n, id, 'd', i)));
@@ -64,7 +66,7 @@ const boom = (c, x, y, r, v, wet) => { if (v < 0 || v > 1) return; if (wet) { pu
 const PER = { s: .8, h: 1.45, a: 2.1, m: .95, b: 1.5, c: 2.7, k: 2.1, q: 2.6, v: 1.9, j: 2.2, z: 2.2 }, KIND = { tan: 'h', ifv: 'h', art: 'a', mis: 'a', mor: 'a', bb: 'h', lig: 'h', hvy: 'h', tde: 'h', ugt: 'h', wlk: 'h', atg: 'h', aag: 'h', las: 'h', att: 'h', roc: 'a', sam: 'a' };
 // ---- weapons before 1936 ---- m hand to hand, b arrows and bolts, c thrown stones, k round shot, q mortar bombs, v muskets with their smoke, j fire tubes, z rockets
 const ARMS = { hop: 'm', swo: 'm', cha: 'm', cav: 'm', ele: 'm', ram: 'm', maa: 'm', hal: 'm', ser: 'm', kni: 'm', pik: 'm', cui: 'm', hus: 'm', lan: 'm', sct: 'b', bow: 'b', xbo: 'b', har: 'b', cat: 'c', tre: 'c', bbd: 'k', can: 'k', mor3: 'q', mus: 'v', gre: 'v', dra: 'v', lin: 'v', rif: 's', mgu: 's', aca: 's', fgu: 'h', how: 'a', bal: 0, bip: 's', qin3: 'j', mgd3: 'z', otm4: 'q' };
-const likes = t => ((globalThis.TYPES || {})[t] || {}).like, armOf = t => { for (const q of [t, likes(t)]) { if (q in ARMS) return ARMS[q]; if (KIND[q]) return KIND[q]; } return 's'; };
+const likes = t => ((globalThis.TYPES || {})[t] || {}).like, armOf = t => { const o = (globalThis.TYPES || {})[t]; if (o && o.arm !== undefined) return o.arm; for (const q of [t, likes(t)]) { if (q in ARMS) return ARMS[q]; if (KIND[q]) return KIND[q]; } return 's'; };
 const age = () => { return G.age ? G.age() : 5; };
 const airs = {}, flier = n => airs[n + (S().day / 60 | 0)] ??= (() => { const t = G.te && G.te.split && Object.keys(G.te.split(n, [0, 0, 0, 3]) || {})[0], q = likes(t) || t; return /^(sct|har|hus)$/.test(q) ? q == 'hus' ? 'c' : 'r' : q == 'bal' ? 'f' : 'p'; })(); // r rides and shoots, c rides with a sabre, f floats, p flies
 const DUST = dot([[0, '#d8c39acc'], [.5, '#b79f7677'], [1, '#a08a6400']]), WHITE = dot([[0, '#ffffffee'], [.5, '#e9ebea99'], [1, '#dfe3e400']]);

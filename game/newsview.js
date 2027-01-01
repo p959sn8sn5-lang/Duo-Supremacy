@@ -3,6 +3,15 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 15, d: '1 January 2027', t: 'Draw your battle plans', l: [
+    ['Battle plans', 'In a war, tap the arrow button and draw on the map. An arrow tells your generals where to attack, a line tells them what to hold.'],
+    ['Rule the skies', 'Send planes to win the air over a region, bomb factories or cover your troops. Drop paratroopers behind the line, and reach them before their supplies run out.'],
+    ['The decision tree', 'Every country has a big tree of steps, with its own branch and its paths through history. Plan years ahead. Open it from History.'],
+    ['Special units everywhere', 'Every great power has two special units in every era, and every lesser nation has one of its own.'],
+    ['Tired of war', 'Long wars wear your people out. Ration, rally them or make peace, under Politics, Your people.'],
+    ['Listen', 'Your nation has its own music, rulers speak, big headlines are read aloud, and places have their own sound when you zoom in. Each can be turned off under Sound.'],
+    ['Short scenes', 'The biggest moments get a scene of a few seconds. Tap to skip, or turn them off under Short scenes in the search list.'],
+    ['On a PC', 'Esc opens the menu and pauses the game. The spacebar pauses or plays at any time.']] },
   { n: 14, d: '1 January 2027', t: 'Ask the map anything', l: [
     ['Search', 'Tap the magnifier and type a country, a city or an army, and the map goes there. It lists every page of the game too. Press / on a PC.'],
     ['Words that explain themselves', 'Tap a word with dots under it, or hold a button, to read what it does and when it is worth it. Compare puts two nations side by side.'],

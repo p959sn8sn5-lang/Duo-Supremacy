@@ -11,16 +11,20 @@ const SFORM = { 1: [[0, 0, 1]], 2: [[-.1, -.13, .72], [.05, .04, 1]], 3: [[-.2, 
 let spots = [], fights = {}, seas = {};
 // The pictures come from art/: oldart.js before 1936 (a1hop is the hoplite of age 1), modelart.js and troopart.js from 1936 on. Each is fetched and unpacked when a game needs it.
 const memo = {}, SHEET = {}, say = () => { globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('models')); };
-const load = n => SHEET[n] ||= (() => { const s = { ok: false }; s.p = ART.get(n).then(a => new Promise(done => { const i = new Image(); i.onload = () => { for (const k in a.at) if (!AT[k] || n == 'modelart') { AT[k] = a.at[k]; FROM[k] = { i, h: a.h, old: n == 'oldart' }; } for (const k in memo) delete memo[k]; s.ok = true; done(); say(); }; i.onerror = done; i.src = a.src; })); return s; })();
+const load = n => SHEET[n] ||= (() => { const s = { ok: false }; s.p = ART.get(n).then(a => new Promise(done => { const i = new Image(); i.onload = () => { for (const k in a.at) if (!AT[k] || n == 'modelart') { AT[k] = a.at[k]; FROM[k] = { i, h: a.h, old: /oldart$/.test(n) }; } for (const k in memo) delete memo[k]; s.ok = true; done(); say(); }; i.onerror = done; i.src = a.src; })); return s; })();
 const want = year => year < 1936 ? [load('oldart')] : [load('modelart'), load('troopart')], got = year => want(year).every(s => s.ok), miss = k => { want(/^a[\da-z]/.test(k) ? 0 : 1936); return ''; };
 const world = () => { const w = G.cast && G.cast.world, y = w ? w.yr || +w.id || 1936 : 1936; return y < 500 ? 1 : y < 1450 ? 2 : y < 1800 ? 3 : y < 1936 ? 4 : 5; }; // on the new game page there is no game yet
-const age = () => G.S && G.age ? G.age() : world(), art = () => { const a = age(); if (a == 4) want(1936); return got(a < 5 ? 0 : 1936); };
+// The newest special units have their own files, which nobody waits for: until they are here, a unit looks like the ordinary one it is like.
+const extra = year => load(year < 1936 ? 'spoldart' : 'spart');
+const age = () => G.S && G.age ? G.age() : world(), art = () => { const a = age(); if (a == 4) want(1936); const y = a < 5 ? 0 : 1936; return got(y) && (extra(y), true); };
 const on = () => art() && MV.lay.model !== 0;
 const era = () => { const t = G.te; if (t && t.era) return Math.max(0, Math.min(4, t.era() | 0)); const y = G.year(); return y < 1950 ? 0 : y < 1990 ? 1 : y < 2030 ? 2 : y < 2065 ? 3 : 4; };
 // A power's own unit has its own picture (name starts with u). Until it exists, the ordinary unit it is like is shown.
 const likeOf = t => ((globalThis.TYPES || {})[t] || (globalThis.SHIPS || {})[t] || {}).like, rank = t => { const o = (globalThis.TYPES || {})[t]; if (o && o.age && o.age < 5) return [4, 0, 2, 3][o.k] - (o.of ? .5 : 0); let i = RANK.indexOf(t); if (i < 0) i = RANK.indexOf(likeOf(t)) - .5; return i < -.5 ? 99 : i; };
 const first = (i, a) => Object.keys(TYPES).find(x => TYPES[x].k == i && (TYPES[x].age || 5) == a && !TYPES[x].of), oldKey = (t, a) => memo['o' + a + t] ||= (() => { if (AT['u' + t]) return 'u' + t; if (AT['a' + a + t]) return 'a' + a + t; if (likeOf(t)) return oldKey(likeOf(t), a); for (let d = 0; d < 4; d++) for (const i of [a - d, a + d]) if (AT['a' + i + t]) return 'a' + i + t; if (SHIPS[t] || t == 'am') { const s = Object.keys(SHIPS).filter(x => SHIPS[x].age == a && !SHIPS[x].of).sort((x, y) => SHIPS[x].cost - SHIPS[y].cost)[0]; return !s || s == t ? '36inf' : oldKey(s, a); } const k = BASE.indexOf(t); return k < 0 && !TYPES[t] ? '36inf' : 'a' + a + first(k < 0 ? TYPES[t].k : k, a); })();
-const key = (t, e = era()) => age() < 5 ? oldKey(t, age()) : memo[t + e] ||= (() => { if (AT['u' + t] && !FROM['u' + t].old) return 'u' + t; if (!ERA.some(x => AT[x + t]) && likeOf(t)) return key(likeOf(t), e); for (let d = 0; d < 5; d++) for (const i of [e - d, e + d]) if (ERA[i] && AT[ERA[i] + t]) return ERA[i] + t; return '36inf'; })();
+// A special unit without a picture of its own can borrow another one's (pic).
+const lent = t => { const o = (globalThis.TYPES || {})[t] || (globalThis.SHIPS || {})[t], p = o && o.pic && 'u' + o.pic; return p && AT[p] ? p : ''; };
+const key = (t, e = era()) => age() < 5 ? oldKey(t, age()) : memo[t + e] ||= (() => { if (AT['u' + t] && !FROM['u' + t].old) return 'u' + t; if (lent(t)) return lent(t); if (!ERA.some(x => AT[x + t]) && likeOf(t)) return key(likeOf(t), e); for (let d = 0; d < 5; d++) for (const i of [e - d, e + d]) if (ERA[i] && AT[ERA[i] + t]) return ERA[i] + t; return '36inf'; })();
 // ---- paint ----
 const SETS = new Map(); let fresh = 0, tick = 0; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const paint = (k, col, now) => {
@@ -102,7 +106,7 @@ const land = (c, v) => {
 };
 // ---- small pictures for lists ----
 const PIC = {}; const pic = (k, w, h, cls = '', any) => { if (!AT[k]) return miss(k); if (any ? !art() : !on()) return ''; const n = G.S && G.S.me, id = k + n + (n ? MV.colOf(n) : ''); if (!PIC[id]) { const m = paint(k, n ? MV.colOf(n) : '#8b9a7a', 1), c = mk(132, 84), q = c.getContext('2d'), s = Math.min(132 / m.width, 84 / m.height); q.imageSmoothingQuality = 'high'; q.drawImage(m, (132 - m.width * s) / 2, (84 - m.height * s) / 2, m.width * s, m.height * s); PIC[id] = c.toDataURL(); } return `<img class="${cls}" src="${PIC[id]}" width="${w}" height="${h}" alt="" style="flex:none;object-fit:contain;vertical-align:middle;width:${w}px;height:${h}px;margin-right:6px">`; };
-const unitPic = i => i < 4 ? pic(key(age() < 5 ? first(i, age()) : BASE[i]), 38, 24) : '', typePic = (t, w = 44) => pic(key(t), w, w * .64), shipPic = (k, w = 40) => pic(key(k), w * 1.15, w * .6);
+const unitPic = i => i < 4 ? pic(key(age() < 5 ? first(i, age()) : BASE[i]), 38, 24) : '', typePic = (t, w = 44, e) => pic(key(t, e), w, w * .64), shipPic = (k, w = 40, e) => pic(key(k, e), w * 1.15, w * .6);
 const buildPic = (t, w = 44) => AT[NEW() + t] ? pic(NEW() + t, w, w * .64, '', 1) : '';
 return { prep, ids: () => Object.keys(WAS).filter(k => WAS[k] != "in"), stand: (c, k, ...a) => { if (!AT[k]) return void miss(k); fresh = 0; put(c, k, ...a); }, on, fights, seas, plane, land, stale, buildPic, tapAt, armies, mover, fleet, sea, unitPic, typePic, shipPic, key, size, era, want, has: k => !!AT[k] || !!miss(k), n: () => SETS.size };
 })();

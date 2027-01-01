@@ -50,7 +50,7 @@ const value = (n, c, d) => {
       if (G.allied(n, x)) return [-60, `${G.the(x)} is their ally`];
       let v = G.op(n, x) * -.22 - 2; if (G.atWar(n, x)) v += 30 + danger(n, x) * .4; else if (wants(n, x)) v += 20; return [v * clamp(trust, .2, 1.3) * clamp(G.strength(o) / (G.strength(x) + 1), .3, 1.3), G.op(n, x) < -10 ? `they would like ${G.the(x)} under attack` : `they have no quarrel with ${G.the(x)}`]; }
     case 'vote': return G.sm.worth(n, c, o);
-    case 'peace': { const s = warScore(n, o), w = S().war.find(w => (w.a == n && w.b == o) || (w.b == n && w.a == o)), mo = w ? (S().day - w.d) / 30 : 0; return [-12 + s * 1.3 + Math.min(30, mo * .9) + foeWeight(n) * 4, s > 0 ? 'they want out of this war' : 'they think they are winning']; }
+    case 'peace': { const s = warScore(n, o), w = S().war.find(w => (w.a == n && w.b == o) || (w.b == n && w.a == o)), mo = w ? (S().day - w.d) / 30 : 0; return [-12 + s * 1.3 + Math.min(30, mo * .9) + foeWeight(n) * 4 + (G.pp ? G.pp.wantPeace(n) : 0), s > 0 ? 'they want out of this war' : 'they think they are winning']; }
   }
   return [0, ''];
 };
@@ -201,7 +201,7 @@ const month = () => {
 const war = n => {
   const s = S(), R = s.r, E = new Set(G.enemies(n).filter(G.alive)); if (!E.size) return;
   const hold = n == me() && s.gen == 1, isE = id => E.has(R[id].c), bold = n == me() ? .6 : G.isP(n) ? P(n).bold : .25;
-  const army = id => R[id].st[n], can = id => army(id) && !(s.bat[id] && R[id].c == n) && G.units(army(id));
+  const army = id => R[id].st[n], can = id => army(id) && !(n == me() && G.bp && G.bp.busy(id)) && !(s.bat[id] && R[id].c == n) && G.units(army(id));
   const mine = MAP.R.map(r => r.id).filter(can); if (!mine.length) return;
   const going = {}; for (const m of s.mv) if (m.n == n) { const t = m.p[m.p.length - 1]; going[t] = (going[t] || 0) + G.ground(m.u); }
   const foes = [...E], tm = {}, wm = {}, nm = {}; // nobody else moves while these generals think, so what they see of others is looked up once
@@ -213,7 +213,7 @@ const war = n => {
     const list = G.still(() => Object.keys(tg).map(t => {
       const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = Math.max(threat(f) > 0 || G.isCore(f, n) ? 1 : 0, watch(f)), keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))), kept = n == me() ? Math.min(army(f)[0], Math.max(keepN, left)) : keepN; u[0] -= G.isP(n) && P(n).core.length < 3 && P(n).cap == f ? Math.max(kept, Math.ceil(u[0] * .4)) : kept; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
       if (!att.length) return null; const B = s.bat[t], extra = B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []; const r = G.ratio(t, [...att, ...extra], R[t].c);
-      const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3); return { t, att, r, v };
+      const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3) * (G.bp ? G.bp.pull(n, t) : 1); return { t, att, r, v };
     }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v));
     const used = new Set(); let k = 0;
     for (const x of list) { if (going[x.t] > 0 && x.r < 3) continue; const a = x.att.filter(y => !used.has(y.f)); if (!a.length) continue; if (a.length < x.att.length && G.ratio(x.t, a, R[x.t].c) < 1.42 - bold * .3) continue;
@@ -228,7 +228,7 @@ const war = n => {
     const u = army(f); if (!G.units(u)) continue; const onFront = fr.includes(f), extra = onFront ? need(f) < -4 : true; if (!extra) { continue; }
     const guard = Math.max(watch(f), onFront ? Math.ceil(G.ground(u) * .6) : (hold || G.isP(n) && P(n).core.length < 3) && G.isCore(f, n) && RM[f].s.length ? Math.max(f == P(n).cap ? 6 : 3, Math.ceil(G.ground(u) * .6)) : G.isCore(f, n) && f == P(n).cap ? 2 : RM[f].n.some(a => !G.access(n, R[a].c)) ? 1 : 0);
     let best = null; for (const t of fr) { if (t == f) continue; const q = need(t); if (best && q * 2 <= best.v || hold && G.isCore(f, n) && !G.isCore(t, n) && q > G.ground(army(t)) + 3) continue; const far = G.dist(f, t), v = q * 2 - far / 260 - (RM[f].n.length && far > 7000 ? 12 : 0); if (!best || v > best.v) best = { t, v }; } if (!best || best.v < -12) continue;
-    const g = [Math.max(0, u[0] - guard), onFront ? 0 : u[1], onFront ? 0 : u[2], !onFront || !RM[f].n.some(isE) ? u[3] : 0]; if (G.units(g) && (G.ground(g) || g[3])) { if (G.order(n, f, best.t, g)) going[best.t] = (going[best.t] || 0) + G.ground(g); }
+    const g = [Math.max(0, u[0] - guard), onFront ? 0 : u[1], onFront ? 0 : u[2], !onFront || !RM[f].n.some(isE) ? G.ac ? G.ac.free(n, f) : u[3] : 0]; if (G.units(g) && (G.ground(g) || g[3])) { if (G.order(n, f, best.t, g)) going[best.t] = (going[best.t] || 0) + G.ground(g); }
   }
 };
 // Who fears whom most, the most worried first: [who, of whom, how much, how many times as strong].

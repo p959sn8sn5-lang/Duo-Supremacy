@@ -123,3 +123,5 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
 @media(max-width:759px) and (min-height:521px) and (max-height:760px){#res{flex-wrap:wrap;gap:1px 7px;padding:5px 7px;max-width:calc(100vw - 116px - var(--l) - var(--r))}}
 /* Closed Duo sideways: eight map buttons fit in one row. */
 @media(max-width:759px) and (max-height:520px) and (orientation:landscape){#zoom{gap:5px}#zoom button{width:37px}}
+
+.su{margin-top:12px}.su+.su{border-top:1px solid var(--line);padding-top:12px}

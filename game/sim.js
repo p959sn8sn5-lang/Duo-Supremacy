@@ -132,7 +132,7 @@ const roleMul = (n, i, role, id, sea, foe, from) => {
   return v;
 };
 // Planes of side `ns` that are based in or next to the battle region.
-const airAt = (id, ns, foes) => { let v = 0; for (const a of [id, ...adj(id)]) for (const n of ns) { const u = S.r[a].st[n]; if (u && u[3]) v += u[3] * G.bl.wing(a) * (.5 + .5 * oil(n).r) * ((mod(n).atk || [])[3] || 1) * G.te.air(n, RM[id].t); } return v * (G.we ? G.we.air(id) : 1); };
+const airAt = (id, ns, foes) => { let v = 0; for (const a of [id, ...adj(id)]) for (const n of ns) { const u = S.r[a].st[n]; if (u && u[3]) v += u[3] * G.bl.wing(a) * (.5 + .5 * oil(n).r) * ((mod(n).atk || [])[3] || 1) * G.te.air(n, RM[id].t); } return (G.ac ? G.ac.over(id, ns, v) : v) * (G.we ? G.we.air(id) : 1); };
 const sidePower = (list, role, id, air, foeAir, foe) => {
   let p = 0, kinds = [0, 0, 0], screen = 0, guns = 0;
   for (const s of list) for (let i = 0; i < 3; i++) if (s.u[i]) kinds[i] = 1, i < 2 ? screen += s.u[i] : guns += s.u[i];
@@ -273,6 +273,7 @@ const fight = (id, B) => {
   const la = bodies(A), ld = bodies(D);
   B.xd = hit(D, pa * RATE * (.3 + 1.4 * rnd()), B.xd, rnd); B.xa = hit(A, pd * RATE * (.3 + 1.4 * rnd()), B.xa, rnd);
   B.la = (B.la || 0) + la - bodies(A); B.ld = (B.ld || 0) + ld - bodies(D);
+  if (G.pp) { G.pp.lost(A, la - bodies(A)); G.pp.lost(D, ld - bodies(D)); }
   B.pa = pa; B.pd = pd; B.aa = c.aa; B.da = c.da;
   // planes are lost in the air
   for (const [mine, foe, ns] of [[c.aa, c.da, [...new Set(A.map(a => a.n))]], [c.da, c.aa, [...new Set([R.c, ...D.map(d => d.n)])]]]) if (mine && rnd() < .004 + .006 * foe) { const sp = [id, ...adj(id)].flatMap(a => ns.filter(n => (S.r[a].st[n] || [])[3]).map(n => S.r[a].st[n])); if (sp.length) pick(sp)[3]--; }
@@ -460,7 +461,7 @@ const day = () => {
   if (S.day % 10 == 3 && G.ai) for (const n of G.mn.list()) if (!atPeace(n) && !(G.alt && !boss(n) && (G.alt.X().wild[n] || allies(n).some(isP)))) G.ai.war(n); // paths.js moves the others
   if (S.day % 10 == 0) tidy();
   G.te.tick(); if (S.over) return; G.bl.tick(); G.nv.tick(); G.su.tick(); G.sm.tick(); if (G.we) G.we.tick(); if (G.od) G.od.tick(); if (G.cw) { G.cw.tick(); G.nk.tick(); } if (S.over) return;
-  if (G.cm) G.cm.tick(); if (G.gl) { G.gl.tick(); if (S.over) return; }
+  if (G.bp) G.bp.tick(); if (G.ac) G.ac.tick(); if (G.cm) G.cm.tick(); if (G.gl) { G.gl.tick(); if (S.over) return; }
   if (dom == 1) month(mon);
   checkWin();
 };
