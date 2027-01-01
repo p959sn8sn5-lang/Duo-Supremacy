@@ -14,7 +14,7 @@ npm ci
 node tools/pack.js game            # playtest version, with the testing tools
 node tools/pack.js game --release  # App Store version, without "Try one now"
 node tools/check.js [folder for pictures]   # both Duo screens, offline, saves
-tools/repo.sh <folder>                      # project + newest game, ready to push
+tools/update.sh <game folder>                # take in the newest game, pack, check; then commit and push
 ```
 `pack.js` stops with a reason if something no longer fits. The version number is in `package.json`.
 
@@ -24,6 +24,9 @@ tools/repo.sh <folder>                      # project + newest game, ready to pu
 
 ## Saves
 The game keeps writing to `localStorage`. `tools/shim.js` copies each save to two files in the app (Library folder), written in turn, and puts the newest whole one back if iOS cleared web storage. Saves don't move between the Claude link, the home screen version and the app.
+
+## Sound
+Music in `game/music/` stays in separate files. The home screen version fetches it in the background after the first opening (about 20 MB). The app uses the "ambient" sound setting, so it follows the silent switch, and tells the game when other music plays.
 
 ## Duo screens
 Camera strip: about 84 points on one side. The home screen version uses the `black-translucent` status bar, which others report keeps the full size on the open Duo. That setting is read when the icon is added, so after changing it the icon has to be removed and added again.

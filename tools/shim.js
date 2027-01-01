@@ -35,7 +35,7 @@ if (native) {
   window.claude = { hot: { ready: start => Promise.race([wait, new Promise(r => setTimeout(r, 3000))]).then(() => { start(null); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(() => {}))); }) } };
 } else if (location.protocol == 'https:' || location.hostname == 'localhost') {
   navigator.storage?.persist?.().catch(() => {});
-  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active?.postMessage('music'), 4000)).catch(() => {});
 }
 // iOS reports the new size a few frames after the phone is opened, closed or brought back. Tell the game again once it has settled.
 let w = innerWidth, h = innerHeight; const settle = () => { if (innerWidth != w || innerHeight != h) { w = innerWidth; h = innerHeight; dispatchEvent(new Event('resize')); } };
