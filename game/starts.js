@@ -1,6 +1,7 @@
 // Puts a world (worlds.js) and a country into the game, so that a game can begin in another year, as a lesser nation, or as a country the player made.
 /* Load after spies.js and before mapview.js. It works by changing the tables the other files read (MAP.R, POWERS, MINORS, GOV36, OPINIONS, CLAIMS, TREATIES36, ROADS, SMALL ...)
    just before a game begins or loads, and putting the 1936 tables back first. What was chosen is kept in S.cast: { w: world, me, own }. A save without it is a 1936 game of one of the nine.
+   S.cast.v is the version of the later years' content (none = the first one, kept as it was for saves that began with it), S.cast.k the number their surprises are drawn from.
    G.fresh(who, seed, { w: 2000, own: {...} }) begins such a game. G.t0 is the day the world begins on (0 for 1936). */
 'use strict';
 G.cast = (() => {
@@ -40,21 +41,29 @@ const named = (n, r) => ({ ...r, s: r.s.map(([t, e, m, o = {}]) => { if (!o.lead
 // A road of a small country, rewritten for a player: what ran by itself becomes a card with the same effect.
 const grown = (n, r, i) => { const g = (r.s.find(s => s[2].gov) || [0, 0, {}])[2].gov || ''; return { id: 'l' + i, name: r.name, g, odds: Math.min(25, r.odds), s: r.s.map(([t, , e, mo], j) => { const q = {}; for (const k in e) { const v = e[k]; if (k == 'arm') q.troops = [v[0], 0, v[1], 0]; else if (k == 'wild') { q.cause = v; } else if (k == 'takes') q.join = v; else if (k == 'infect') q.spread = [1.5, 8]; else if (k != 'pace') q[k] = v; } if (!Object.keys(q).length) q.sta = 5; return [t, q, Math.max(5, mo), j ? {} : { y: Math.ceil(r.from[0]), y2: Math.ceil(r.from[1]) }]; }) }; };
 const KEEP = { 1936: null, 1950: ['SWI', 'BRA', 'TUR', 'ARG', 'ETH', 'MEX', 'SWE', 'GRE', 'IRL', 'TIB', 'MON', 'PER', 'SIA'], 2000: ['SWI', 'ARG', 'MEX', 'SWE', 'MON', 'SIA'], 2040: ['SWI', 'ARG', 'MON', 'SIA'] };
-const smallFor = m => { const l = O.small[m]; if (!l) return null; if (W.id == 1936) return l; if (!KEEP[W.id].includes(m)) return null; return l.map(r => ({ ...r, from: [W.id + 1 + Math.max(0, r.from[0] - 1936), W.id + 30] })); };
+// Old roads may name a country that is gone by now, or one at war today: those are left out.
+const tame = s => s[2].wild ? [s[0], s[1], { ...s[2], wild: s[2].wild.filter(m => MAP.R.some(r => r.o == m) && !(W.quiet || []).includes(m)) }, ...s.slice(3)] : s;
+const smallFor = m => { const l = O.small[m]; if (W.id == 1936) return l || null; const more = (MORE('small')[m] || []).map(([name, a, b, odds, s]) => ({ name, from: [W.id + a, W.id + b], odds, s })), old = l && KEEP[W.id].includes(m) ? l.map(r => ({ ...r, from: [W.id + 1 + Math.max(0, r.from[0] - 1936), W.id + 30], s: now.v >= 2 ? r.s.map(tame) : r.s })) : []; return old.length + more.length ? old.concat(more) : null; };
+// Version 2 of the later years (S.cast.v): every power gets wilder roads of its own, two of the shared roads, its own odd friendship, more small roads, and surprises drawn for this game (S.cast.k).
+const MORE = k => now.v >= 2 && (ERAS.more[k] || {})[W.id] || {}, second = n => (MORE('roads')[n] || []).map(([id, name, g, odds, , s]) => ({ id, name, g, odds, s }));
+const rich = (n, E) => { const own = (E[n] || []).map((r, i) => i ? r : { ...r, real: 1 }), got = own.concat(second(n)), few = E.all.filter(r => !got.some(q => q.id == r.id)).sort((a, b) => hash(n + a.id + W.id) % 997 - hash(n + b.id + W.id) % 997).slice(0, 2); return got.concat(few); };
+const sayFor = (n, r, i) => { const m = now.v >= 2 && (MORE('roads')[n] || []).find(q => q[0] == r.id && q[1] == r.name); return m ? m[4] : now.v >= 2 && (MORE('say')[r.id] || ERAS.more.say.small[r.id]) || SAY[(hash(n) + i) % SAY.length]; };
+const roll = (n, id) => { const h = Math.imul(hash(n + id) ^ (now.k || 0), 2654435761 | 0); return ((h ^ h >>> 13) >>> 0) % 1000 / 10; };
 const SAY = [['Posters in every street', { sta: 6, slow: [.97, 2] }], ['A song for the new age', { inf: 6, sta: 3 }], ['A congress in the capital', { all: 3, sta: -4 }], ['Free seeds and big promises', { men: 20, ind: 1 }]];
 const paths = () => {
   wipe(); const keep = {}; for (const [id, c] of O.cards) { const r = O.road[id]; if (r) { if (W.id != 1936 || !POWERS[r[0]] || !nine(r[0])) continue; AL.ROAD[id] = r; } else if (W.id >= 2000 && /^(us|su)_/.test(id)) continue; CARDS[id] = c; }
   swap(ROADS, W.id == 1936 ? O.roads : {}); swap(SIDES, W.id == 1936 ? O.sides : {}); swap(SMALL, {}); const OW = G.dec ? G.dec.OWN : {}; swap(OW, O.own);
   for (const m in MINORS) { const l = smallFor(m); if (l) SMALL[m] = l; }
   const E = ERAS[W.id] || {}; for (const n of PID) { if (W.id == 1936 && nine(n)) continue; const old = smallFor(n) || [], big = E[n] || E.all && !POWERS[n].up, far = PID.filter(p => p != n).sort((a, b) => G.dist(POWERS[b].cap, POWERS[n].cap) - G.dist(POWERS[a].cap, POWERS[n].cap))[hash(n) % 3], put = e => JSON.parse(JSON.stringify(e).replaceAll('"X"', `"${far}"`));
-    const l = big ? (E[n] || []).concat(E.all).map(r => late(r, W.id)) : old.map((r, i) => grown(n, r, i)).concat(ERAS.small.map(r => late(r, W.id))); ROADS[n] = l.map(r => named(n, r)); SIDES[n] = late({ ...ERAS.side, s: put(ERAS.side.s) }, W.id);
-    for (const r of ROADS[n]) AL.make(n, r, 0); AL.make(n, SIDES[n], 1); OW[n] = {}; ROADS[n].forEach((r, i) => OW[n][r.id] = SAY[(hash(n) + i) % SAY.length]); }
+    const sd = big && MORE('sides')[n]; const l = big ? (now.v >= 2 ? rich(n, E) : (E[n] || []).concat(E.all)).map(r => late(r, W.id)) : old.map((r, i) => grown(n, r, i)).concat(ERAS.small.map(r => late(r, W.id))); ROADS[n] = l.map(r => named(n, r)); SIDES[n] = late(sd ? { id: sd[0], name: sd[1], odds: sd[2], s: sd[3] } : { ...ERAS.side, s: put(ERAS.side.s) }, W.id);
+    for (const r of ROADS[n]) AL.make(n, r, 0); AL.make(n, SIDES[n], 1); OW[n] = {}; ROADS[n].forEach((r, i) => OW[n][r.id] = sayFor(n, r, i)); }
+  for (const id in MORE('turns')) { const [who, t, e, m, y, odds, rep] = MORE('turns')[id]; if (who && !POWERS[who]) continue; CARDS[id] = { ...(who ? { who } : {}), t, m, ...(rep ? { rep } : {}), get d() { return AL.words(who || S().me, e); }, when: n => { const a = W.id + y + roll(n, id + 'y') / 20; return yr() >= a && (rep || yr() < a + 15) && roll(n, id) < odds * ({ real: .3, wild: 1.6 }[AL.mood()] || 1) && 'Nobody saw this coming'; }, do: n => AL.run(n, e) }; }
   if (lesser) for (const id in ERAS.cards) { const [t, e, m, rep, y] = ERAS.cards[id]; CARDS[id] = { who: lesser, t, m, ...(rep ? { rep } : {}), get d() { return AL.words(lesser, e); }, when: () => yr() >= W.id + y && (id != 'ln_big' || G.strength(lesser) > sum(G.powers().map(G.strength)) / G.powers().length && 'You have caught up with the great powers'), do: n => AL.run(n, e) }; } };
 
 // ---- setting the stage ----
 const clean = (t, max = 22) => String(t || '').normalize('NFC').replace(/[^\p{L}\p{M}\d '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const set = c => {
-  now = { w: WORLDS[c.w] ? +c.w : 1936, me: c.me || null, ...(c.own ? { own: c.own } : {}) }; W = WORLDS[now.w]; lesser = null; G.t0 = W.day; const A = {};
+  now = { w: WORLDS[c.w] ? +c.w : 1936, me: c.me || null, ...(c.own ? { own: c.own } : {}), ...(c.v ? { v: c.v, k: c.k } : {}) }; W = WORLDS[now.w]; lesser = null; G.t0 = W.day; const A = {};
   MAP.R.forEach((r, i) => { [r.o, r.name, r.ind, r.mp, r.oil] = O.reg[i]; }); for (const k in TABS) swap(TABS[k], copy(O[k])); PID.length = 0; PID.push(...O.pid); TREATIES36.length = 0; TREATIES36.push(...(W.treaties || O.tre)); swap(LINES, O.lines); for (const k in MORELINES) LINES[k] = MORELINES[k];
   for (const id in W.own || {}) RM[id].o = W.own[id]; for (const id in W.names || {}) RM[id].name = W.names[id]; for (const n in W.new || {}) { G.ru.WHO[n] = W.new[n][2]; GOV36[n] = W.new[n][1]; }
   const own = now.own; if (own) { own.regs = own.regs.filter(id => RM[id]); if (!own.regs.length) own.regs = ['ICE']; const was = RM[own.regs[0]].o; G.ru.WHO.OWN = G.ru.WHO[was] || 'en'; GOV36.OWN = own.gov; for (const id of own.regs) RM[id].o = 'OWN'; }
@@ -83,7 +92,7 @@ const THE = /^(EGR|NOU|CAS|EAF)$/, art0 = globalThis.ARTICLE; globalThis.ARTICLE
 
 // ---- after the game has dealt its own cards: armies of steel, ships, inventions, rulers and old friendships of this year ----
 const after = s => {
-  const H = s.hi, late = W.day > 0, y = [1936, 1950, 2000, 2040].indexOf(W.id); s.cast = { w: now.w, me: now.me, ...(now.own ? { own: now.own } : {}) }; if (!late && !lesser) { delete s.cast; return; }
+  const H = s.hi, late = W.day > 0, y = [1936, 1950, 2000, 2040].indexOf(W.id); s.cast = { w: now.w, me: now.me, ...(now.own ? { own: now.own } : {}), ...(late && now.v ? { v: now.v, k: now.k } : {}) }; if (!late && !lesser) { delete s.cast; return; }
   for (const id in now.ind) s.r[id].ind = now.ind[id];
   if (late) { s.ten = W.ten; H.awake = 1; if (W.big) H.big = W.big; for (const n in s.n) { const r = s.n[n].r; if (r && POWERS[n]) { r.d = s.day - 150 - hash(n) % 1100; r.b = W.id - 46 - hash(r.n) % 18; } } if (W.cold) H.cold = { a: W.cold[0], b: W.cold[1], d: s.day - 900 }; if (N('CHN')) N('CHN').united = 1; for (const m in W.minor) { const b = W.minor[m][5]; if (b && s.n[m] && !POWERS[m]) { s.n[m].pup = b; s.n[m].loy = { [b]: 60 }; } } }
   const top = Math.max(...PID.map(n => sum(G.regs(n).map(id => s.r[id].ind))));
@@ -98,7 +107,7 @@ const after = s => {
   G.tidy(); if (G.su && G.su.fresh) G.su.fresh(); if (late) { s.log = []; G.news(W.news, 'leak', []); G.story(W.news); } if (lesser) G.story(`${G.The(lesser)} steps onto the world stage.`); };
 
 // ---- joining the game ----
-const fresh0 = G.fresh, load0 = G.load; G.fresh = (p, seed, o = {}) => { set({ w: o.w || 1936, me: p, own: o.own }); const s = fresh0(p, seed), on = G.onNews; G.onNews = (...a) => { if (on && a[0] == W.news) on(...a); }; try { after(s); } finally { G.onNews = on; } return s; };
+const fresh0 = G.fresh, load0 = G.load; G.fresh = (p, seed, o = {}) => { set({ w: o.w || 1936, me: p, own: o.own, v: 2, k: hash(`${seed ?? Math.random()}${p}`) }); const s = fresh0(p, seed), on = G.onNews; G.onNews = (...a) => { if (on && a[0] == W.news) on(...a); }; try { after(s); } finally { G.onNews = on; } return s; };
 G.load = o => { set(o.cast || { w: 1936, me: o.me }); return load0(o); };
 // The computer makes no war plans between these pairs, so that no game repeats a real quarrel of today.
 const YOUNG = { 1936: 0, 1950: 900, 2000: 1700, 2040: 1300 }; G.calm = (a, b) => W.day > 0 && (S().day < W.day + YOUNG[W.id] || (W.quiet || []).includes(b) || (W.calm || []).some(([x, y]) => x == a && y == b || x == b && y == a));
@@ -107,6 +116,7 @@ const month0 = HI.month; HI.month = m => { month0(m); if (W.day) for (const a of
 const FX = AL.FX, lean0 = FX.lean, wild0 = FX.wild; FX.lean = [(n, v) => { lean0[0](n, v); for (const m in v) if (G.isP(m) && G.alive(m)) { G.addOp(m, n, v[m] * .5); } }, v => { const a = Object.fromEntries(Object.entries(v).filter(x => !G.isP(x[0]))), b = Object.fromEntries(Object.entries(v).filter(x => G.isP(x[0]))); return [lean0[1](a), Object.keys(b).length ? FX.like[1](b) : ''].filter(Boolean).join(', '); }];
 FX.wild = [(n, v) => { if (Array.isArray(v)) return wild0[0](n, v); const a = Object.fromEntries(Object.entries(v).filter(x => !G.isP(x[0]))); wild0[0](n, a); }, wild0[1]];
 FX.unite = [(n, m) => { if (!G.alive(m) || G.isP(m)) return ''; N(m).pup = null; FX.join[0](n, [m]); }, m => G.alive(m) || !S() ? `${G.the(m)} joins your country without a fight` : ''];
+for (const y in ERAS.more.sides) for (const n in ERAS.more.sides[y]) for (const q of ERAS.more.sides[y][n][3]) for (const m of q[1].ally || []) AL.COND['al' + m] = p => G.alive(m) && G.allied(p, m) && `Your friendship with ${G.the(m)} lasts`;
 AL.COND.egrfree = n => G.alive('EGR') && !G.atWar(n, 'EGR') && (!G.boss('EGR') || G.boss('EGR') != S().me && (yr() > 1988 || G.op(G.boss('EGR'), n) > 8)) && 'The border guards look away';
 // Countries a player can lead in the world that is set: [great powers, lesser nations], the written ones first.
 const list = w => { const c = { ...now }; set({ w }); const pow = PID.slice(), low = Object.keys(MINORS).filter(n => !((W.minor || {})[n] || [])[5]).sort((a, b) => !!NATIONS[b] - !!NATIONS[a] || G.nm(a).localeCompare(G.nm(b))).map(n => n); set(c); return [pow, low]; };

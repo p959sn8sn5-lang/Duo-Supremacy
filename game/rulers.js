@@ -29,7 +29,7 @@ const PEOPLE = {
 };
 const WHO = { USA: 'us', GER: 'de', JAP: 'jp', SOV: 'ru', ITA: 'it', GBR: 'en', FRA: 'fr', POL: 'pl', CHN: 'cn', ETH: 'af', AUT: 'de', CZE: 'sl', HUN: 'sl', ROU: 'sl', YUG: 'sl', BUL: 'sl', GRE: 'gr', ALB: 'gr', TUR: 'me', SPA: 'es', POR: 'pt', BEL: 'nl', NED: 'nl', SWI: 'nl', DEN: 'no', NOR: 'no', SWE: 'no', FIN: 'no', BAL: 'sl', IRL: 'en', PER: 'me', AFG: 'me', ARA: 'me', SIA: 'se', MON: 'se', TIB: 'se', MEX: 'es', CAM: 'es', CAR: 'es', VEN: 'es', PRU: 'es', BRA: 'pt', ARG: 'es',
   IND: 'in', BGL: 'se', MLY: 'se', VTN: 'se', IDN: 'se', PHL: 'se', KRN: 'ko', EGT: 'me', IRQ: 'me', SYA: 'me', ALR: 'me', MRC: 'me', LBA: 'me', SML: 'af', SAH: 'af', EQT: 'af', WAU: 'af', EAF: 'af', CNG: 'af', AGL: 'af', MZB: 'af', MDG: 'af', SAF: 'sa', AUL: 'en', NZD: 'en', CND: 'en' };
-const WOMEN = /Eleanor|Greta|Haruko|Anna|Lucia|Margaret|Hélène|Helena|Yulan/;
+const WOMEN = /Eleanor|Greta|Haruko|Anna|Lucia|Margaret|Hélène|Helena|Yulan/, LATER = /Helen |Solène|Katrin|Chiara|Reiko|Danuta|Meera|Rosa |Nadezhda|Priya|Camille|Elena|Akemi|Ruolan|Astrid/, herName = (n, nm) => WOMEN.test(nm) || G.t0 > 0 && (LATER.test(nm) || PEOPLE[WHO[n]].f.some(x => nm.split(' ').includes(x))) ? 1 : 0;
 const yr = () => G.year(), age = r => Math.floor(yr() - r.b), hash = t => { let h = 7; for (const c of t) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return h >>> 0; };
 // A separate dice roll, so that adding rulers does not change how the rest of an old game plays out.
 const roll = () => { const s = S(); s.rs = (s.rs ?? hash(s.me + s.seed0)) + 0x6D2B79F5 | 0; let t = s.rs; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pick = a => a[Math.floor(roll() * a.length)];
@@ -40,7 +40,7 @@ const make = (n, o = {}) => { // a new person who leads n
   for (let i = 0; i < 40; i++) { let l = o.l || pick(p.l); if (!o.l && f && p.fem) l = p.fem(l); const a = pick(f ? p.f : p.m); nm = (p.first ? l + ' ' + a : a + ' ' + l).replace(/-/g, ' '); if (!used.includes(WHO[n] + nm)) break; }
   used.push(WHO[n] + nm); if (used.length > 500) used.splice(0, 100); return { n: nm, f, s: Math.floor(roll() * 1e9), b: Math.floor(y - (o.age || 42 + roll() * 22)), d: S().day, t: (f ? { Emperor: 'Empress' } : { Empress: 'Emperor' })[o.t] || o.t || title(n, g, f), l: p.mix ? pick(p.mix) : p.look }; };
 const fill = s => { const keep = G.S; for (const n in s.n) { const k = s.n[n]; if (k.r || !k.alive) continue; if (G.S != s) return s;
-    if (POWERS[n]) { const w = (k.lead || POWERS[n].leader).split(' '), nm = w.slice(-2).join(' '); k.tt = base(n).t; k.r = { n: nm, f: WOMEN.test(nm) ? 1 : 0, s: hash(nm), b: Math.floor(yr() - 47 - hash(nm) % 15), d: k.lead ? s.day : -400 - hash(n) % 900, t: w.slice(0, -2).join(' '), l: PEOPLE[WHO[n]].look }; }
+    if (POWERS[n]) { const w = (k.lead || POWERS[n].leader).split(' '), nm = w.slice(-2).join(' '); k.tt = base(n).t; k.r = { n: nm, f: herName(n, nm), s: hash(nm), b: Math.floor(yr() - 47 - hash(nm) % 15), d: k.lead ? s.day : -400 - hash(n) % 900, t: w.slice(0, -2).join(' '), l: PEOPLE[WHO[n]].look }; }
     else { k.r = make(n); k.r.d = s.day - Math.floor(roll() * 1400); } } return s; };
 const of = n => N(n) && N(n).r, full = n => { const r = of(n); return r ? `${r.t} ${r.n}` : 'The government'; };
 const past = () => S().past = S().past || {};
@@ -67,7 +67,7 @@ const month = () => {
 // what a portrait needs to know. mood: how this ruler feels about the player
 const look = (r, n, mood = 0, g = POL.gov(n), y = yr()) => ({ s: r.s, f: r.f, age: clamp(y - r.b, 24, 96), look: r.l, gov: g, year: y, tint: POWERS[n] ? POWERS[n].color : '#5b6e75', mood });
 const mood = n => n == me() || !G.isP(n) ? .25 : G.atWar(n, me()) ? -1 : clamp(G.op(n, me()) / 50, -1, 1);
-const first = n => { const b = base(n); return { n: b.n, f: 0, s: hash(b.n), b: 1936 - 47 - hash(b.n) % 15, l: PEOPLE[WHO[n]].look }; };
+const first = n => { const b = base(n); return { n: b.n, f: herName(n, b.n), s: hash(b.n), b: 1936 - 47 - hash(b.n) % 15, l: PEOPLE[WHO[n]].look }; };
 G.ru = { fill, of, full, age, change, month, look, mood, first, make, past, PEOPLE, WHO };
 if (G.S) fill(G.S);
 }

@@ -108,7 +108,9 @@ const deal = n => {
   const ok = Object.keys(CARDS).filter(id => why(n, id)), few = ok.length < 3 ? Object.keys(CARDS).filter(id => !ok.includes(id) && CARDS[id].rep && typeof why(n, id, 1) != 'string' && why(n, id, 1)) : [];
   const a = ok.map(id => { const c = CARDS[id], w = why(n, id); return { id, v: (typeof w == 'string' ? 30 : c.who ? 22 : c.rep ? 0 : 14) + G.rnd() * 16 }; }).sort((x, y) => y.v - x.v).map(x => x.id).concat(few);
   // a card that closes another shows up next to it
-  const h = a.slice(0, 4); for (const id of h.slice()) for (const x of CARDS[id].x || []) if (a.includes(x) && !h.includes(x)) { h.splice(h.indexOf(id) + 1, 0, x); if (h.length > 4) h.pop(); } return P(n).hand = h; };
+  const h = a.slice(0, 4); for (const id of h.slice()) for (const x of CARDS[id].x || []) if (a.includes(x) && !h.includes(x)) { h.splice(h.indexOf(id) + 1, 0, x); if (h.length > 4) h.pop(); }
+  // the player sees every road that is still open
+  const road = id => G.alt && G.alt.ROAD[id] && !G.alt.ROAD[id][2] && CARDS[id].x && CARDS[id].x.length; if (n == S().me && h.some(road)) for (const id of a) if (road(id) && !h.includes(id)) h.push(id); return P(n).hand = h; };
 const start = (n, id) => { const k = P(n), c = CARDS[id]; if (!(why(n, id) || why(n, id, 1)) || (c.cost && N(n).inf < c.cost)) return false; if (c.cost) N(n).inf -= c.cost; k.cur = id; k.t = 0; k.hand = k.hand.filter(x => x != id); return true; };
 const finish = n => {
   const k = P(n), id = k.cur, c = CARDS[id], t = c.do(n) || ''; k.cur = null; k.t = 0; k.done[id] = S().day; for (const x of c.x || []) (k.shut = k.shut || {})[x] = 1; const say = `${The(n)}: “${c.t}”.`;
@@ -192,7 +194,7 @@ const month = mon => {
     if (k.cur) { k.t++; if (k.t >= CARDS[k.cur].m) finish(n); }
     else if (n == m) { if (!s.q.some(q => q.k == 'card')) { if (deal(n).length) G.stop({ k: 'card', done: null }); } }
     else { const l = deal(n).filter(id => !CARDS[id].cost || N(n).inf > CARDS[id].cost); if (l.length) start(n, G.pick(l.slice(0, 3))); }
-    if (n == m && k.cur) for (const id in CARDS) if (!k.hand.includes(id) && id != k.cur && typeof why(n, id) == 'string') { k.hand.unshift(id); k.hand.length = Math.min(k.hand.length, 5); k.fresh = 1; G.news(`A new history card is open: “${CARDS[id].t}”.`, 'good', [n]); }
+    if (n == m && k.cur) for (const id in CARDS) if (!k.hand.includes(id) && id != k.cur && typeof why(n, id) == 'string') { k.hand.unshift(id); k.hand.length = Math.min(k.hand.length, 9); k.fresh = 1; G.news(`A new history card is open: “${CARDS[id].t}”.`, 'good', [n]); }
   }
   freedom(); world(); standoff(); event(m);
   const y = G.date().getUTCFullYear(); if (mon == 11 && y % 10 == 9 && y > 1938) h.ages.push({ y: y - 9, t: age() });
