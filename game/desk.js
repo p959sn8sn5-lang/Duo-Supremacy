@@ -4,10 +4,11 @@
 'use strict';
 globalThis.DK = (() => {
 const $ = id => document.getElementById(id), root = document.documentElement, mouse = matchMedia('(hover:hover) and (pointer:fine)'), cv = $('map'), esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const Z = () => MV.big || 1, X = e => e.clientX / Z(), Y = e => e.clientY / Z(); // the map counts in points, which are bigger than a pixel on a big screen (see deskui.js)
 let pc = false; const SEEN = 'duo-pc', ui = () => globalThis.UI;
 
 // ---------- is something lying over the map? ----------
-const front = () => { const f = MV.free, e = document.elementFromPoint(f.x + f.w / 2, f.y + f.h / 2), t = e && e.closest('body>*'); return !t || t.id == 'app' || t.id == 'dtip' ? null : t; }; // null: the map is in front
+const front = () => { const f = MV.free, e = document.elementFromPoint((f.x + f.w / 2) * Z(), (f.y + f.h / 2) * Z()), t = e && e.closest('body>*'); return !t || t.id == 'app' || t.id == 'dtip' ? null : t; }; // null: the map is in front
 const playing = () => G.S && $('start').hidden && !front(), typing = e => e.target && e.target.closest && e.target.closest('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]');
 const press = (...sel) => { for (const s of sel) for (const b of document.querySelectorAll(s)) if (!b.disabled && b.offsetParent) { b.click(); return true; } return false; };
 
@@ -23,19 +24,19 @@ const order = (x, y) => { if (!playing() || busy()) return; const v = ui().v, m 
   MV.onTap(to); if (!G.atWar(m, c)) press(`#view [data-a="send:${from}:${to}"]`); };
 const leave = () => globalThis.DU && DU.on ? DU.shut() : press('#view [data-a="close"]');
 let drag = null; // right or middle button held down: move the map
-cv.addEventListener('pointerdown', e => { hide(); if (!pc || e.pointerType == 'touch' || !e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} drag = { b: e.button, x: e.clientX, y: e.clientY, far: 0 }; });
-cv.addEventListener('pointermove', e => { if (!pc || e.pointerType == 'touch') return; if (drag && !(e.buttons & 6)) drag = null; if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.hypot(dx, dy); if (drag.far > 6) { root.classList.add('grab'); MV.panBy(dx, dy); } drag.x = e.clientX; drag.y = e.clientY; return; } at = [e.clientX, e.clientY]; if (e.buttons) hide(); else if (!tt) tt = setTimeout(tip, 70); });
-addEventListener('pointerup', e => { if (!drag || e.button != drag.b) return; const d = drag; drag = null; root.classList.remove('grab'); if (d.b == 2 && d.far <= 6) order(e.clientX, e.clientY); });
+cv.addEventListener('pointerdown', e => { hide(); if (!pc || e.pointerType == 'touch' || !e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} drag = { b: e.button, x: X(e), y: Y(e), far: 0 }; });
+cv.addEventListener('pointermove', e => { if (!pc || e.pointerType == 'touch') return; if (drag && !(e.buttons & 6)) drag = null; if (drag) { const dx = X(e) - drag.x, dy = Y(e) - drag.y; drag.far += Math.hypot(dx, dy); if (drag.far > 6) { root.classList.add('grab'); MV.panBy(dx, dy); } drag.x = X(e); drag.y = Y(e); return; } at = [X(e), Y(e)]; if (e.buttons) hide(); else if (!tt) tt = setTimeout(tip, 70); });
+addEventListener('pointerup', e => { if (!drag || e.button != drag.b) return; const d = drag; drag = null; root.classList.remove('grab'); if (d.b == 2 && d.far <= 6) order(X(e), Y(e)); });
 cv.addEventListener('pointerleave', () => { at = null; hide(); }); addEventListener('blur', () => { drag = null; held.clear(); root.classList.remove('grab'); hide(); });
 document.addEventListener('contextmenu', e => { if (pc && !typing(e) && !e.target.closest('a,img')) e.preventDefault(); });
 // The wheel zooms in small steps, so it feels smooth. Two fingers on a trackpad arrive as a wheel with Ctrl.
 let zt = 0, zx = 0, zy = 0, zr = 0; const zoomStep = () => { const s = Math.abs(zt) < .004 ? zt : zt * .32; zt -= s; MV.zoomAt(Math.exp(s), zx, zy); zr = zt ? requestAnimationFrame(zoomStep) : 0; };
-cv.parentElement.addEventListener('wheel', e => { if (!pc || e.target != cv) return; e.preventDefault(); e.stopPropagation(); hide(); const d = e.deltaY * (e.deltaMode == 1 ? 33 : e.deltaMode == 2 ? 400 : 1); zt = Math.max(-1.2, Math.min(1.2, zt - d * (e.ctrlKey ? .01 : .0018))); zx = e.clientX; zy = e.clientY; if (!zr) zr = requestAnimationFrame(zoomStep); }, { capture: true, passive: false });
+cv.parentElement.addEventListener('wheel', e => { if (!pc || e.target != cv) return; e.preventDefault(); e.stopPropagation(); hide(); const d = e.deltaY * (e.deltaMode == 1 ? 33 : e.deltaMode == 2 ? 400 : 1); zt = Math.max(-1.2, Math.min(1.2, zt - d * (e.ctrlKey ? .01 : .0018))); zx = X(e); zy = Y(e); if (!zr) zr = requestAnimationFrame(zoomStep); }, { capture: true, passive: false });
 
 // ---------- the card beside the mouse ----------
 const box = document.createElement('div'); box.id = 'dtip'; box.hidden = true; box.setAttribute('aria-hidden', 'true'); document.body.append(box);
 let at = null, tt = 0, was = '', mute = 0; const hide = () => { clearTimeout(tt); tt = 0; if (performance.now() < mute) return; box.hidden = true; was = ''; };
-const spot = (x, y) => { box.hidden = false; const w = box.offsetWidth, h = box.offsetHeight, f = MV.free; box.style.transform = `translate(${Math.round(x + 18 + w > f.w - 6 ? Math.max(6, x - w - 14) : x + 18)}px,${Math.round(y + 20 + h > innerHeight - 6 ? y - h - 12 : y + 20)}px)`; };
+const spot = (x, y) => { box.hidden = false; const w = box.offsetWidth, h = box.offsetHeight, f = MV.free; box.style.transform = `translate(${Math.round(x + 18 + w > f.w - 6 ? Math.max(6, x - w - 14) : x + 18)}px,${Math.round(y + 20 + h > innerHeight / Z() - 6 ? y - h - 12 : y + 20)}px)`; };
 const note = (t, x, y) => { box.innerHTML = `<p class="bad">${t}</p>`; was = ''; mute = 0; spot(x, y); mute = performance.now() + 2600; setTimeout(() => { if (performance.now() >= mute) hide(); }, 2650); };
 const word = (i, k) => k + ' ' + (k == 1 ? UNITS[i].one : UNITS[i].name.toLowerCase());
 const card = id => { const s = G.S, R = s.r[id], r = G.RM[id], m = s.me, own = R.c, from = picked(), war = G.atWar(m, own), rel = own == m ? 'Yours' : war ? 'At war with you' : G.boss(own) == m ? 'Your vassal' : G.allied(m, own) ? 'Ally' : '';
