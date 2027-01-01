@@ -121,7 +121,8 @@ class Window : Form {
         done = true; Close(); return;
       }
       await view.EnsureCoreWebView2Async(env); var c = view.CoreWebView2; var t = c.Settings;
-      t.AreDefaultContextMenusEnabled = t.AreDevToolsEnabled = t.IsStatusBarEnabled = t.IsZoomControlEnabled = t.AreBrowserAcceleratorKeysEnabled = t.IsPinchZoomEnabled = t.IsSwipeNavigationEnabled = t.IsPasswordAutosaveEnabled = t.IsGeneralAutofillEnabled = false;
+      t.AreDevToolsEnabled = Environment.GetEnvironmentVariable("DUO_HOME") != null; // only for test.js
+      t.AreDefaultContextMenusEnabled = t.IsStatusBarEnabled = t.IsZoomControlEnabled = t.AreBrowserAcceleratorKeysEnabled = t.IsPinchZoomEnabled = t.IsSwipeNavigationEnabled = t.IsPasswordAutosaveEnabled = t.IsGeneralAutofillEnabled = false;
       c.NewWindowRequested += (s, e) => { e.Handled = true; Out(e.Uri); };
       c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith("https://" + Host + "/")) { e.Cancel = true; Out(e.Uri); } };
       c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
