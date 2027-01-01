@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 7, d: '1 January 2027', t: 'More map, older music', l: [
+    ['Put the side panel away', 'With the phone sideways, tap the small arrow beside the panel, or swipe the panel to the right, and the map fills the screen. Tap the arrow again to bring it back.'],
+    ['It comes out when you need it', 'Tap a region and the panel opens for it, then goes away again when you close it. A yellow arrow means that something is waiting for your answer.'],
+    ['Music for the old ages', 'The centuries before 1936 have their own music and battle sounds. The Sound panel also has a switch to hear the game when the phone is in silent mode.']] },
   { n: 6, d: '1 January 2027', t: 'The ancient world', l: [
     ['Start in 336 BC', 'A new game now begins with Rome, Carthage, Macedon, Athens, Sparta, Persia, Egypt, Magadha, Qin or Gaul, on an old map with its own history paths. 1936, 1950, 2000 and 2040 are still there.'],
     ['One game, every age', 'Play from hoplites and war elephants through knights, sailing ships and tanks to the stars. Years pass quicker in old times. New powers such as the Franks, the Norse and the Ottomans rise when their time comes.'],

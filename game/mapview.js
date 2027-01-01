@@ -111,6 +111,8 @@ const pickAt = (px, py) => { const x = ((wx(px) % MAP.W) + MAP.W) % MAP.W, y = w
   for (const r of MAP.R) { const d = Math.hypot(sx(r.x) - px, sy(r.y) - py), tiny = (BOX[r.id][2] - BOX[r.id][0]) * cam.k < 60; if (d < bd && (tiny || !best && d < 16)) bd = d, best = r.id; } return best; };
 const zoomAt = (f, px, py) => { const x = wx(px), y = wy(py); cam.k *= f; clampCam(); cam.x += x - wx(px); cam.y += y - wy(py); clampCam(); dirty = true; };
 const goTo = (id, k) => { const b = RM[id]; cam.x = b.x; cam.y = b.y; if (k) cam.k = k; clampCam(); dirty = true; };
+// The panel slides in or out: the map stays where it is under your eyes, and a region that would end up behind the panel moves along with it.
+let run = 0; const slide = id => { const me = ++run, t0 = performance.now(), P = document.getElementById('panel'), step = () => { if (me != run) return; const w = free.w, c = cam.x; fit(); cam.x = c + (free.w - w) / 2 / cam.k; if (id) { const x = sx(RM[id].x) - free.w + 90; if (x > 0 && x < 500) cam.x += x / cam.k; } clampCam(); dirty = true; const t = performance.now() - t0; if (t < 320 || t < 2000 && P.getAnimations && P.getAnimations().length) requestAnimationFrame(step); }; step(); };
 const show = id => { const x = sx(RM[id].x), y = sy(RM[id].y); if (x < 40 || x > free.w - 40 || y < 110 || y > free.h - 40) goTo(id); };
 // Touch: one finger drags the map, two pinch, a tap picks a region. The finger list is read fresh from every
 // event, so a finger the phone never reports as lifted (a fold, a system swipe) can't jam later drags.
@@ -140,5 +142,5 @@ cv.addEventListener('pointermove', e => { if (e.pointerType == 'touch' || !g.pts
 cv.addEventListener('pointerup', e => { if (e.pointerType != 'touch') finish([], true); }); cv.addEventListener('pointercancel', e => { if (e.pointerType != 'touch') g.pts = []; });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); }, { passive: false });
 addEventListener('resize', resize); new ResizeObserver(() => { const b = cv.parentElement.getBoundingClientRect(); if (b.width && (b.width != W || b.height != H)) resize(); }).observe(cv.parentElement); new ResizeObserver(() => { fit(); dirty = true; }).observe(document.getElementById('panel'));
-return Object.assign(v, { box: id => BOX[id], minorCol, PAIR, SHIP, LOOKS, goSea, lay, MODES, legend, cam, draw, resize, goTo, show, zoomAt, shape, colOf, mix }), Object.defineProperties(v, { dirty: { get: () => dirty, set: x => { dirty = x; } }, free: { get: () => free } });
+return Object.assign(v, { box: id => BOX[id], minorCol, PAIR, SHIP, LOOKS, goSea, lay, MODES, legend, cam, draw, resize, slide, goTo, show, zoomAt, shape, colOf, mix }), Object.defineProperties(v, { dirty: { get: () => dirty, set: x => { dirty = x; } }, free: { get: () => free } });
 })();
