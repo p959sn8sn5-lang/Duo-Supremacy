@@ -1,0 +1,18 @@
+# Puts the home screen version on the free web address each time the game changes.
+name: Home screen version
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && node tools/pack.js game
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web, include-hidden-files: true }
+      - id: d
+        uses: actions/deploy-pages@v4

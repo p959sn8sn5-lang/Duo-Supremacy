@@ -1,1 +1,32 @@
-# Duo-Supremacy
+# Duo Supremacy on the iPhone
+
+Wraps the game in `game/` without changing it. Two results from the same files:
+
+- `web/`: home screen version. One page, works offline after the first opening.
+- `www/` + `ios/`: real iPhone app (Capacitor 9, Xcode 27.1, iOS 16 and later, iPhone only).
+
+"Duo Supremacy" and `com.duosupremacy.game` are working names, set in `capacitor.config.json`. The id can't change after the first App Store Connect upload.
+
+## When the game changes
+Needs Node 24.
+```
+npm ci
+node tools/pack.js game            # playtest version, with the testing tools
+node tools/pack.js game --release  # App Store version, without "Try one now"
+node tools/check.js [folder for pictures]   # both Duo screens, offline, saves
+tools/repo.sh <folder>                      # project + newest game, ready to push
+```
+`pack.js` stops with a reason if something no longer fits. The version number is in `package.json`.
+
+## On GitHub
+- `web.yml`: puts `web/` on GitHub Pages at every push to main.
+- `iphone.yml`: started by hand. Makes an unsigned app file and a picture from an iPhone Duo simulator. With "send" ticked it makes the release version and uploads to TestFlight. That needs the secrets ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID and APPLE_TEAM_ID.
+
+## Saves
+The game keeps writing to `localStorage`. `tools/shim.js` copies each save to two files in the app (Library folder), written in turn, and puts the newest whole one back if iOS cleared web storage. Saves don't move between the Claude link, the home screen version and the app.
+
+## Duo screens
+Camera strip: about 84 points on one side. The home screen version uses the `black-translucent` status bar, which others report keeps the full size on the open Duo. That setting is read when the icon is added, so after changing it the icon has to be removed and added again.
+
+## NOT tested
+No Mac was available: the app has never been compiled, and nothing has run on a real Duo or in Safari. The checks use Chrome with Duo sizes and a stand-in for the phone's files.

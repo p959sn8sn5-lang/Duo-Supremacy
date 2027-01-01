@@ -1,0 +1,50 @@
+# Builds the iPhone app on one of GitHub's Macs. Start it by hand: Actions > iPhone app > Run workflow.
+name: iPhone app
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: Send it to TestFlight (needs the Apple keys in Settings > Secrets)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/pack.js game ${{ inputs.send && '--release' || '' }}
+      - run: npx cap sync ios && node tools/ios.js
+      - name: Build without signing
+        run: |
+          xcodebuild -version
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          mkdir -p build/Payload out && cp -R build/App.xcarchive/Products/Applications/App.app build/Payload/ && (cd build && zip -qry ../out/DuoSupremacy-unsigned.ipa Payload)
+      - name: Pictures on an iPhone Duo simulator
+        if: ${{ !inputs.send }}
+        continue-on-error: true
+        run: |
+          TYPE=$(xcrun simctl list devicetypes | grep -i 'duo' | head -1 | sed -E 's/.*\((com[^)]*)\).*/\1/'); echo "$TYPE"; test -n "$TYPE"
+          ID=$(xcrun simctl create duo "$TYPE"); xcrun simctl bootstatus "$ID" -b
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$ID" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl install "$ID" build/sim/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" "$(node -p "require('./capacitor.config.json').appId")"; sleep 12
+          xcrun simctl io "$ID" screenshot out/duo.png
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-app, path: out, retention-days: 7 }
+      - name: Send to TestFlight
+        if: ${{ inputs.send }}
+        env: { KEY: '${{ secrets.ASC_KEY_P8 }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}' }
+        run: |
+          F="$RUNNER_TEMP/AuthKey.p8"; printf '%s' "$KEY" > "$F"; trap 'rm -f "$F"' EXIT
+          cat > build/export.plist <<X
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string></dict></plist>
+          X
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$F" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"

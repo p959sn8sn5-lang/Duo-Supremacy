@@ -1,0 +1,37 @@
+// Turns the game folder into the home screen version (web/) and the iPhone app's pages (www/).
+// node tools/pack.js [game folder] [--release]     --release takes out the testing tools.
+// Run it again whenever the game changes. Nothing in the game folder is touched.
+const fs = require('fs'), p = require('path'), crypto = require('crypto'), root = p.join(__dirname, '..');
+const args = process.argv.slice(2), release = args.includes('--release'), game = args.find(a => !a.startsWith('--')) || process.env.GAME || p.join(root, '../playtest-1/game');
+const cfg = JSON.parse(fs.readFileSync(p.join(root, 'capacitor.config.json'), 'utf8')), NAME = cfg.appName;
+const read = f => fs.readFileSync(p.join(game, f), 'utf8'), stop = m => { console.error('STOPPED: ' + m); process.exit(1); };
+let h = read('index.html'); const h0 = h;
+
+// 1. Fonts go inside the file, so nothing is fetched from the internet.
+const font = (dir, file, fam, w) => `@font-face{font-family:'${fam}';font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(p.join(root, 'node_modules/@fontsource', dir, 'files', file)).toString('base64')}) format('woff2')}`;
+const fonts = [400, 500, 600].map(w => font('barlow', `barlow-latin-${w}-normal.woff2`, 'Barlow', w)).concat([600, 700].map(w => font('barlow-condensed', `barlow-condensed-latin-${w}-normal.woff2`, 'Barlow Condensed', w))).join('');
+h = h.replace(/<link[^>]+fonts\.g[^>]+>\s*/g, '').replace(/<meta name="claude:[^>]*>\s*/g, '').replace(/<link rel="icon"[^>]*>\s*/g, '').replace(/<meta name="(apple-mobile-web-app[^"]*|theme-color)"[^>]*>\s*/g, '').replace(/<title>[^<]*<\/title>/, `<title>${NAME}</title>`);
+
+// 2. Testing tools out, for the App Store.
+const js = f => { let s = read(f); if (release && f == 'oddart.js') { const a = s.length; s = s.replace(/<div class="card"><h3>Try one now<\/h3>[\s\S]*?<\/div><\/div>(?=`)/, ''); if (s.length == a) stop('could not take out "Try one now". Look at V.odds in oddart.js.'); } return s.replace(/<\/script/gi, '<\\/script'); };
+
+// 3. Everything into one file.
+h = h.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fonts + read('style.css') + '</style>');
+h = h.replace(/<script src="([\w./-]+\.js)"><\/script>/g, (_, f) => '<script>' + js(f) + '</script>');
+if (/<script src=|<link rel="stylesheet"/.test(h)) stop('a file in index.html was not packed in.');
+if (release && /Try one now/.test(h)) stop('testing tools are still in.');
+const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shim.js')], bundle: true, minify: true, format: 'iife', target: 'safari16', write: false }).outputFiles[0].text;
+h = h.replace('</head>', () => '<script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
+const outside = [...new Set((h.match(/(?:src|href)="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
+
+const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
+
+// 4. Write both versions.
+const out = d => { const o = p.join(root, d); fs.rmSync(o, { recursive: true, force: true }); fs.mkdirSync(o, { recursive: true }); return (f, x) => fs.writeFileSync(p.join(o, f), x); }, art = f => fs.readFileSync(p.join(root, 'art', f));
+out('www')('index.html', h);
+const web = out('web'), head = `<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${NAME}">\n<meta name="theme-color" content="#0a1419">\n<meta name="robots" content="noindex,nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-180.png">`;
+const page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"'); if (page == h) stop('index.html has no viewport line.');
+web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('robots.txt', 'User-agent: *\nDisallow: /\n');
+web('manifest.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, start_url: './', scope: './', display: 'standalone', background_color: '#0a1419', theme_color: '#0a1419', icons: [{ src: 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
+const version = crypto.createHash('sha256').update(page).digest('hex').slice(0, 12); web('sw.js', fs.readFileSync(p.join(__dirname, 'sw.js'), 'utf8').replace('VERSION', m => m).replace("'duo-VERSION'", `'duo-${version}'`));
+console.log(`Packed ${NAME} (${release ? 'release' : 'playtest'}), ${(h.length / 1048576).toFixed(1)} MB, version ${version}`);
