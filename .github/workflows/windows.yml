@@ -1,0 +1,25 @@
+# Builds the Windows game and plays it on a real Windows machine. Pictures are printed in the log as base64.
+name: Windows game
+on: { workflow_dispatch: {}, push: { branches: [windows-game], paths: ['windows/**', '.github/workflows/windows.yml'] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/pack.js game
+      - run: node windows/build.js web
+      - run: npm install --no-save playwright-core
+      - shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        continue-on-error: true
+      - run: node windows/test.js "windows/bin/Release/net48/Duo Supremacy.exe" web
+      - if: always()
+        shell: bash
+        run: for f in pics/*.jpg; do echo "PICTURE $f"; base64 -w 4000 "$f"; echo "END"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: Duo Supremacy for Windows, path: 'windows/bin/Release/net48/Duo Supremacy.exe' }

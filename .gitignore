@@ -4,3 +4,6 @@ web
 build
 out
 ios/App/CapApp-SPM/symlinks
+windows/bin
+windows/obj
+windows/build
