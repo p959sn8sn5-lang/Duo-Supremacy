@@ -21,7 +21,7 @@ h = h.replace(/<script src="([\w./-]+\.js)"(?: async| defer)?><\/script>/g, (_, 
 if (/<script src=|<link rel="stylesheet"/.test(h)) stop('a file in index.html was not packed in.');
 if (release && /Try one now/.test(h)) stop('testing tools are still in.');
 const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shim.js')], bundle: true, minify: true, format: 'iife', target: 'safari16', write: false }).outputFiles[0].text;
-h = h.replace('</head>', () => '<script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
+h = h.replace('</head>', () => '<style>.whole,.whole body{height:100vh;height:100lvh}#floor{position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}</style><script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
 const outside = [...new Set((h.match(/src="https?:\/\/[^"]+"|<link[^>]+href="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
 
 const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && f != 'music' && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
@@ -34,7 +34,7 @@ const addMusic = d => music.length && fs.cpSync(md, p.join(root, d, 'music'), { 
 out('www')('index.html', h); addMusic('www');
 const web = out('web'), head = `<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${NAME}">\n<meta name="theme-color" content="#13242c">\n<meta name="robots" content="noindex,nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-180.png">`;
 // iOS keeps a strip beside the camera that a home screen page can't draw on. It fills it with the page's background colour, so use the colour of what is next to it.
-const strip = '<style>html,body{background:#13242c}html:has(#start:not([hidden])),html:has(#start:not([hidden])) body{background:#0a1419}</style>';
+const strip = '<style>html,body{background:#13242c}html:has(#start:not([hidden]),#hb:not([hidden])),html:has(#start:not([hidden]),#hb:not([hidden])) body{background:#0a1419}</style>';
 const page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"').replace('</head>', () => strip + '\n</head>'); if (page == h) stop('index.html has no viewport line.');
 addMusic('web'); web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('privacy.html', fs.readFileSync(p.join(__dirname, 'privacy.html'))); web('robots.txt', 'User-agent: *\nDisallow: /\n');
 web('manifest.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, start_url: './', scope: './', display: 'standalone', background_color: '#0a1419', theme_color: '#0a1419', icons: [{ src: 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));

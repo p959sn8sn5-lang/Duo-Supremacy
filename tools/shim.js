@@ -41,7 +41,21 @@ if (native) {
   navigator.storage?.persist?.().catch(() => {});
   navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active?.postMessage('music'), 4000)).catch(() => {});
 }
-// iOS reports the new size a few frames after the phone is opened, closed or brought back. Tell the game again once it has settled.
+
+// ---------- always use the whole screen ----------
+// iOS can leave a full-screen web page one status bar too short at the start, after turning the phone, or after a visit to another app.
+// 1. It gives the height back only when the page is as tall as the screen, so an unseen box keeps it that tall (see .whole in pack.js).
+// 2. If it stays short a second later, changing the viewport line for two frames makes iOS measure again.
+// 3. The new size can arrive late and without notice, so the game is told once more when it changes.
+const whole = native || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let floor = null; const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') && document.activeElement.type != 'range';
+if (whole) { document.documentElement.classList.add('whole'); floor = document.createElement('div'); floor.id = 'floor'; document.documentElement.append(floor); }
+const missing = () => floor ? Math.round(floor.getBoundingClientRect().height - innerHeight) : 0;
 let w = innerWidth, h = innerHeight; const settle = () => { if (innerWidth != w || innerHeight != h) { w = innerWidth; h = innerHeight; dispatchEvent(new Event('resize')); } };
-const later = () => { for (const ms of [60, 250, 700]) setTimeout(settle, ms); };
-window.visualViewport?.addEventListener('resize', later); document.addEventListener('visibilitychange', later); addEventListener('pageshow', later);
+let tries = 0, timer = 0; const nudge = () => {
+  settle(); if (native || typing() || document.hidden || missing() < 2 || tries++ > 3) return;
+  const m = document.querySelector('meta[name=viewport]'), was = m.content; m.content = was.replace('viewport-fit=cover', 'viewport-fit=auto');
+  requestAnimationFrame(() => requestAnimationFrame(() => { m.content = was; setTimeout(settle, 120); })); timer = setTimeout(nudge, 1100);
+};
+const later = () => { for (const ms of [60, 250, 700]) setTimeout(settle, ms); if (whole) { tries = 0; clearTimeout(timer); timer = setTimeout(nudge, 1000); } };
+window.visualViewport?.addEventListener('resize', later); document.addEventListener('visibilitychange', later); addEventListener('pageshow', later); matchMedia('(orientation: portrait)').addEventListener('change', later);

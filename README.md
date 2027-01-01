@@ -33,5 +33,7 @@ Camera strip: about 84 points on one side. The home screen version uses the `bla
 
 On a real Duo the home screen version has an edge on the right that a web page can't draw on (seen 2027-01-01). `pack.js` colours it like the side panel. The installed app is set up to use the whole screen.
 
+After turning the phone, iOS can leave the page about 82 points too short. `tools/shim.js` ("always use the whole screen") and the `#floor` box keep it full height, and make iOS measure again if it stays short.
+
 ## NOT tested
 The app compiles on a GitHub Mac but has never run on a phone. The home screen version opens on a real Duo. The checks use Chrome with Duo sizes and a stand-in for the phone's files.
