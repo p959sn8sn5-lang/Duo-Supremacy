@@ -28,7 +28,7 @@ const put = (c, k, col, x, y, w, flip) => { const m = paint(k, col); if (!m) ret
 const types = (n, u) => { const o = G.te && G.te.split ? G.te.split(n, u) : null; if (!o) return BASE.map((t, i) => [t, u[i]]).filter(x => x[1]); return Object.entries(o).filter(x => x[1]); };
 // Up to three types, the strongest last so it is drawn in front.
 const lead = (n, u) => types(n, u).sort((a, b) => rank(a[0]) - rank(b[0])).slice(0, 3).reverse();
-const size = k => Math.max(46, Math.min(140, 80 * Math.sqrt(k))); // picture width in points; the model itself is a bit over half of it
+const size = k => Math.max(42, Math.min(140, 66 * Math.sqrt(k))); // picture width in points; the model itself is a bit over half of it
 const edge = n => n == G.S.me ? '#ffffff' : G.atWar(G.S.me, n) ? '#ff7a5c' : '#ffffff55', FONT = '700 14px "Barlow Condensed",sans-serif';
 // The owner's plate: a number, or just a bar for a single unit.
 const plate = (c, x, y, n, t, v) => { c.font = FONT; const one = t == 1, w = one ? 20 : Math.max(20, c.measureText(t).width + 10), h = one ? 5 : 16, l = x - w / 2; c.fillStyle = '#0008'; c.fillRect(l + 1, y + 1.5, w, h); c.fillStyle = one ? v.colOf(n) : v.mix(v.colOf(n), '#000000', .35); c.fillRect(l, y, w, h); c.strokeStyle = edge(n); c.lineWidth = n == G.S.me ? 1.6 : 1; c.strokeRect(l, y, w, h); if (!one) { c.fillStyle = n == G.S.me ? '#ffd48a' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + h / 2 + .5); } return { l, t: y, w, h }; };

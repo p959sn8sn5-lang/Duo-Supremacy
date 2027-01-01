@@ -59,7 +59,7 @@ const strength = n => mil(n) + indOf(n) * 5;
 const side = (n, viewer) => strength(n) + sum(openAllies(n, viewer).map(x => strength(x) * .6));
 const atPeace = n => !enemies(n).length;
 const prodMod = n => n == 'USA' ? (atPeace(n) ? clamp(.38 + S.ten / 130, .38, 1) : 1) : n == 'CHN' ? (N(n).united ? 1 : .6) : 1;
-const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod');  // per month
+const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * hard(n, 'make');  // per month
 const upkeep = n => mil(n) * .007;
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
 const tribute = n => { let v = 0; for (const p in S.n) if (alive(p) && boss(p)) { const x = output(p) * .3; if (boss(p) == n) v += x; if (p == n) v -= x; } return v; };
@@ -77,12 +77,16 @@ const winter = () => { const m = date().getUTCMonth(); return m == 11 || m < 2; 
 // ---------- news and stops ----------
 const news = (t, kind = '', who = []) => { S.log.push({ d: S.day, t, k: kind, w: who }); if (S.log.length > 260) S.log.splice(0, 60); G.onNews && G.onNews(t, kind, who); };
 const story = t => { S.story.push({ d: S.day, t }); };
-const stop = o => { if (!S.over) S.q.push(o); };            // time waits until the player answers
+// Small news does not stop the clock unless the player asks for everything (S.calm = 0). It still shows as a line on the map and under History.
+const small = o => o.k == 'arrive' ? !((globalThis.TYPES && TYPES[o.t] || globalThis.SHIPS && SHIPS[o.t] || {}).of) : o.k == 'year' ? o.y % 5 : o.k == 'spy' ? o.w == 'first' || o.w == 'old' : o.k == 'news' ? !o.art && !o.bad && !(o.who || []).includes(S.me) && /^New government| surrenders$| joins | attacks /.test(o.title) && !((o.who || []).length == 2 && o.who.every(isP)) : false;
+const stop = o => { if (S.over) return; if (S.calm !== 0 && small(o)) { G.onSmall && G.onSmall(o); return; } S.q.push(o); };            // time waits until the player answers
 const me = () => S.me;
+// How hard the game is for the player: 0 gentle, 1 normal, 2 hard. Old saves are normal.
+const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], fear: [1.6, 1, .85] }, hard = (n, k) => S && n == S.me ? HARD[k][S.hard ?? 1] : 1;
 
 // ---------- combat ----------
 const roleMul = (n, i, role, id, sea, foe, from) => {
-  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t);
+  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * hard(n, 'fight') * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
@@ -248,7 +252,7 @@ const fight = (id, B) => {
 const retreat = id => { if (S.bat[id]) endBattle(id, false); };
 
 // ---------- war and peace ----------
-const canWar = (a, b) => { if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
+const canWar = (a, b) => { if (b == S.me && a != b && S.hard === 0 && S.day < 1461) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
 const truce = (a, b) => { const d = S.tru[[a, b].sort().join()]; return d > S.day ? d : 0; };
 const tension = v => S.ten = clamp(S.ten + v, 0, 100);
 const reach = (a, b) => { const mine = new Set(regs(a)); allies(a).forEach(x => regs(x).forEach(r => mine.add(r))); return regs(b).some(r => adj(r).some(x => mine.has(x))); };
@@ -439,10 +443,13 @@ const month = mon => {
   S.tre = S.tre.filter(t => t.cl.some(live) || S.day - t.d < 1500);
   if (mod(me()).spy && mon == 5 && (year() < 1946 || date().getUTCFullYear() % 3 == 0)) { const s = T().filter(t => t.sec && t.a != me() && t.b != me() && !t.known.includes(me()) && t.cl.some(live)); if (s.length) { const t = pick(s); t.known.push(me()); stop({ k: 'secret', t: t.id, free: 1 }); } }
   G.pol.month(); if (S.over) return; G.sm.month(); if (S.over) return;
+  peaceFooting(me());
   if (G.ai) G.ai.month(mon);
   G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon);
   const y = date().getUTCFullYear(); if (mon == 0 && S.day > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
 };
+// Factories switch to the army until the war is over. Offered when the generals take over the defence.
+const warFooting = n => { const P = N(n); if (!P.w0) P.w0 = P.w.slice(); P.w = [6, 1, 2, P.w[3] ? 1 : 0, 0, P.w[5] ? 1 : 0]; }, peaceFooting = n => { const P = N(n); if (P.w0 && atPeace(n)) { P.w = P.w0; delete P.w0; } };
 // Time moves in days when you are at war, in months when you are not.
 const pace = () => atPeace(me()) ? 30 : 1;
 
@@ -460,6 +467,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.od) G.od.fill(S); return S; };
 
-Object.assign(G, { rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

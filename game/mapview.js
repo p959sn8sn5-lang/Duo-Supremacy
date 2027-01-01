@@ -13,7 +13,7 @@ const mcol = {}, minorCol = n => mcol[n] ||= (() => { const h = mk.indexOf(n) * 
 const mk = Object.keys(MINORS).concat(Object.keys(NEWN)); const colOf = n => n == 'XEN' ? '#3fae7a' : !POWERS[n] && G.S && G.S.n[n] && G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n] ? (G.boss(n) ? mix(POWERS[G.boss(n)].color, '#dfe6e8', .3) : POWERS[n].color) : minorCol(n);
 const resize = () => { const b = cv.parentElement.getBoundingClientRect(); dpr = Math.min(2.5, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; base.width = (W + EDGE * 2) * dpr; base.height = (H + EDGE * 2) * dpr; baseKey = ''; fit(); dirty = true; };
 // The part of the map not covered by the panel, so things are centred where you can see them.
-const fit = () => { const p = document.getElementById('panel').getBoundingClientRect(); free = innerWidth > 759 ? { x: 0, y: 0, w: p.left || W, h: H } : { x: 0, y: 0, w: W, h: p.top || H }; clampCam(); };
+const fit = () => { const p = document.getElementById('panel').getBoundingClientRect(); free = innerWidth > 759 || innerWidth > innerHeight && innerHeight < 521 ? { x: 0, y: 0, w: p.left || W, h: H } : { x: 0, y: 0, w: W, h: p.top || H }; clampCam(); };
 const EDGE = 200; let mg = 0, was = null, sharp = 0; // land drawn beyond the screen, and the view it was drawn for
 const minK = () => Math.max(free.w / MAP.W, free.h / MAP.H);
 const clampCam = () => { cam.k = Math.max(minK(), Math.min(7, cam.k)); const hh = free.h / 2 / cam.k, low = (H - free.h / 2) / cam.k; cam.y = Math.max(hh, Math.min(MAP.H - hh, cam.y)); cam.x = ((cam.x % MAP.W) + MAP.W) % MAP.W; };

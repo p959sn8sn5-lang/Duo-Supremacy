@@ -1,0 +1,55 @@
+// The tutorial: a small card that walks through the first minutes, and one short tip the first time something new happens.
+// It only watches. Steps end when the player has done the thing. Progress is in S.gd, so it survives closing the game. 'duo-guide' remembers that it was finished once.
+'use strict';
+globalThis.TU = (() => {
+const S = () => G.S, me = () => S().me, $ = id => document.getElementById(id), cap = () => POWERS[me()].cap, v = () => UI.v || {}, rn = id => G.rn(id);
+let mark = {}, box = null, shown = '', tipNow = null;
+const moving = () => S().mv.some(m => m.n == me()), troops = id => { const u = S().r[id] && S().r[id].st[me()]; return u && G.units(u); };
+/* t: title. d: what to do. at: what to light up. go: when it starts. ok: done when true. read: a Next button instead. */
+const STEPS = [
+  { t: () => `You lead ${G.the(me())}`, d: () => 'There are three ways to win: rule the world, lead it, or be first to reach the stars. Nobody can hurry you. Time stands still until you press play.', read: 'Show me' },
+  { t: () => 'Look around', d: () => 'Drag the map with one finger. Pinch to come closer.', go: () => { mark.x = MV.cam.x; mark.y = MV.cam.y; mark.k = MV.cam.k; }, ok: () => Math.abs(MV.cam.x - mark.x) > 60 || Math.abs(MV.cam.y - mark.y) > 60 || Math.abs(MV.cam.k / mark.k - 1) > .15 },
+  { t: () => 'Open a region', d: () => `Tap ${rn(cap())}, your capital. The ⌂ button brings you back to it.`, at: () => '#zoom [data-z="0"]', ok: () => v().k == 'region' && troops(v().id) },
+  { t: () => 'Move your troops', d: () => v().k == 'order' ? 'Now press Move. To attack an enemy you do exactly the same.' : v().k == 'region' && troops(v().id) ? 'These are your troops. Tap a brighter region next to them on the map.' : `Tap ${rn(cap())} first, then a region next to it.`, at: () => v().k == 'order' ? '[data-a^="send:"]' : '', go: () => { mark.m = S().mv.length; }, ok: () => moving() },
+  { t: () => 'Tell your factories what to make', d: () => UI.tab == 'home' && !UI.v ? 'Press + beside Infantry. Factories keep going, so you only set this once in a while.' : 'Open Home, at the bottom.', at: () => UI.tab == 'home' && !UI.v ? '[data-a="w:0:1"]' : '[data-a="tab:home"]', go: () => { mark.w = G.N(me()).w.join(); }, ok: () => G.N(me()).w.join() != mark.w },
+  { t: () => 'Talk to another leader', d: () => UI.tab == 'world' && !UI.v ? 'Tap one of the great powers in the list.' : 'Open World, at the bottom.', at: () => UI.tab == 'world' && !UI.v ? '[data-a^="power:"]' : '[data-a="tab:world"]', ok: () => v().k == 'power' || v().k == 'deal' },
+  { t: () => 'Make deals, even secret ones', d: () => '“Make a deal” lets you trade, promise land, or sign an alliance. Anything can be kept secret, until it leaks. Have a look, or go on.', at: () => '[data-a^="deal:"]', read: 'Go on' },
+  { t: () => 'Let time run', d: () => 'Press play. Time stops by itself when you are needed. The button beside it sets the speed.', at: () => '#play', go: () => { mark.d = S().day; }, ok: () => S().day > mark.d + 12 },
+  { t: () => 'You’re ready', d: () => 'Scientists, admirals, engineers and spies work by themselves until you take over. World shows what you could do next, and tips appear the first time something new happens.', read: 'Play' },
+];
+// The first time each of these stops the clock.
+const TIPS = {
+  offer: 'Every offer shows what both sides give. “Change it” lets you bargain. Saying no costs nothing.', card: 'Your country always works on one card. What happens in the world opens new ones, so look back here often.', event: 'Every answer has a price or a risk, written under it. There is no wrong one.',
+  summon: 'At a summit the powers vote on rules for everyone. Until then you can win votes with influence or with deals.', summit: 'Big powers have more votes, and small countries often follow the power they like.', attacked: 'In a war time moves day by day. Tap one of your regions, then the enemy’s, to attack. Your generals can defend for you.',
+  call: 'Allies expect you to come. If you stay out, every leader trusts you less.', victory: 'A vassal keeps its land and sends you industry. Annexed land is all yours, but people resist for some years.', leak: 'Every secret treaty has a small chance to leak, every month.', crisis: 'This comes from low stability and from others spreading their ideas in your country.',
+  spy: 'Your spy chief runs the agency until you take over. The eye button opens it.', due: 'A promise you break costs trust with everyone who hears of it.', race: 'Five giant projects lead to the Dyson sphere. Whoever finishes it wins.', lead: 'More than half of the world’s political points for ten years wins the game.', year: 'This is where everyone stands. The bars button on the map shows more.', ruler: 'New rulers bring new likes and dislikes. Old grudges fade a little.',
+};
+// Cards on the map when something new happens there.
+const SEEN = {
+  battle: [() => Object.keys(S().bat).some(id => S().r[id].c == me() || S().bat[id].att.some(a => a.n == me())), 'Your first battle', 'The bar shows who is winning. Tap the battle to see why, and what would help.', '#bats button'],
+  cut: [() => !G.atPeace(me()) && S().day % 5 == 0 && G.su && MAP.R.some(r => S().r[r.id].st[me()] && G.ground(S().r[r.id].st[me()]) && G.su.level(me(), r.id) == 2), 'Some of your troops are cut off', 'Supply comes from your capital over friendly land and open sea. Without it they weaken and starve after 40 days. Open a way, or pull them out.', ''],
+  rich: [() => G.N(me()).inf > 70, 'You have influence to spend', 'Use it under Politics or History, with the Decisions button. You can push any country onto a new path, even a strange one.', '[data-a="tab:politics"]'],
+  deep: [() => MV.cam.k < 1.1 && S().day > 90, 'See the map in other ways', 'The stacked squares colour the map by government, friends, industry or supply, and hide what you don’t need.', '#lay'],
+};
+const done = () => { try { localStorage.setItem('duo-guide', 'done'); } catch {} };
+const need = () => S() && (S().gd ||= { i: -1, seen: {} });
+const begin = () => { need(); S().gd.i = 0; mark = {}; start(0); tick(); }, stop = () => { mark = {}; shown = ''; tipNow = null; if (box) box.hidden = true; light(''); if (S() && S().gd && S().gd.i >= 0) start(S().gd.i); };
+const start = i => { const s = STEPS[i]; if (s && s.go) s.go(); }, next = () => { const g = S().gd; g.i++; if (g.i >= STEPS.length) { g.i = -1; done(); } else start(g.i); tick(); }, skip = () => { S().gd.i = -1; done(); tick(); };
+const light = q => { for (const e of document.querySelectorAll('.tuhi')) if (!q || !e.matches(q)) e.classList.remove('tuhi'); if (!q) return; const e = document.querySelector(q); if (e && !e.classList.contains('tuhi')) { e.classList.add('tuhi'); if (e.closest('#view')) { const r = e.getBoundingClientRect(), w = $('view').getBoundingClientRect(); if (r.top < w.top || r.bottom > w.bottom) e.scrollIntoView({ block: 'center' }); } } };
+const show = (h, at, low) => { if (!box) { box = document.createElement('div'); box.id = 'coach'; box.setAttribute('role', 'status'); $('app').append(box); } const t = h || ''; if (t != shown) { shown = t; box.innerHTML = t; } box.hidden = !t; box.className = low ? 'low' : ''; light(t ? at : ''); };
+const btn = (t, a, c = '') => `<button class="${c}" data-tu="${a}">${t}</button>`;
+const tick = () => {
+  if (!S() || !$('start').hidden || S().over) return show(''); const g = need();
+  if (S().q.length) return show(''); // the clock waits for an answer, which has its own tip
+  if (g.i >= 0) { const s = STEPS[g.i]; if (!s) { g.i = -1; return show(''); } if (s.ok && s.ok()) return next();
+    return show(`<h3>${s.t()}</h3><p>${s.d()}</p><div class="row">${s.read ? btn(s.read, 'next', 'go') : btn('Skip this step', 'next', 'flat')}<span class="sm dim">${g.i + 1} of ${STEPS.length}</span>${g.i < STEPS.length - 1 ? btn('End tutorial', 'skip', 'flat') : ''}</div>`, s.at ? s.at() : '', g.i == 1 || g.i == 2 || g.i == 3 && v().k != 'order'); }
+  if (!g.seen.on) return show('');
+  if (!tipNow) for (const k in SEEN) if (!g.seen[k] && SEEN[k][0]()) { tipNow = k; g.seen[k] = 1; break; }
+  if (tipNow) { const [, t, d, at] = SEEN[tipNow]; return show(`<h3>${t}</h3><p>${d}</p><div class="row"><span></span>${btn('Got it', 'got', 'go')}</div>`, at); } show('');
+};
+// Used by the stop screen in ui.js. The tip stays as long as that stop is open.
+let tipFor = null; const tip = e => { const g = need(); if (!g.seen.on || !TIPS[e.k]) return ''; if (tipFor != e) { if (g.seen['s' + e.k]) return ''; g.seen['s' + e.k] = 1; tipFor = e; } return `<div class="tip sm">${TIPS[e.k]}</div>`; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tu]'); if (!b) return; const a = b.dataset.tu; if (a == 'next') next(); if (a == 'skip') skip(); if (a == 'got') { tipNow = null; tick(); } });
+setInterval(() => { if (!document.hidden) tick(); }, 250);
+return { begin: () => { need().seen.on = 1; begin(); }, stop, tip, tick, STEPS, TIPS, SEEN, get step() { return S() && S().gd ? S().gd.i : -1; } };
+})();
