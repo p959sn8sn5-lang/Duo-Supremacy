@@ -3,6 +3,9 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 16, d: '1 January 2027', t: 'Settings in one place', l: [
+    ['Settings', 'One page for video, sound, gameplay and controls, in the main menu and in the menu while you play.'],
+    ['New choices', 'A lighter map to save battery, smoother pictures, less movement, and how long messages stay. On a PC the mouse can also move the map at the edge of the screen.']] },
   { n: 15, d: '1 January 2027', t: 'Draw your battle plans', l: [
     ['Battle plans', 'In a war, tap the arrow button and draw on the map. An arrow tells your generals where to attack, a line tells them what to hold.'],
     ['Rule the skies', 'Send planes to win the air over a region, bomb factories or cover your troops. Drop paratroopers behind the line, and reach them before their supplies run out.'],

@@ -31,7 +31,7 @@ cv.addEventListener('pointerleave', () => { at = null; hide(); }); addEventListe
 document.addEventListener('contextmenu', e => { if (pc && !typing(e) && !e.target.closest('a,img')) e.preventDefault(); });
 // The wheel zooms in small steps, so it feels smooth. Two fingers on a trackpad arrive as a wheel with Ctrl.
 let zt = 0, zx = 0, zy = 0, zr = 0; const zoomStep = () => { const s = Math.abs(zt) < .004 ? zt : zt * .32; zt -= s; MV.zoomAt(Math.exp(s), zx, zy); zr = zt ? requestAnimationFrame(zoomStep) : 0; };
-cv.parentElement.addEventListener('wheel', e => { if (!pc || e.target != cv) return; e.preventDefault(); e.stopPropagation(); hide(); const d = e.deltaY * (e.deltaMode == 1 ? 33 : e.deltaMode == 2 ? 400 : 1); zt = Math.max(-1.2, Math.min(1.2, zt - d * (e.ctrlKey ? .01 : .0018))); zx = X(e); zy = Y(e); if (!zr) zr = requestAnimationFrame(zoomStep); }, { capture: true, passive: false });
+cv.parentElement.addEventListener('wheel', e => { if (!pc || e.target != cv) return; e.preventDefault(); e.stopPropagation(); hide(); const d = e.deltaY * (e.deltaMode == 1 ? 33 : e.deltaMode == 2 ? 400 : 1); zt = Math.max(-1.2, Math.min(1.2, zt - d * (e.ctrlKey ? .01 : .0018) * opt('wheel'))); zx = X(e); zy = Y(e); if (!zr) zr = requestAnimationFrame(zoomStep); }, { capture: true, passive: false });
 
 // ---------- the card beside the mouse ----------
 const box = document.createElement('div'); box.id = 'dtip'; box.hidden = true; box.setAttribute('aria-hidden', 'true'); document.body.append(box);
@@ -47,8 +47,12 @@ const tip = () => { tt = 0; if (performance.now() < mute) return; if (!pc || !at
 setInterval(() => { if (pc && at && !box.hidden && !document.hidden && !tt) tip(); }, 1000); // time runs on while the mouse rests
 
 // ---------- keyboard ----------
+const opt = k => globalThis.SET ? SET.v[k] : 1; // choices from the Settings page
 const held = new Set(), MOVE = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], KeyA: [1, 0], KeyD: [-1, 0], KeyW: [0, 1], KeyS: [0, -1] }; let mr = 0, mt = 0;
-const glide = t => { if (!held.size || !playing()) { mr = 0; held.clear(); return; } const d = Math.min(50, t - mt) * (held.has('fast') ? 2 : 1); mt = t; let x = 0, y = 0; for (const k of held) if (MOVE[k]) { x += MOVE[k][0]; y += MOVE[k][1]; } if (x || y) { hide(); MV.panBy(Math.sign(x) * d, Math.sign(y) * d); } mr = requestAnimationFrame(glide); };
+const glide = t => { if (!held.size && !rim || !playing()) { mr = 0; held.clear(); rim = null; return; } const d = Math.min(50, t - mt) * (held.has('fast') ? 2 : 1) * opt('glide'); mt = t; let x = rim ? rim[0] : 0, y = rim ? rim[1] : 0; for (const k of held) if (MOVE[k]) { x += MOVE[k][0]; y += MOVE[k][1]; } if (x || y) { hide(); MV.panBy(Math.sign(x) * d, Math.sign(y) * d); } mr = requestAnimationFrame(glide); };
+// Pushing the mouse against the edge of the screen moves the map, when the player switched that on. Off as soon as the mouse leaves the edge or the window.
+let rim = null; const rims = e => { const on = pc && globalThis.SET && (SET.v.edge == 2 || SET.v.edge == 1 && document.fullscreenElement) && !e.buttons && playing(), x = e.clientX, y = e.clientY, a = on ? [x < 3 ? 1 : x > innerWidth - 4 ? -1 : 0, y < 3 ? 1 : y > innerHeight - 4 ? -1 : 0] : [0, 0]; rim = a[0] || a[1] ? a : null; if (rim && !mr) { mt = performance.now(); mr = requestAnimationFrame(glide); } };
+addEventListener('mousemove', rims, { passive: true }); document.addEventListener('mouseleave', () => { rim = null; }); addEventListener('blur', () => { rim = null; });
 const pace = d => { const r = $('spd'), v = Math.max(+r.min, Math.min(+r.max, ui().speed + d)); r.value = v; if (r.oninput) r.oninput({ target: r }); flash('Speed ' + $('fast').textContent); };
 let ft = 0; const flash = t => { let e = $('dflash'); if (!e) { e = document.createElement('div'); e.id = 'dflash'; e.setAttribute('role', 'status'); $('app').append(e); } e.textContent = t; e.style.left = MV.free.w / 2 + 'px'; e.hidden = false; clearTimeout(ft); ft = setTimeout(() => { e.hidden = true; }, 900); };
 // Full screen. Chrome and Edge let the game keep Esc for "one step back" then, and holding Esc leaves full screen. Other browsers leave it at once.
@@ -114,5 +118,5 @@ const css = document.createElement('style'); css.textContent = `#dtip,#dkeys,#df
 .desk #start .pick,.desk #start .top{max-width:1360px}@media(min-width:1400px){.desk #start .nine{grid-template-columns:repeat(3,minmax(0,1fr))}.desk #start .pick{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}}
 .desk .cpg,.desk #camps .top{max-width:1100px;margin-left:auto;margin-right:auto}`; document.head.append(css);
 mouse.addEventListener('change', set); addEventListener('resize', set); document.addEventListener('fullscreenchange', () => { fullLook(); setTimeout(() => dispatchEvent(new Event('resize')), 60); }); set();
-return { get on() { return pc; }, under, card, keys, back, enter, reword };
+return { get on() { return pc; }, under, card, keys, fullLook, back, enter, reword };
 })();
