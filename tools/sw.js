@@ -7,7 +7,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
 // Tell open pages. Versions from before this don't answer, so they are opened again here.
 const tell = c => new Promise(ok => { const m = new MessageChannel(), t = setTimeout(() => ok(c.navigate(c.url).catch(() => {})), 1500); m.port1.onmessage = () => { clearTimeout(t); ok(); }; c.postMessage({ v: V }, [m.port2]); });
 self.addEventListener('activate', e => e.waitUntil((async () => { const k = (await caches.keys()).filter(x => x.startsWith('duo-') && x != C), old = k.length > 0; await Promise.all(k.map(x => caches.delete(x))); await clients.claim(); if (old) for (const c of await clients.matchAll({ type: 'window' })) tell(c); })()));
-// The page asks for the music a few seconds after each start. Each piece carries its own fingerprint (?v=), so only new or changed pieces are downloaded. A broken download just goes on next time.
+// The page asks for the art and music a few seconds after each start. Each file carries its own fingerprint (?v=), so only new or changed pieces are downloaded. A broken download just goes on next time.
 // Before January 2027 the music sat in one cache per version (duomusic-...), without fingerprints. Pieces there that are still the same are moved over.
 const print = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
 let busy = null; const songs = async () => { const c = await caches.open(M), before = (await caches.keys()).filter(x => x.startsWith('duomusic-'));
@@ -15,4 +15,7 @@ let busy = null; const songs = async () => { const c = await caches.open(M), bef
   const keep = new Set(SONGS.map(s => new URL(s, location).href)); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q); for (const b of before) await caches.delete(b); };
 self.addEventListener('message', e => { if (e.data == 'music') e.waitUntil(busy = busy || songs().finally(() => busy = null)); });
 self.addEventListener('fetch', e => { if (e.request.method != 'GET' || new URL(e.request.url).origin != location.origin) return;
+  // Art and music: this version's copy, then the internet, then an older copy. What was fetched early is kept, so it isn't downloaded twice.
+  const f = new URL(e.request.url).pathname.slice(new URL('./', location).pathname.length), s = SONGS.find(s => s.split('?')[0] == f);
+  if (s) return e.respondWith((async () => { const c = await caches.open(M), r = await c.match(s); if (r) return r; try { const n = await fetch(s, { cache: 'no-cache' }); if (!n.ok) throw 0; e.waitUntil(c.put(s, n.clone())); return n; } catch { return await caches.match(f, { ignoreSearch: true }) || Response.error(); } })());
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)).catch(() => e.request.mode == 'navigate' ? caches.match('./') : Response.error())); });

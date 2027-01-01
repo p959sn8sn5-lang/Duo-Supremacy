@@ -5,6 +5,8 @@ const fs = require('fs'), p = require('path'), crypto = require('crypto'), root 
 const args = process.argv.slice(2), release = args.includes('--release'), game = args.find(a => !a.startsWith('--')) || process.env.GAME || p.join(root, '../playtest-1/game');
 const cfg = JSON.parse(fs.readFileSync(p.join(root, 'capacitor.config.json'), 'utf8')), NAME = cfg.appName;
 const read = f => fs.readFileSync(p.join(game, f), 'utf8'), stop = m => { console.error('STOPPED: ' + m); process.exit(1); };
+// Folders whose files stay on their own and are fetched when they are needed. On the phone they are kept for offline, in this order.
+const LATER = ['art', 'music'];
 let h = read('index.html'); const h0 = h;
 
 // 1. Fonts go inside the file, so nothing is fetched from the internet.
@@ -24,20 +26,19 @@ const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shi
 h = h.replace('</head>', () => '<style>.whole,.whole body{height:100vh;height:100lvh}#fresh{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(14px + var(--t));background:#f0b85a;color:#1c1405;box-shadow:0 4px 18px #000a}#floor{position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}</style><script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
 const outside = [...new Set((h.match(/src="https?:\/\/[^"]+"|<link[^>]+href="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
 
-const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && f != 'music' && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
+const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && !LATER.includes(f) && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
 
 // 4. Write both versions.
 const out = d => { const o = p.join(root, d); fs.rmSync(o, { recursive: true, force: true }); fs.mkdirSync(o, { recursive: true }); return (f, x) => fs.writeFileSync(p.join(o, f), x); }, art = f => fs.readFileSync(p.join(root, 'art', f));
-// Music stays in its own files: each piece loads when it is about to play.
-const md = p.join(game, 'music'), music = fs.existsSync(md) ? fs.readdirSync(md).sort() : []; if (music.some(f => !f.endsWith('.js'))) stop('music/ has something other than .js files.');
-const addMusic = d => music.length && fs.cpSync(md, p.join(root, d, 'music'), { recursive: true });
+const later = LATER.flatMap(d => fs.existsSync(p.join(game, d)) ? fs.readdirSync(p.join(game, d)).sort().map(f => d + '/' + f) : []); if (later.some(f => !/^\w+\/[\w-]+\.js$/.test(f))) stop('art/ and music/ may only hold .js files with plain names.');
+const addLater = d => { for (const f of later) { fs.mkdirSync(p.dirname(p.join(root, d, f)), { recursive: true }); fs.copyFileSync(p.join(game, f), p.join(root, d, f)); } };
 const sha = x => crypto.createHash('sha256').update(x).digest('hex').slice(0, 12);
-out('www')('index.html', h.replaceAll('@VERSION@', sha(h))); addMusic('www');
+out('www')('index.html', h.replaceAll('@VERSION@', sha(h))); addLater('www');
 const web = out('web'), head = `<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${NAME}">\n<meta name="theme-color" content="#13242c">\n<meta name="robots" content="noindex,nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-180.png">`;
 // iOS keeps a strip beside the camera that a home screen page can't draw on. It fills it with the page's background colour, so use the colour of what is next to it.
 const strip = '<style>html,body{background:#13242c}html:has(#start:not([hidden]),#hb:not([hidden])),html:has(#start:not([hidden]),#hb:not([hidden])) body{background:#0a1419}</style>';
 let page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"').replace('</head>', () => strip + '\n</head>'); if (page == h) stop('index.html has no viewport line.'); const version = sha(page); page = page.replaceAll('@VERSION@', version);
-addMusic('web'); web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('privacy.html', fs.readFileSync(p.join(__dirname, 'privacy.html'))); web('robots.txt', 'User-agent: *\nDisallow: /\n');
+addLater('web'); web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('privacy.html', fs.readFileSync(p.join(__dirname, 'privacy.html'))); web('robots.txt', 'User-agent: *\nDisallow: /\n');
 web('manifest.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, start_url: './', scope: './', display: 'standalone', background_color: '#0a1419', theme_color: '#0a1419', icons: [{ src: 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
-web('sw.js', fs.readFileSync(p.join(__dirname, 'sw.js'), 'utf8').replace("'duo-VERSION'", `'duo-${version}'`).replace('const SONGS = []', 'const SONGS = ' + JSON.stringify(music.map(f => `music/${f}?v=${sha(fs.readFileSync(p.join(md, f)))}`))));
-console.log(`Packed ${NAME} (${release ? 'release' : 'playtest'}), ${(h.length / 1048576).toFixed(1)} MB, ${music.length} pieces of music, version ${version}`);
+web('sw.js', fs.readFileSync(p.join(__dirname, 'sw.js'), 'utf8').replace("'duo-VERSION'", `'duo-${version}'`).replace('const SONGS = []', 'const SONGS = ' + JSON.stringify(later.map(f => `${f}?v=${sha(fs.readFileSync(p.join(game, f)))}`))));
+console.log(`Packed ${NAME} (${release ? 'release' : 'playtest'}), ${(h.length / 1048576).toFixed(1)} MB, ${later.filter(f => f.startsWith('art/')).length} art files, ${later.filter(f => f.startsWith('music/')).length} pieces of music, version ${version}`);

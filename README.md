@@ -26,7 +26,7 @@ tools/update.sh <game folder>                # take in the newest game, pack, ch
 The game keeps writing to `localStorage`. `tools/shim.js` copies everything the game keeps (names starting with "duo") to two files in the app (Library folder), written in turn, and puts the newest whole one back if iOS cleared web storage. Saves don't move between the Claude link, the home screen version and the app.
 
 ## Sound
-Music in `game/music/` stays in separate files. The home screen version fetches it in the background after the first opening (about 20 MB). The app uses the "ambient" sound setting, so it follows the silent switch, and tells the game when other music plays.
+Music in `game/music/` stays in separate files. The home screen version fetches it in the background after the first opening (about 20 MB). The app uses the "ambient" sound setting, so it follows the silent switch, and tells the game when other music plays. Files in `game/art/` work the same way and come before the music. Each file has a fingerprint, so an update downloads only the files that changed.
 
 ## Updates
 An open game looks for a new version when it comes back to the screen. On the start screen it opens by itself, in a game a button offers it. `DUO_INFO()` gives the version and sizes for the About page.
