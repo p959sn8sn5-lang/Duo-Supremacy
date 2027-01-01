@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 9, d: '1 January 2027', t: 'Calmer and quicker', l: [
+    ['No more flicker', 'Names and borders fade gently while you zoom, and armies keep their place instead of blinking in and out.'],
+    ['Opens faster', 'The game loads in a fraction of the time it took before, and the map appears sooner when you start or continue a game.'],
+    ['Smoother with big armies', 'Units are made ready while you read, so a crowded map has less to catch up on when you move it.']] },
   { n: 8, d: '1 January 2027', t: 'A smoother map', l: [
     ['The map follows your finger', 'Dragging no longer stops while new land is drawn. The clock also waits while you move the map, so you miss nothing.'],
     ['Room to breathe in ancient times', 'On Normal, nobody starts a war with you in the first two game years, until about 276 BC. The World page points out a weaker neighbour.'],
