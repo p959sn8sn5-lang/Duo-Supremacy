@@ -6,11 +6,11 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { SplashScreen } from '@capacitor/splash-screen';
 
 const SLOTS = ['save-a.json', 'save-b.json'], native = Capacitor.isNativePlatform();
-const real = { set: Storage.prototype.setItem };
+const real = { set: Storage.prototype.setItem, remove: Storage.prototype.removeItem };
 
 if (native) {
   // Two files, written in turn: if the phone stops in the middle of one, the other is still whole. Each holds everything the game keeps (names starting with "duo").
-  const mine = k => k.startsWith('duo'), where = { directory: Directory.Library, encoding: Encoding.UTF8 }, all = {};
+  const mine = k => k.startsWith('duo'), where = { directory: Directory.Library, encoding: Encoding.UTF8 }, all = {}, gone = new Set();
   let turn = 0, busy = false, dirty = false, last = '';
   const flush = async () => {
     if (busy || !dirty) return;
@@ -21,15 +21,20 @@ if (native) {
   };
   Storage.prototype.setItem = function (k, v) {
     // Write the file copy even when web storage is full.
-    if (this === localStorage && mine(String(k))) { all[k] = String(v); dirty = true; ready.then(flush); }
+    if (this === localStorage && mine(String(k))) { all[k] = String(v); gone.delete(String(k)); dirty = true; ready.then(flush); }
     return real.set.call(this, k, v);
+  };
+  // Something the game removes, such as an old campaign, has to go from the copy too, or it would come back.
+  Storage.prototype.removeItem = function (k) {
+    if (this === localStorage && mine(String(k))) { delete all[k]; gone.add(String(k)); dirty = true; ready.then(flush); }
+    return real.remove.call(this, k);
   };
   const restore = async () => {
     const found = [];
     for (let i = 0; i < 2; i++) try { const r = JSON.parse((await Filesystem.readFile({ path: SLOTS[i], ...where })).data); found.push({ at: r.at, keep: r.keep, o: JSON.parse(r.keep), i }); } catch { /* missing or half written */ }
     found.sort((a, b) => b.at - a.at);
     let back = 0;
-    if (found.length) { const f = found[0]; turn = f.i ^ 1; last = f.keep; for (const k in f.o) if (!(k in all)) { all[k] = f.o[k]; if (localStorage.getItem(k) == null) try { real.set.call(localStorage, k, f.o[k]); back++; } catch { /* full */ } } }
+    if (found.length) { const f = found[0]; turn = f.i ^ 1; last = f.keep; for (const k in f.o) if (!(k in all) && !gone.has(k)) { all[k] = f.o[k]; if (localStorage.getItem(k) == null) try { real.set.call(localStorage, k, f.o[k]); back++; } catch { /* full */ } } }
     // Parts of the game read their settings while the page loads, so load it again with everything in place.
     if (back) { location.reload(); await new Promise(() => {}); }
   };

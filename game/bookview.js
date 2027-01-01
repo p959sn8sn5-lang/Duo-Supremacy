@@ -21,7 +21,7 @@ const put = (s, left) => { if (!s || !s.hb || !s.hb.v || s.day - (s.hb.d0 || 0) 
   const o = { id: s.hb.id, me: s.me, d: s.day, over: s.over, left: left ? 1 : 0, story: s.story.map(e => ({ d: e.d, t: e.t, w: weigh(b0, e) })).filter(e => e.w >= 2).slice(-160), hb, nm, got: got || [] }; let l = [o, ...shelf().filter(x => x.id != o.id)].slice(0, 8);
   while (l.length && JSON.stringify(l).length > 4e5) l.pop(); for (; l.length;) try { localStorage.setItem(SHELF, JSON.stringify(l)); return; } catch { l.pop(); } };
 // A new game wipes the old save, so the old game goes on the shelf first.
-const keepOld = () => { try { if (G.S && G.S.hb) return put(G.S, !G.S.over); const s = JSON.parse(localStorage.getItem('duo1936-1')); if (s && s.v == 1 && s.hb && s.hb.v) { G.load(s); put(G.S, !s.over); } } catch {} };
+const keepOld = () => { if (globalThis.CP && CP.kept) return; try { if (G.S && G.S.hb) return put(G.S, !G.S.over); const s = JSON.parse(localStorage.getItem('duo1936-1')); if (s && s.v == 1 && s.hb && s.hb.v) { G.load(s); put(G.S, !s.over); } } catch {} };
 const span = b => { const a = yt(b.hb.d0, b), z = yt(b.d, b); return a == z ? a : a + ' to ' + z; }, endWord = b => { const o = b.over; return !o ? b.now ? 'Still being written' : 'Left unfinished' : o.win ? o.tech ? 'Won by technology' : o.pol ? 'Won by politics' : 'Won by conquest' : o.tech || o.pol ? `${cap(the(b, o.by))} won` : `Fell to ${the(b, o.by)}`; };
 
 // ---------- the map of a day ----------

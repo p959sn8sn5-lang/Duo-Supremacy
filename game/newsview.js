@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 10, d: '1 January 2027', t: 'Keep every campaign', l: [
+    ['Several campaigns', 'Start a new game without losing the old one, and switch between them from the title or under Nation, Menu.'],
+    ['Save a backup', 'One file holds all your campaigns, books and achievements. Save it to Files and you can restore it on any phone.'],
+    ['Big wars move smoothly', 'The modern maps, full of armies and buildings, follow your finger much better.']] },
   { n: 9, d: '1 January 2027', t: 'Calmer and quicker', l: [
     ['No more flicker', 'Names and borders fade gently while you zoom, and armies keep their place instead of blinking in and out.'],
     ['Opens faster', 'The game loads in a fraction of the time it took before, and the map appears sooner when you start or continue a game.'],

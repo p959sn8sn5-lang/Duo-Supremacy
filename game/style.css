@@ -7,8 +7,8 @@ h1{font-size:34px}h2{font-size:25px}h3{font-size:19px}p{margin:6px 0}
 button{font:600 15px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:#294652;border:0;border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid #fff;outline-offset:1px}button:disabled{opacity:.42;cursor:default}
 button.go{background:var(--hi);color:#1c1405}button.red{background:#a33f2b}button.flat{background:none;border:1px solid var(--line)}button.x{min-width:44px;padding:0;background:none;color:var(--dim);font-size:20px}
-#app{position:fixed;inset:0;touch-action:none;display:grid;grid-template-columns:1fr 352px}
-#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:none;display:grid;grid-template-columns:1fr 352px}
+#map,#map2{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;-webkit-touch-callout:none}#map{z-index:0}#map2{pointer-events:none;z-index:-1}
 #hud{position:absolute;left:calc(10px + var(--l));top:calc(10px + var(--t));display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 #clock{pointer-events:auto}#hud>*{background:#13242cf0;border:1px solid var(--line);border-radius:5px}
 #clock{display:flex;gap:6px;align-items:center;padding:6px 6px 6px 12px}#clock>div{display:flex;flex-direction:column;min-width:146px}
