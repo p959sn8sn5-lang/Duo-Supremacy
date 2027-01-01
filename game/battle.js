@@ -28,6 +28,7 @@ const why = o => {
   const ta = a((s, i) => G.te.unit(s.n, i, 'a', ter)), td = d((s, i) => G.te.unit(s.n, i, 'd', ter)); add('Technology and special units', ta > td ? 'The attackers are better equipped' : 'The defenders are better equipped', ta / td);
   const fuel = (s, i) => i == 1 ? .5 + .5 * G.oil(s.n).r : 1; add('Oil', a(fuel) < d(fuel) ? 'The attackers’ tanks lack fuel' : 'The defenders’ tanks lack fuel', a(fuel) / d(fuel), 'oil');
   add('Home ground', 'They know this land', 1 / d(s => G.mod(s.n).home && G.isCore(id, s.n) ? G.mod(s.n).home : 1)); if (S().day < 1827) add('Officers', 'The Soviet army lost its best officers', a(s => s.n == 'SOV' ? .75 : 1));
+  if (G.cm) add('Commanders', G.cm.vs(B, id, own), a((s, i) => G.cm.mul(s.n, id, 'a', i, s.sea, s.from)) / d((s, i) => G.cm.mul(s.n, id, 'd', i)));
   const mix = l => 1 + .1 * ([0, 1, 2].filter(i => l.some(s => s.u[i])).length - 1); add('Mixed units', 'Infantry, tanks and guns work together', mix(A) / mix(D), 'mix');
   return L.sort((x, y) => Math.abs(Math.log(y.r)) - Math.abs(Math.log(x.r)));
 };

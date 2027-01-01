@@ -115,9 +115,9 @@ const sidePower = (list, role, id, air, foeAir, foe) => {
 const bodies = list => sum(list.map(s => s.u[0] * UNITS[0].hp + s.u[1] * UNITS[1].hp + s.u[2] * UNITS[2].hp));
 const setup = (id, att, foe) => { // att: [{n,u,sea}]
   const ns = [...new Set(att.map(a => a.n))];
-  const A = att.map(a => ({ n: a.n, u: a.u.slice(), src: a, m: [0, 1, 2].map(i => roleMul(a.n, i, 'a', id, a.sea, foe, a.from) * G.su.mul(a.n, a.from && access(a.n, S.r[a.from].c) ? a.from : id)) }));
+  const A = att.map(a => ({ n: a.n, u: a.u.slice(), src: a, m: [0, 1, 2].map(i => roleMul(a.n, i, 'a', id, a.sea, foe, a.from) * G.su.mul(a.n, a.from && access(a.n, S.r[a.from].c) ? a.from : id) * (G.cm ? G.cm.mul(a.n, id, 'a', i, a.sea, a.from) : 1)) }));
   const guard = !S.bat[id] && foe ? guards(id) : 0; if (guard && !S.r[id].st[foe]) S.r[id].st[foe] = [0, 0, 0, 0];
-  const D = Object.keys(S.r[id].st).filter(n => ns.some(a => atWar(a, n) || (foe && n == foe))).map(n => ({ n, u: S.r[id].st[n].map((x, i) => x + (i == 0 && n == foe ? guard : 0)), src: S.r[id].st[n], m: [0, 1, 2].map(i => roleMul(n, i, 'd', id, false, ns[0]) * G.su.mul(n, id)) }));
+  const D = Object.keys(S.r[id].st).filter(n => ns.some(a => atWar(a, n) || (foe && n == foe))).map(n => ({ n, u: S.r[id].st[n].map((x, i) => x + (i == 0 && n == foe ? guard : 0)), src: S.r[id].st[n], m: [0, 1, 2].map(i => roleMul(n, i, 'd', id, false, ns[0]) * G.su.mul(n, id) * (G.cm ? G.cm.mul(n, id, 'd', i) : 1)) }));
   return { A, D, aa: airAt(id, ns) * G.bl.sky(id), da: airAt(id, foe ? [foe, ...D.map(d => d.n).filter(n => n != foe)] : D.map(d => d.n)) };
 };
 const lossOrder = [.62, .2, .18];
@@ -218,6 +218,7 @@ const endBattle = (id, won) => {
     const an = B.an;
     if (an == me() || was == me()) news(an == me() ? `Your attack on ${rn(id)} failed.` : `You held ${rn(id)} against ${the(an)}.`, an == me() ? 'bad' : 'good', [an, was]);
   }
+  if (G.pc) G.pc.note(id, won, B, was); if (G.cm) G.cm.ended(id, won, B, was);
   G.onBattle && G.onBattle(id, won, B);
 };
 const capture = (id, n) => {
@@ -299,13 +300,14 @@ const tidy = () => { // send home anyone standing where they no longer may
 const kill = n => { N(n).alive = 0; S.war = S.war.filter(w => w.a != n && w.b != n); S.mv = S.mv.filter(m => m.n != n); for (const r of MAP.R) delete S.r[r.id].st[n]; for (const t of T()) if (t.a == n || t.b == n) t.cl.forEach(c => { if (live(c)) c.end = 'void'; }); for (const p in S.n) if (boss(p) == n) N(p).pup = null; };
 const checkFall = (n, by) => {
   if (n == 'XEN' || by == 'XEN') return; // odd.js ends that war
-  if (!alive(n)) return; const left = regs(n);
+  if (!alive(n) || G.pc && G.pc.waiting(n)) return; const left = regs(n);
   if (!isP(n)) { if (!left.length) { const t = `${The(n)} has fallen to ${the(by)}.`; news(t, 'war', [n, by]); story(t); if (by == me()) stop({ k: 'victory', n }); else G.pol.fate(n, by, isP(by) ? G.pol.aiFate(n, by) : 'annex'); } return; }
   if (left.length && homeLost(n) < POWERS[n].falls - 1e-6) return;
   // A power surrenders. The enemy holding most of its home leads the peace.
   const foes = enemies(n), held = {}; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == n && foes.includes(R.c)) held[R.c] = (held[R.c] || 0) + RM[r.id].ind + 1; }
   const lead = Object.keys(held).sort((a, b) => held[b] - held[a])[0] || by, big = isP(lead) ? lead : foes.find(isP) || by;
   tension(8); const t = `${The(n)} surrenders to ${the(big)}.`; news(t, 'war', [n, big]); story(t);
+  if (G.pc && G.pc.call(n)) return; // several winners: peace.js
   if (big == me()) { stop({ k: 'victory', n }); return; }
   if (n == me()) settle(n, big, 'annex'); else G.pol.fate(n, big, isP(big) ? G.pol.aiFate(n, big) : 'annex');
   if (n == me()) return lose(big);
@@ -416,6 +418,7 @@ const day = () => {
   if (S.day % 10 == 3 && G.ai) for (const n of G.mn.list()) if (!atPeace(n) && !(G.alt && !boss(n) && (G.alt.X().wild[n] || allies(n).some(isP)))) G.ai.war(n); // paths.js moves the others
   if (S.day % 10 == 0) tidy();
   G.te.tick(); if (S.over) return; G.bl.tick(); G.nv.tick(); G.su.tick(); G.sm.tick(); if (G.we) G.we.tick(); if (G.od) G.od.tick(); if (S.over) return;
+  if (G.cm) G.cm.tick();
   if (dom == 1) month(mon);
   checkWin();
 };
@@ -445,7 +448,7 @@ const month = mon => {
   G.pol.month(); if (S.over) return; G.sm.month(); if (S.over) return;
   peaceFooting(me());
   if (G.ai) G.ai.month(mon);
-  G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon);
+  G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon); if (G.cm) G.cm.month(); if (G.pc) G.pc.month();
   const y = date().getUTCFullYear(); if (mon == 0 && S.day > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
 };
 // Factories switch to the army until the war is over. Offered when the generals take over the defence.
@@ -461,11 +464,11 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
   for (const n in MINORS) { S.n[n] = { alive: 1, loy: {}, pup: null }; const rs = regs(n), big = rs.slice().sort((a, b) => RM[b].ind + RM[b].mp - RM[a].ind - RM[a].mp)[0]; for (const id of rs) S.r[id].st[n] = id == big ? [Math.max(1, MINORS[n][1] - (rs.length - 1)), 0, MINORS[n][2], 0] : [1, 0, 0, 0]; }
   for (const k in OPINIONS) { const [a, b] = k.split('-'), v = OPINIONS[k]; N(a).op[b] = N(a).base[b] = v[0]; N(b).op[a] = N(b).base[a] = v[1]; }
   for (const [a, b, k, y] of TREATIES36) T().push({ id: ++S.uid, a, b, sec: false, d: 0, known: [], cl: [{ k, from: a, to: b, until: y ? Math.round((y - 1936) * 365.25) : 0 }] });
-  G.pol.fill(S); G.sm.fill(S); G.hi.fill(S); G.mn.fill(S); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.od) G.od.fill(S); S.war.push({ a: 'ITA', b: 'ETH', d: 0 });
+  G.pol.fill(S); G.sm.fill(S); G.hi.fill(S); G.mn.fill(S); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); S.war.push({ a: 'ITA', b: 'ETH', d: 0 });
   news('Italy is already fighting in Ethiopia.', 'war', ['ITA', 'ETH']);
   return S;
 };
-const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.od) G.od.fill(S); return S; };
+const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
 Object.assign(G, { warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
