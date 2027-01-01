@@ -40,7 +40,7 @@ const CITY = { BER: 'Berlin', NYC: 'New York' }, name = T => { const c = POWERS[
 // ---------- signing ----------
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
 const apply = T => {
-  const s = S(), n = T.n, R = s.r; delete P().wait[n]; if (!G.alive(n)) return { lines: [], t: '' }; P().no++;
+  const s = S(), n = T.n, R = s.r; delete P().wait[n]; if (!G.alive(n)) return { lines: [], t: '' }; P().no++; for (const id of items(n)) T.to[id] ??= start(T, id); // land that changed hands while the conference waited
   const L = Object.keys(T.ws).filter(w => G.alive(w)), M = Object.fromEntries(L.map(w => [w, mood(T, w)])), out = L.filter(w => w != T.ch && !M[w].w), fail = sum(out.map(w => T.ws[w])) > .5, all = items(n), to = { ...T.to }, lines = [];
   for (const id of all) { const c = top(R[id].c); to[id] ??= start(T, id); if (fail || out.includes(c)) { if (c != n && c != 'XEN') to[id] = R[id].c; else if (fail && org(id) == n) to[id] = 'home'; } else if (out.includes(to[id])) to[id] = start(T, id); if (/^rev:/.test(to[id]) && G.alive(to[id].slice(4))) to[id] = to[id].slice(4); else if (to[id] != 'home' && !/^rev:/.test(to[id]) && !G.alive(to[id])) to[id] = start(T, id); }
   const st = fail || out.includes(T.st.by) ? { k: 'keep' } : T.st, grudge = {}; for (const w of L) for (const id of all) { const d = to[id]; if (d != w && L.includes(d) && (claim(w, id) || R[id].c == w)) (grudge[w] ||= {})[d] = (grudge[w][d] || 0) + 1; }

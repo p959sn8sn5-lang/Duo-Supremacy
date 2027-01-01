@@ -33,7 +33,7 @@ const prod = n => (GV(n).prod || 1) * staMul(n) * (law(n, 'draft') == 2 ? .93 : 
 const infl = n => (GV(n).infl || 1) * [1.15, 1, .85][law(n, 'press')] * (N(n).sta < 35 ? .8 : 1) * G.hi.mul(n, 'infl') * (G.te ? G.te.mul(n, 'infl') : 1);
 const men = n => (GV(n).mp || 1) * [.7, 1, 1.7][law(n, 'draft')];
 const price = (n, i) => i < 4 ? (GV(n).unit || 1) * [1.1, 1, .88][law(n, 'eco')] * G.hi.mul(n, 'unit') : i == 4 ? (GV(n).fac || 1) * [.8, 1, 1.25][law(n, 'eco')] : 1;
-const wall = n => G.hi.mul(n, 'wall') * (GV(n).wall || 1) * [1.3, 1, .5][law(n, 'press')];
+const wall = n => G.hi.mul(n, 'wall') * (GV(n).wall || 1) * [1.3, 1, .5][law(n, 'press')] * (G.ec ? G.ec.wall(n) : 1);
 const allowed = (n, k, v) => { const g = gov(n), w = !G.atPeace(n); if (k == 'press' && v == 2 && g == 'dem') return 'A democracy can’t censor'; if (k == 'press' && v == 0 && (g == 'com' || g == 'fas')) return 'This government allows no free press'; if (k == 'draft' && v == 2 && g == 'dem' && !w) return 'Voters accept this only in a war'; if (k == 'eco' && v == 2 && g == 'dem' && !w && S().ten < 40) return 'Needs a war or tension of 40'; return ''; };
 const LAWCOST = 20, setLaw = (n, k, v) => { if (N(n).inf < LAWCOST || allowed(n, k, v)) return false; N(n).inf -= LAWCOST; N(n).law[k] = v; return true; };
 
@@ -41,7 +41,7 @@ const shift = (n, g, v) => { const s = N(n).sup; v = Math.min(v, 100 - s[g]); co
 // What pulls stability up or down. [value, reason]
 const mood = n => { const k = N(n), a = [[50, 'Starting point']]; const add = (v, t) => { if (Math.round(v)) a.push([v, t]); };
   add((k.sup[k.gov] - 50) * .5, 'Support for the government'); add(GV(n).sta || 0, 'Crown'); add([5, 0, -10][law(n, 'draft')], 'Army law'); add([5, 0, -8][law(n, 'eco')], 'Economy law'); add([0, 0, 5][law(n, 'press')], 'Press law');
-  if (!G.atPeace(n)) { const w = S().war.filter(w => w.a == n || w.b == n), d = Math.max(...w.map(w => S().day - w.d)) / 365; if (!G.pp || !G.isP(n)) add(-Math.min(18, d * (gov(n) == 'fas' ? 9 : 5)), 'Tired of war'); } if (G.pp && G.isP(n)) add(G.pp.tired(n), 'Tired of war'); if (G.isP(n)) add(-G.homeLost(n) * 60, 'Home regions lost'); if (G.boss(n)) add(-12, 'Foreign control'); if (G.dy && G.isP(n)) add(G.dy.calm(n), 'The ruler'); if (G.gl) add(G.gl.fx(n, 'calm'), 'World wonders'); if (G.pp) for (const x of G.pp.mood(n)) add(...x); if (G.fa) add(G.fa.calm(n), 'Faith and culture'); return a; };
+  if (!G.atPeace(n)) { const w = S().war.filter(w => w.a == n || w.b == n), d = Math.max(...w.map(w => S().day - w.d)) / 365; if (!G.pp || !G.isP(n)) add(-Math.min(18, d * (gov(n) == 'fas' ? 9 : 5)), 'Tired of war'); } if (G.pp && G.isP(n)) add(G.pp.tired(n), 'Tired of war'); if (G.isP(n)) add(-G.homeLost(n) * 60, 'Home regions lost'); if (G.boss(n)) add(-12, 'Foreign control'); if (G.dy && G.isP(n)) add(G.dy.calm(n), 'The ruler'); if (G.gl) add(G.gl.fx(n, 'calm'), 'World wonders'); if (G.ec && G.isP(n)) for (const x of G.ec.calm(n)) add(...x); if (G.pp) for (const x of G.pp.mood(n)) add(...x); if (G.fa) add(G.fa.calm(n), 'Faith and culture'); return a; };
 const moodSum = n => clamp(G.sum(mood(n).map(x => x[0])), 0, 100);
 
 const setGov = (n, g, how = '') => {

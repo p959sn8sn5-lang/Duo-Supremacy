@@ -3,6 +3,13 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 17, d: '1 January 2027', t: 'Money makes the world go round', l: [
+    ['Your economy', 'See what every country makes in a year. Set taxes, army, schools, health, welfare and police, and mind your debt. Your finance minister runs it until you move a slider. Open it under Nation.'],
+    ['Big business', 'Giant companies grow in every nation and open branches abroad. Support them, tax them or break them up, under Nation, Economy.'],
+    ['Let your ministers do it', 'Hand over armies, fleets, planes, factories, budget, research or spies, one by one or all at once. Take anything back whenever you want.'],
+    ['No flag, no mercy', 'Pirates prey on rich trade. Hunt them for their treasure, pay them off or hire them. Look for the skull on the map.'],
+    ['Design your own units', 'Build your own tank, ship, plane, gun or soldier and name it, under Research. Troops that win real battles earn a name and medals.'],
+    ['Ties abroad', 'Find sister cities, offer neutral ground, swap heirs and host the games.']] },
   { n: 16, d: '1 January 2027', t: 'Settings in one place', l: [
     ['Settings', 'One page for video, sound, gameplay and controls, in the main menu and in the menu while you play.'],
     ['New choices', 'A lighter map to save battery, smoother pictures, less movement, and how long messages stay. On a PC the mouse can also move the map at the edge of the screen.']] },
