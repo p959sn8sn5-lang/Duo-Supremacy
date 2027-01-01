@@ -49,17 +49,19 @@ const merge = keep => { const J = t => { try { return JSON.parse(t); } catch { r
   if (k == 'duo-books') { const a = J(old), b = J(v); if (!Array.isArray(b)) continue; const l = Array.isArray(a) ? a : []; for (const x of b) if (x && x.hb && l.length < 8 && !l.some(y => y.id == x.id)) l.push(x); while (l.length && JSON.stringify(l).length > 4e5) l.pop(); put(k, JSON.stringify(l)); }
   else if (k == 'duo-feats') { const b = J(v); if (b && typeof b == 'object' && !Array.isArray(b)) { const now = G.hb.store(); for (const f in b) if (f == '_w') now._w = { ...b._w, ...now._w }; else now[f] ||= b[f]; G.hb.keep(); } }
   else if (old == null) put(k, v); } };
+// The same moment of the same game? Not by the minutes played: those go on while this page is open.
+const core = s => s ? JSON.stringify([s.me, s.r, s.n, s.tre, s.mv]) : '';
 const restore = async f => { let o; try { if (f.size > 8e7) throw 0; o = JSON.parse(await f.text()); } catch { return say('That file is not a Duo Supremacy backup. Nothing was changed.', 1); }
   if (!o || o.app != 'Duo Supremacy' || o.kind != 'backup' || !Array.isArray(o.camps)) return say('That file is not a Duo Supremacy backup. Nothing was changed.', 1);
   if (o.v > 1) return say('This backup comes from a newer version of the game. Update the game first, then try again.', 1);
   if (!flush()) return say('The campaign you are playing could not be saved first. Nothing was changed.', 1);
-  let add = 0, same = 0, broken = 0, full = 0; const a = active(), have = [...list(), ...(a ? [{ id: a.cid, of: a.cid, day: a.day, tp: a.tp || 0 }] : [])];
+  let add = 0, same = 0, broken = 0, full = 0; const a = active(), have = [...list(), ...(a ? [{ id: a.cid, of: a.cid, day: a.day, s: a }] : [])];
   for (const c of o.camps) { const s = c && c.s, m = c && c.m || {}; let ok = false; try { ok = sound(s); } catch {} if (!ok) { broken++; continue; }
-    const id = word.test(s.cid) ? s.cid : newId(), of = word.test(m.of) ? m.of : id; if (have.some(h => (h.of == of || h.id == id || h.id == of) && h.day == s.day && h.tp == (s.tp || 0))) { same++; continue; }
+    const id = word.test(s.cid) ? s.cid : newId(), of = word.test(m.of) ? m.of : id; if (have.some(h => (h.of == of || h.id == id || h.id == of) && h.day == s.day && core(h.s || parse(body(h.id))) == core(s))) { same++; continue; }
     const twin = have.some(h => h.id == id || h.of == of); s.cid = have.some(h => h.id == id) ? newId() : id; let done = false; try { done = store(s, { of, at: Number.isFinite(m.at) ? m.at : Date.now(), back: twin }); } catch (e) { console.error(e); broken++; continue; }
     if (!done || !room()) { drop(PRE + s.cid); full++; continue; }
     if (c.now && !a && !G.S && put(KEY, JSON.stringify(s))) drop(PRE + s.cid); // an empty phone carries on where the backup was
-    have.push({ id: s.cid, of, day: s.day, tp: s.tp || 0 }); add++; }
+    have.push({ id: s.cid, of, day: s.day, s }); add++; }
   merge(o.keep || {}); const t = []; if (add) t.push(`${many(add, 'campaign')} brought back.`); if (same) t.push(`${many(same, 'campaign')} ${same == 1 ? 'was' : 'were'} already here.`); if (broken) t.push(`${many(broken, 'campaign')} in the file could not be read.`); if (full) t.push(`${many(full, 'campaign')} did not fit. Remove one and choose the file again.`); if (!t.length) t.push('There were no campaigns in this backup. Achievements and books are back.');
   say(t.join(' '), broken || full); };
 const pick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.id = 'cpfile'; i.hidden = true; $('cpfile')?.remove(); box.append(i); i.onchange = () => { const f = i.files[0]; i.remove(); if (f) { note = 'Reading the file…'; bad = false; draw(); restore(f); } }; i.click(); };

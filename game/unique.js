@@ -16,6 +16,6 @@ globalThis.LINES = {
 if (globalThis.MORELINES) Object.assign(LINES, MORELINES);
 for (const of in LINES) LINES[of].forEach(([id, like, name, need, x, d], i, l) => {
   const o = { of, like, name, d, era: i, ...(need ? { need } : {}), ...(l[i + 1] ? { old: l[i + 1][3] } : {}) };
-  if (TYPES[like]) TYPES[id] = { w: 5, ...o, ...x, k: TYPES[like].k };
+  if (TYPES[like]) TYPES[id] = { w: 7, ...o, ...x, k: TYPES[like].k };
   else { const b = { ...SHIPS[like] }; delete b.need; delete b.old; for (const a in x) b[a] = Math.round(b[a] * x[a] * 100) / 100; SHIPS[id] = { ...b, ...o, many: name + 's' }; }
 });

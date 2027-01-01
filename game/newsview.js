@@ -3,6 +3,13 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 11, d: '1 January 2027', t: 'Ask your advisor', l: [
+    ['A menu button on the map', 'The button with three lines, beside zoom. It leads to the main menu, and your game waits there under Continue.'],
+    ['Ask your advisor', 'One tap under World or Nation shows your biggest danger, your best chance and a good next move.'],
+    ['Faith and culture', 'Faiths and ideas travel between countries. Choose how your state treats faith, support the arts, and turn on Faiths in the map filters.'],
+    ['More troops for every era', '23 new kinds since 1936, from paratroopers to battle walkers, each with its own 3D model. Soldiers can also be part of a deal now.'],
+    ['Easier to read', 'Bigger text and color-blind friendly map colors, in the same menu.'],
+    ['Kinder to your battery', 'The map is drawn far less often while nothing on it moves.']] },
   { n: 10, d: '1 January 2027', t: 'Keep every campaign', l: [
     ['Several campaigns', 'Start a new game without losing the old one, and switch between them from the title or under Nation, Menu.'],
     ['Save a backup', 'One file holds all your campaigns, books and achievements. Save it to Files and you can restore it on any phone.'],

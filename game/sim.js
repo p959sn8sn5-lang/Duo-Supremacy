@@ -107,15 +107,17 @@ const me = () => S.me;
 const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], fear: [1.6, 1, .85] }, hard = (n, k) => S && n == S.me ? HARD[k][S.hard ?? 1] : 1;
 
 // ---------- combat ----------
+// Troops with a skill count by their share of the army (see troops.js): what walls still do to attackers, how well they land, how many planes the guns let through.
+const storm = (n, id, i, sea) => 1 - (1 - G.bl.hold(id, i, sea)) * (1 - Math.min(1, G.te.skill(n, i, 'wall'))), ashore = (n, i) => 1 + G.te.skill(n, i, 'shore'), flak = l => 1 / (1 + .25 * sum(l.map(s => s.u[2] ? s.u[2] * G.te.skill(s.n, 2, 'sky') : 0)));
 const roleMul = (n, i, role, id, sea, foe, from) => {
   const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (G.gl ? G.gl.mul(n, i, role, id) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
-    if (access(n, S.r[id].c) == false || atWar(n, S.r[id].c)) v *= G.bl.hold(id, i, sea);
+    if (access(n, S.r[id].c) == false || atWar(n, S.r[id].c)) v *= storm(n, id, i, sea);
     if (i == 0 && RM[id].t == 'jungle' && !m.jungle) v *= .85;
     if (n == 'SOV' && S.day < 1827) v *= .75;
-    if (sea) { v *= landMul(n, foe, G.nv.edge(from || id, id)); if (isP(foe) && mod(foe).landDef && isCore(id, foe)) v *= mod(foe).landDef; }
+    if (sea) { v *= landMul(n, foe, G.nv.edge(from || id, id)) * ashore(n, i); if (isP(foe) && mod(foe).landDef && isCore(id, foe)) v *= mod(foe).landDef; }
   } else {
     v *= t.def;
     if (m.home && isCore(id, n)) v *= m.home;
@@ -140,7 +142,7 @@ const setup = (id, att, foe) => { // att: [{n,u,sea}]
   const A = att.map(a => ({ n: a.n, u: a.u.slice(), src: a, m: [0, 1, 2].map(i => roleMul(a.n, i, 'a', id, a.sea, foe, a.from) * G.su.mul(a.n, a.from && access(a.n, S.r[a.from].c) ? a.from : id) * (G.cm ? G.cm.mul(a.n, id, 'a', i, a.sea, a.from) : 1)) }));
   const guard = !S.bat[id] && foe ? guards(id) : 0; if (guard && !S.r[id].st[foe]) S.r[id].st[foe] = [0, 0, 0, 0];
   const D = Object.keys(S.r[id].st).filter(n => ns.some(a => atWar(a, n) || (foe && n == foe))).map(n => ({ n, u: S.r[id].st[n].map((x, i) => x + (i == 0 && n == foe ? guard : 0)), src: S.r[id].st[n], m: [0, 1, 2].map(i => roleMul(n, i, 'd', id, false, ns[0]) * G.su.mul(n, id) * (G.cm ? G.cm.mul(n, id, 'd', i) : 1)) }));
-  return { A, D, aa: airAt(id, ns) * G.bl.sky(id), da: airAt(id, foe ? [foe, ...D.map(d => d.n).filter(n => n != foe)] : D.map(d => d.n)) };
+  return { A, D, aa: airAt(id, ns) * G.bl.sky(id) * flak(D), da: airAt(id, foe ? [foe, ...D.map(d => d.n).filter(n => n != foe)] : D.map(d => d.n)) * flak(A) };
 };
 const lossOrder = [.62, .2, .18];
 const hit = (list, dmg, acc, r) => { // spread damage, infantry first. returns leftover damage
@@ -357,7 +359,10 @@ const lose = by => { S.over = { win: 0, by, d: S.day }; S.q = []; story(`Your go
 const checkWin = () => { if (S.over || S.won) return; const rivals = powers().filter(p => p != me() && boss(p) != me()); if (!rivals.length) { S.won = S.day; S.over = { win: 1, d: S.day }; S.q = []; story(`${The(me())} stands alone as the last great power.`); G.onOver && G.onOver(); } };
 
 // ---------- treaties ----------
-const KIND = { land: 'Hand over a region', prom: 'Promise a region', ind: 'Send industry', oil: 'Send oil', war: 'Declare war', nap: 'Non-aggression', ally: 'Alliance', peace: 'Peace', vote: 'A summit vote' };
+const KIND = { land: 'Hand over a region', prom: 'Promise a region', ind: 'Send industry', oil: 'Send oil', men: 'Send troops', war: 'Declare war', nap: 'Non-aggression', ally: 'Alliance', peace: 'Peace', vote: 'A summit vote' };
+// Infantry a country can give away: what stands in quiet regions, one left behind in each, and never more than 40% of all it has.
+const spare = n => { const l = regs(n).filter(id => !S.bat[id] && !resting(id, n)).map(id => [id, ((S.r[id].st[n] || [])[0] || 0) - 1]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); return { l, n: Math.min(sum(l.map(x => x[1])), Math.floor(count(n, 0) * .4)) }; };
+const lend = (a, b, x) => { const s = spare(a); x = Math.min(x, s.n); let left = x; while (left > 0) { const t = s.l.sort((p, q) => q[1] - p[1])[0]; if (!t || t[1] < 1) break; t[1]--; left--; S.r[t[0]].st[a][0]--; } x -= left; const to = N(b).mus && S.r[N(b).mus].c == b ? N(b).mus : bestMuster(b); if (x && to) st(to, b)[0] += x; return x; };
 const mutual = k => k == 'nap' || k == 'ally' || k == 'peace';
 const sign = d => { // d: {a,b,cl,sec}
   const t = { id: ++S.uid, a: d.a, b: d.b, sec: !!d.sec, d: S.day, known: [], cl: d.cl.map(c => ({ ...c })) }; T().push(t);
@@ -366,12 +371,13 @@ const sign = d => { // d: {a,b,cl,sec}
   }
   for (const c of t.cl) if (c.k == 'peace') { peace(t.a, t.b); c.end = 'kept'; const s = `${The(t.a)} and ${the(t.b)} made peace.`; news(s, 'good', [t.a, t.b]); story(s); }
   for (const c of t.cl) if (c.k == 'land') { give(c.x, c.to); c.end = 'kept'; news(`${The(c.from)} handed ${rn(c.x)} to ${the(c.to)}.`, '', [c.from, c.to]); tidy(); dueLand(c.x); }
+  for (const c of t.cl) if (c.k == 'men') { c.x = lend(c.from, c.to, c.x); c.end = 'kept'; if (c.x && (c.from == me() || c.to == me())) news(`${c.x} infantry left ${the(c.from)} to serve ${the(c.to)}.`, c.to == me() ? 'good' : '', [c.from, c.to]); }
   addOp(t.a, t.b, 8); addOp(t.b, t.a, 8); addTr(t.a, t.b, 3); addTr(t.b, t.a, 3);
   if (!t.sec) { news(`${The(t.a)} and ${the(t.b)} signed a treaty: ${summary(t)}.`, '', [t.a, t.b]); stakes(t, 1); }
   for (const c of t.cl) if (c.k == 'prom') dueLand(c.x);
   return t;
 };
-const clauseText = (c, t) => c.k == 'land' ? `${nm(c.from)} hands over ${rn(c.x)}` : c.k == 'prom' ? `${nm(c.from)} will give ${rn(c.x)} once it holds it` : c.k == 'ind' ? `${nm(c.from)} sends ${c.x} industry a month` : c.k == 'oil' ? `${nm(c.from)} sends ${c.x} oil a month` : c.k == 'war' ? `${nm(c.from)} declares war on ${the(c.x)}` : c.k == 'vote' ? `${nm(c.from)} votes ${G.sm.voteText(c.x, c.tt)}` : c.k == 'nap' ? 'no attack for 3 years' : c.k == 'ally' ? 'an alliance' : 'peace';
+const clauseText = (c, t) => c.k == 'land' ? `${nm(c.from)} hands over ${rn(c.x)}` : c.k == 'prom' ? `${nm(c.from)} will give ${rn(c.x)} once it holds it` : c.k == 'ind' ? `${nm(c.from)} sends ${c.x} industry a month` : c.k == 'oil' ? `${nm(c.from)} sends ${c.x} oil a month` : c.k == 'men' ? `${nm(c.from)} sends ${c.x} infantry` : c.k == 'war' ? `${nm(c.from)} declares war on ${the(c.x)}` : c.k == 'vote' ? `${nm(c.from)} votes ${G.sm.voteText(c.x, c.tt)}` : c.k == 'nap' ? 'no attack for 3 years' : c.k == 'ally' ? 'an alliance' : 'peace';
 const summary = t => t.cl.map(c => clauseText(c, t)).join(', ');
 // Who is hurt when others learn of a treaty. [{who, v, why}]
 const hurt = t => {
@@ -383,6 +389,7 @@ const hurt = t => {
       const own = S.r[c.x].o; if (isP(own) && own != c.from && own != c.to) o.push({ who: own, by: c.from, v: 32, why: `it promised ${rn(c.x)} away` }, { who: own, by: c.to, v: 22, why: `it asked for ${rn(c.x)}` });
       for (const u of T()) if (u != t) for (const e of u.cl) if (live(e) && e.k == 'prom' && e.x == c.x && e.from == c.from && e.to != c.to) o.push({ who: e.to, by: c.from, v: 45, trust: 50, why: `${rn(c.x)} was promised to two powers`, void: u });
     }
+    if (c.k == 'men') for (const p of powers()) if (p != c.from && p != c.to && atWar(p, c.to)) o.push({ who: p, by: c.from, v: 14, why: `it sent troops to ${the(c.to)}` });
     if (c.k == 'vote') for (const p of G.sm.upset(c)) o.push({ who: p, by: c.from, v: 14, why: 'it sold its vote' }, { who: p, by: c.to, v: 14, why: 'it bought a vote' });
     if (c.k == 'ally' || c.k == 'nap') for (const p of powers()) if (p != t.a && p != t.b) for (const [x, y] of [[t.a, t.b], [t.b, t.a]]) { if (atWar(p, x)) o.push({ who: p, by: y, v: c.k == 'ally' ? 18 : 8, why: `it sided with ${the(x)}` }); else if (allied(p, y) && op(p, x) < -30) o.push({ who: p, by: y, v: 15, why: `it dealt with ${the(x)}` }); }
   }
@@ -497,6 +504,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { walls, quietTill, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { storm, ashore, spare, walls, quietTill, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

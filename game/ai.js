@@ -31,6 +31,7 @@ const value = (n, c, d) => {
       return [regionValue(n, c.x) * .8 * can * clamp(trust, .1, 1.4), `they hope for ${G.rn(c.x)}`]; }
     case 'ind': { const sh = c.x / (G.output(n) + .1); return mine ? [-c.x * 7 * (1 + sh * 2.5), 'that is too much industry'] : [c.x * 6 * (1 + clamp(sh, 0, 1.5)), 'they can use the industry']; }
     case 'oil': { const k = G.oil(n); return mine ? [-c.x * (k.have - k.need < c.x ? 12 : 3), 'they need the oil themselves'] : [c.x * (k.r < 1 || k.have < 5 ? 7 : 1.5), 'they need oil']; }
+    case 'men': { const w = x => G.atPeace(x) ? 1 : 1.7, all = G.count(n, 0) + 1, one = UNITS[0].cost * .55 * c.x; if (c.x > G.spare(c.from).n) return [-999, `${mine ? 'they' : 'you'} don’t have that many to spare`]; return mine ? [-one * 1.35 * w(n) * (1 + 2 * c.x / all), 'they need their soldiers'] : [one * w(n) * (1 + clamp(c.x / all, 0, .8)), G.atPeace(n) ? 'they can use the soldiers' : 'they need soldiers for their war']; }
     case 'nap': { if (G.nap(n, o) || G.allied(n, o)) return [0, 'you have that already']; if (wants(n, o)) return [-34 + danger(n, o) * .8, 'they don’t want their hands tied']; return [3 + danger(n, o) * .7 + (wants(o, n) ? 8 : 0) + G.op(n, o) * .12, 'they would feel safer']; }
     case 'ally': {
       if (G.allied(n, o)) return [0, 'you are allies already'];
@@ -75,14 +76,14 @@ const wishes = (n, o) => {
   for (const id of CLAIMS[n] || []) { if (R[id].c == n) continue; if (R[id].o == o && !G.isCore(id, o)) add('land', o, n, id); else if (R[id].o != o && R[id].c != o) add('prom', o, n, id); }
   for (const e of G.enemies(n)) if (G.isP(e) && !G.atWar(o, e) && !G.canWar(o, e)) add('war', o, n, e);
   for (const x of G.sm.wishes(n, o)) add('vote', o, n, x);
-  const spare = Math.max(1, Math.round(G.output(o) * .2)); add('ind', o, n, spare);
+  const spare = Math.max(1, Math.round(G.output(o) * .2)); add('ind', o, n, spare); if (G.enemies(n).some(G.isP)) { const k = Math.min(3, G.spare(o).n); if (k > 0) add('men', o, n, k); }
   return w.filter(c => value(n, c, { a: n, b: o, cl: [] })[0] > 2).sort((a, b) => value(n, b, { a: n, b: o, cl: [] })[0] - value(n, a, { a: n, b: o, cl: [] })[0]);
 };
 // n adds the smallest thing that makes the deal acceptable. null if nothing would.
 const counter = (n, d) => {
   const o = d.a == n ? d.b : d.a; let j = judge(n, d); if (j.score >= 0) return d.cl; if (j.score < -95) return null;
-  const has = c => d.cl.some(e => e.k == c.k && e.x == c.x && e.from == c.from) || (c.k == 'ind' || c.k == 'oil') && d.cl.some(e => e.k == c.k && e.from == c.from);
-  const opts = wishes(n, o).filter(c => !has(c)).flatMap(c => c.k == 'ind' ? [1, 2, 3, 4, 6].filter(x => x <= G.output(o) * .45).map(x => ({ ...c, x })) : [c]);
+  const has = c => d.cl.some(e => e.k == c.k && e.x == c.x && e.from == c.from) || (c.k == 'ind' || c.k == 'oil' || c.k == 'men') && d.cl.some(e => e.k == c.k && e.from == c.from);
+  const opts = wishes(n, o).filter(c => !has(c)).flatMap(c => c.k == 'ind' ? [1, 2, 3, 4, 6].filter(x => x <= G.output(o) * .45).map(x => ({ ...c, x })) : c.k == 'men' ? [1, 2, 3].filter(x => x <= c.x).map(x => ({ ...c, x })) : [c]);
   if (!G.nap(n, o) && !G.allied(n, o) && !G.atWar(n, o) && !d.cl.some(c => c.k == 'nap')) opts.push({ k: 'nap', from: o, to: n });
   const ok = opts.map(c => ({ c: [c], s: judge(n, { ...d, cl: [...d.cl, c] }).score })).filter(x => x.s >= 0).sort((a, b) => a.s - b.s);
   if (ok.length) return [...d.cl, ...ok[0].c];
@@ -114,6 +115,8 @@ const schemes = n => {
   for (const e of G.enemies(n)) if (G.isP(e)) for (const o of ps) if (!G.atWar(o, e) && !G.allied(o, e) && !G.canWar(o, e)) {
     const gift = (CLAIMS[o] || []).find(id => S().r[id].o == e && !dealt(n, o, id)); const cl = [{ k: 'war', from: o, to: n, x: e }]; if (gift) cl.push({ k: 'prom', from: n, to: o, x: gift }); if (G.output(n) > 6) cl.push({ k: 'ind', from: n, to: o, x: 2 }); list.push({ a: n, b: o, cl, sec: true });
   }
+  // hire soldiers from someone who has time for it, at most once a year
+  if (G.enemies(n).some(G.isP) && G.output(n) > 6) for (const o of ps) { const k = Math.min(3, G.spare(o).n); if (k > 0 && !G.enemies(o).some(G.isP) && !S().tre.some(t => t.d > S().day - 365 && t.cl.some(c => c.k == 'men' && c.to == n))) list.push({ a: n, b: o, cl: [{ k: 'men', from: o, to: n, x: k }, { k: 'ind', from: n, to: o, x: Math.max(1, Math.round(G.output(n) * .08)) }], sec: false }); }
   // trade industry for oil
   if (G.oil(n).r < 1 && !S().tre.some(t => t.cl.some(c => G.live(c) && c.k == 'oil' && c.to == n))) for (const o of ps) { const sp = Math.floor(G.oil(o).have - G.oil(o).need); if (sp > 1) list.push({ a: n, b: o, cl: [{ k: 'oil', from: o, to: n, x: Math.min(4, sp) }, { k: 'ind', from: n, to: o, x: Math.max(1, Math.round(G.output(n) * .1)) }], sec: false }); }
   return list;
@@ -227,5 +230,7 @@ const war = n => {
     const g = [Math.max(0, u[0] - guard), onFront ? 0 : u[1], onFront ? 0 : u[2], !onFront || !RM[f].n.some(isE) ? u[3] : 0]; if (G.units(g) && (G.ground(g) || g[3])) { if (G.order(n, f, best.t, g)) going[best.t] = (going[best.t] || 0) + G.ground(g); }
   }
 };
-return { value, judge, wishes, counter, offer, month, war, react, plan, warScore, regionValue, wants };
+// Who fears whom most, the most worried first: [who, of whom, how much, how many times as strong].
+const nervous = () => G.powers().filter(n => n != me() && !G.boss(n)).map(n => { const x = G.powers().filter(x => x != n && !G.boss(x) && !G.allied(n, x) && !G.atWar(n, x)).map(x => [x, danger(n, x)]).sort((a, b) => b[1] - a[1])[0]; return x && [n, x[0], x[1], G.strength(x[0]) / (G.strength(n) + 1)]; }).filter(x => x && x[2] > 14 && (x[3] > .8 || wants(x[1], x[0]))).sort((a, b) => b[2] - a[2]).slice(0, 3);
+return { nervous, value, judge, wishes, counter, offer, month, war, react, plan, warScore, regionValue, wants };
 })();

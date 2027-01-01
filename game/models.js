@@ -3,12 +3,12 @@
 // Hooks: mapview.js calls UM.on / armies / mover / fleet / sea, ui.js calls UM.unitPic / shipPic. Without this file the game uses plain shapes.
 'use strict';
 globalThis.UM = (() => {
-const A = globalThis.MODEL_ART, ERA = ['36', '50', '2', '30', '99'], BASE = ['inf', 'tan', 'art', 'fig'], PAD = 6, K = 1 / (640 * A.k), OLD = globalThis.MODEL_ART_OLD, AT = OLD ? { ...OLD.at, ...A.at } : A.at, src = k => A.at[k] ? [img, A.h] : [img2, OLD.h]; // K turns "picture width" into a scale
+const A = globalThis.MODEL_ART, ERA = ['36', '50', '2', '30', '99'], BASE = ['inf', 'tan', 'art', 'fig'], PAD = 6, K = 1 / (640 * A.k), OLD = globalThis.MODEL_ART_OLD, MORE = globalThis.MODEL_ART_MORE, AT = { ...(OLD && OLD.at), ...(MORE && MORE.at), ...A.at }, src = k => A.at[k] ? [img, A.h] : MORE && MORE.at[k] ? [img3, MORE.h] : [img2, OLD.h]; // K turns "picture width" into a scale
 // Strongest first: who stands in front of a mixed army.
-const RANK = ['tan', 'bom', 'mis', 'fig', 'hel', 'art', 'ifv', 'dro', 'sco', 'mor', 'inf', 'sni'];
+const RANK = ['hvy', 'wlk', 'tan', 'bom', 'las', 'mis', 'osf', 'sfi', 'fig', 'gsh', 'hel', 'gat', 'rdr', 'roc', 'art', 'sam', 'lig', 'tde', 'ifv', 'ugt', 'dro', 'swm', 'sco', 'aag', 'atg', 'rbt', 'mar', 'par', 'spf', 'mor', 'inf', 'eng', 'att', 'dog', 'sni'];
 const FORM = { 1: [[0, 0, 1]], 2: [[-.17, -.1, .84], [.11, .04, 1]], 3: [[-.24, -.09, .8], [.19, -.15, .8], [0, .05, 1]] };
 const SFORM = { 1: [[0, 0, 1]], 2: [[-.1, -.13, .72], [.05, .04, 1]], 3: [[-.2, -.13, .68], [.2, -.17, .68], [0, .05, 1]] };
-let ready = false, spots = [], fights = {}, seas = {}; const img = new Image(); img.onload = () => { ready = true; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('models')); }; img.src = A.src;
+let ready = false, spots = [], fights = {}, seas = {}; const img = new Image(), img3 = new Image(); let parts = MORE ? 2 : 1; img.onload = img3.onload = () => { if (--parts) return; ready = true; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('models')); }; img.src = A.src; if (MORE) img3.src = MORE.src;
 // Before 1936 the pictures come from oldart.js: a1hop is the hoplite of age 1. They are only unpacked when such a game is on.
 let ready2 = false; const img2 = new Image(), age = () => OLD && G.S && G.age ? G.age() : 5, old = () => { if (!img2.src) { img2.onload = () => { ready2 = true; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('models')); }; img2.src = OLD.src; } return ready2; }, art = () => age() > 4 ? ready : old() && ready;
 const on = () => art() && MV.lay.model !== 0;
@@ -16,7 +16,7 @@ const era = () => { const t = G.te; if (t && t.era) return Math.max(0, Math.min(
 // A power's own unit has its own picture (name starts with u). Until it exists, the ordinary unit it is like is shown.
 const likeOf = t => ((globalThis.TYPES || {})[t] || (globalThis.SHIPS || {})[t] || {}).like, rank = t => { const o = (globalThis.TYPES || {})[t]; if (o && o.age && o.age < 5) return [4, 0, 2, 3][o.k] - (o.of ? .5 : 0); let i = RANK.indexOf(t); if (i < 0) i = RANK.indexOf(likeOf(t)) - .5; return i < -.5 ? 99 : i; };
 const memo = {}; const first = (i, a) => Object.keys(TYPES).find(x => TYPES[x].k == i && (TYPES[x].age || 5) == a && !TYPES[x].of), oldKey = (t, a) => memo['o' + a + t] ||= (() => { if (AT['u' + t]) return 'u' + t; if (AT['a' + a + t]) return 'a' + a + t; if (likeOf(t)) return oldKey(likeOf(t), a); for (let d = 0; d < 4; d++) for (const i of [a - d, a + d]) if (AT['a' + i + t]) return 'a' + i + t; if (SHIPS[t] || t == 'am') return oldKey(Object.keys(SHIPS).filter(x => SHIPS[x].age == a && !SHIPS[x].of).sort((x, y) => SHIPS[x].cost - SHIPS[y].cost)[0], a); const k = BASE.indexOf(t); return k < 0 && !TYPES[t] ? '36inf' : 'a' + a + first(k < 0 ? TYPES[t].k : k, a); })();
-const key = (t, e = era()) => age() < 5 ? oldKey(t, age()) : memo[t + e] ||= (() => { if (A.at['u' + t]) return 'u' + t; if (!ERA.some(x => A.at[x + t]) && likeOf(t)) return key(likeOf(t), e); for (let d = 0; d < 5; d++) for (const i of [e - d, e + d]) if (ERA[i] && A.at[ERA[i] + t]) return ERA[i] + t; return '36inf'; })();
+const key = (t, e = era()) => age() < 5 ? oldKey(t, age()) : memo[t + e] ||= (() => { if (A.at['u' + t]) return 'u' + t; if (!ERA.some(x => AT[x + t]) && likeOf(t)) return key(likeOf(t), e); for (let d = 0; d < 5; d++) for (const i of [e - d, e + d]) if (ERA[i] && AT[ERA[i] + t]) return ERA[i] + t; return '36inf'; })();
 // ---- paint ----
 const SETS = new Map(); let fresh = 0, tick = 0; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const paint = (k, col, now) => {

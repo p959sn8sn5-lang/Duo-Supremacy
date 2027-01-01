@@ -17,7 +17,7 @@ const STEPS = [
   { t: () => 'Make deals, even secret ones', d: () => '“Make a deal” lets you trade, promise land, or sign an alliance. Anything can be kept secret, until it leaks. Have a look, or go on.', at: () => '[data-a^="deal:"]', read: 'Go on' },
   { t: () => 'Win small friends', d: () => UI.tab == 'world' && !UI.v && UI.part == 'lesser' ? 'Each one makes the power it is closest to stronger, and allies vote with you. Tap one to see what it could bring you.' : UI.tab == 'world' && !UI.v ? 'Tap Lesser nations at the top.' : 'Open World again, at the bottom.', at: () => UI.tab == 'world' && !UI.v ? UI.part == 'lesser' ? '' : '[data-a="part:lesser"]' : '[data-a="tab:world"]', ok: () => v().k == 'mini' },
   { t: () => 'Let time run', d: () => 'Press play. Time stops by itself when you are needed. The button beside it sets the speed, and the next one collects news for you.', at: () => '#play', go: () => { mark.d = S().day; }, ok: () => S().day > mark.d + 12 },
-  { t: () => 'You’re ready', d: () => 'Scientists, admirals, engineers and spies work by themselves until you take over. Lines with ▾ open to show more. World says what you could do next, and How to play is under Nation, Menu.', read: 'Play' },
+  { t: () => 'You’re ready', d: () => 'Scientists, admirals, engineers and spies work by themselves until you take over. Lines with ▾ open to show more. Your advisor, under World, tells you what to do next, and How to play is under Nation, Menu.', read: 'Play' },
 ];
 // The first time each of these stops the clock.
 const TIPS = {
