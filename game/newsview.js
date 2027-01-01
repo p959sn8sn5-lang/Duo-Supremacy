@@ -3,6 +3,11 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 12, d: '1 January 2027', t: 'Families and challenges', l: [
+    ['Ten short challenges', 'Ten short games with one goal each. Save Athens, win as Poland, or race for the asteroids. Find them on the title screen. Your campaign waits where you left it.'],
+    ['Ruling families', 'Kings and queens now have children, heirs and jealous relatives. Teach your heir, arrange a wedding with another court, and watch the brother who smiles too much. Republics choose between two candidates instead.'],
+    ['Play on your PC', 'Open the same address in a browser on a computer. Right-click sends troops, the wheel zooms, Space stops time, F fills the screen, and ? shows all keys.'],
+    ['Quicker first start', 'The game fetches the pictures of an age when you play it, so a new device is ready sooner.']] },
   { n: 11, d: '1 January 2027', t: 'Ask your advisor', l: [
     ['A menu button on the map', 'The button with three lines, beside zoom. It leads to the main menu, and your game waits there under Continue.'],
     ['Ask your advisor', 'One tap under World or Nation shows your biggest danger, your best chance and a good next move.'],

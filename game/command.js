@@ -74,7 +74,7 @@ const staff = n => { // where the general staff wants everyone
   if (war && gs.some(c => !man(c))) { const V = {}, add = (id, v) => { if (G.access(n, S().r[id].c)) V[id] = (V[id] || 0) + v; };
     for (const id in S().bat) { const B = S().bat[id], own = S().r[id], a = B.att.filter(x => x.n == n); if (a.length) { const w = 4 + sum(a.map(x => G.ground(x.u))); for (const f of new Set(a.map(x => x.from))) add(f, w); } else if (own.c == n || own.st[n] && B.att.some(x => G.atWar(x.n, n))) add(id, 4 + G.ground(own.st[n] || [0, 0, 0, 0]) + sum(B.att.map(x => G.ground(x.u)))); }
     for (const r of MAP.R) { const u = S().r[r.id].st[n]; if (u && G.ground(u) && r.n.some(a => G.atWar(n, S().r[a].c))) add(r.id, .5 + .3 * G.ground(u)); }
-    const near = (a, b) => a == b || ADJ[a].has(b); for (const c of gs.filter(man)) for (const id in V) if (near(c.go ? c.go.to : c.at, id)) V[id] *= .3;
+    const near = (a, b) => !!a && (a == b || ADJ[a].has(b)); for (const c of gs.filter(man)) for (const id in V) if (near(c.go ? c.go.to : c.at, id)) V[id] *= .3;
     for (const c of gs.filter(c => !man(c)).sort((a, b) => b.lv - a.lv)) { const here = c.go ? c.go.to : c.at, sc = id => V[id] * (1 + .5 * sum(c.sk.map(k => K[k].f({ role: 'd', ter: RM[id].t }) ? K[k].v : 0))) - (here ? G.dist(here, id) / 1500 : 0) + (here && near(here, id) ? V[id] * .4 : 0), b = Object.keys(V).sort((x, y) => sc(y) - sc(x))[0]; if (!b) break; if (!c.go && here != b && sc(b) > (V[here] ? sc(here) * 1.3 : 0) + .3) post(c, b); const at = c.go ? c.go.to : c.at; for (const id in V) if (near(at, id)) V[id] *= .25; } }
   bump(); };
 // ---------- what battles do to them ----------
