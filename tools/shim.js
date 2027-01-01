@@ -46,8 +46,8 @@ if (native) {
     const b = document.createElement('button'); b.id = 'fresh'; b.textContent = 'New version: tap to update'; b.onclick = () => location.reload(); document.body.append(b); };
   navigator.serviceWorker?.addEventListener('message', e => { if (e.data && e.data.v) { e.ports[0]?.postMessage('ok'); if (e.data.v != VERSION) show(); } });
 }
-// Small label in the corner of playtest versions: which version this is and how much of the screen it gets.
-if (TEST) addEventListener('DOMContentLoaded', () => { const l = document.createElement('div'); l.id = 'ver'; document.getElementById('app').append(l); const t = () => { const f = document.getElementById('floor'), a = document.getElementById('app').getBoundingClientRect(); l.textContent = `${VERSION.slice(0, 4)}  ${innerWidth}×${innerHeight}  ${Math.round(a.width)}×${Math.round(a.height)}  ${f ? Math.round(f.getBoundingClientRect().height) : '-'}  ${screen.width}×${screen.height}`; }; t(); setInterval(t, 1000); });
+// Which version this is and how much of the screen it gets. The About page can show it: DUO_INFO().
+window.DUO_INFO = () => { const f = document.getElementById('floor'), a = document.getElementById('app').getBoundingClientRect(); return `Version ${VERSION.slice(0, 4)}, page ${innerWidth} × ${innerHeight}, game ${Math.round(a.width)} × ${Math.round(a.height)}${f ? ', full height ' + Math.round(f.getBoundingClientRect().height) : ''}, screen ${screen.width} × ${screen.height}`; };
 
 // ---------- always use the whole screen ----------
 // iOS can leave a full-screen web page one status bar too short at the start, after turning the phone, or after a visit to another app.

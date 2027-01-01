@@ -29,7 +29,7 @@ The game keeps writing to `localStorage`. `tools/shim.js` copies everything the 
 Music in `game/music/` stays in separate files. The home screen version fetches it in the background after the first opening (about 20 MB). The app uses the "ambient" sound setting, so it follows the silent switch, and tells the game when other music plays.
 
 ## Updates
-An open game looks for a new version when it comes back to the screen. On the start screen it opens by itself, in a game a button offers it. Playtest versions show a tiny label above the date: version, page size, game size, full height, screen size.
+An open game looks for a new version when it comes back to the screen. On the start screen it opens by itself, in a game a button offers it. `DUO_INFO()` gives the version and sizes for the About page.
 
 ## Duo screens
 Measured on a real Duo: clock and camera take 84 points on the right when sideways and 82 at the top when upright, and 34 at the bottom are for the home bar. The home screen version uses the `black-translucent` status bar, which others report keeps the full size on the open Duo. That setting is read when the icon is added, so after changing it the icon has to be removed and added again.
