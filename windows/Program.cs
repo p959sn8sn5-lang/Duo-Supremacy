@@ -127,6 +127,7 @@ class Window : Form {
       c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith("https://" + Host + "/")) { e.Cancel = true; Out(e.Uri); } };
       c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
       c.ContainsFullScreenElementChanged += (s, e) => Full(c.ContainsFullScreenElement);
+      c.DownloadStarting += (s, e) => e.Handled = true; // the backup goes to Downloads; the game says so itself
       c.ProcessFailed += (s, e) => { Program.Log("view stopped: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
       c.WebMessageReceived += Heard;
       c.NavigationCompleted += async (s, e) => { view.Visible = true; wait.Visible = false; if (first) { first = false; view.Focus(); if (wantFull) await Press("duoApp.full()"); often.Start(); Look(); } };

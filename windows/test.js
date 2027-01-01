@@ -23,7 +23,7 @@ const save=()=>a.g.evaluate(()=>({n:G.S.me,keys:Object.keys(localStorage).filter
 // The backup file, both ways.
 const downs=p.join(os.homedir(),'Downloads'),files=()=>fs.existsSync(downs)?fs.readdirSync(downs).filter(f=>/\.json$/.test(f)):[],had=files();
 const press=t=>a.g.evaluate(t=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==t&&b.offsetWidth);if(b)b.click();return!!b},t),act=x=>a.g.evaluate(x=>{const b=document.createElement('button');b.dataset.a=x;document.body.append(b);b.click();b.remove()},x);
-await act('cp:open');await wait(600);ok('backup button',await press('Save a backup'));const bk=await until(()=>files().find(f=>!had.includes(f)),8000);ok('the backup lands in Downloads',!!bk,bk||'');snap('4-backup');
+const cdp=await a.b.newBrowserCDPSession();await cdp.send('Browser.setDownloadBehavior',{behavior:'default'});await act('cp:open');await wait(600);ok('backup button',await press('Save a backup'));const bk=await until(()=>files().find(f=>!had.includes(f)),8000);ok('the backup lands in Downloads',!!bk,bk||'');snap('4-backup');
 if(bk){const fc=a.g.waitForEvent('filechooser',{timeout:8000}).catch(()=>0);await press('Restore a backup');const c=await fc;if(c)await c.setFiles(p.join(downs,bk));await wait(1200);ok('a backup can be chosen and is read',!!c&&await a.g.evaluate(()=>document.body.innerText.match(/[^\n]*(already|restored|added|nothing new|new campaign)[^\n]*/i)?.[0]))}
 await act('cp:close');await wait(500);await act('menu');await wait(600);snap('4-menu');
 ok('the menu has a way out',await a.g.evaluate(()=>{const b=document.querySelector('.dq');return b&&b.textContent}));a.g.evaluate(()=>(document.querySelector('.dq')||document.getElementById('dquit')).click()).catch(()=>{});
