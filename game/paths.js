@@ -513,7 +513,7 @@ const COND = { // false, or the reason shown on the card
   hurt: n => was(n, 'hurt', 5) && G.atPeace(n) && 'War reached your home', hurtnow: n => was(n, 'hurt', .3) && !G.atPeace(n) && 'War has reached your home', won: n => was(n, 'won', 12) && 'You won a war', war: n => great() && 'The great powers are at war',
   sovred: () => G.alive('SOV') && POL.gov('SOV') == 'com', gerfas: () => G.alive('GER') && POL.gov('GER') == 'fas', strong: n => G.alive('SOV') && G.strength(n) > G.strength('SOV') * .6,
   bra: n => allyOf(n, 'BRA'), swi: n => allyOf(n, 'SWI'), eth: () => free('ETH'), mad: () => S().r.MAD.c == 'FRA' && S().r.MAD.o == 'FRA', madmine: n => S().r.MAD.c == n,
-  huge: n => G.atPeace(n) && G.regs(n).filter(id => G.RM[id].o != n).length > 11 && 'You rule far more than you did in 1936', odd: n => yr() > 1938 && Object.keys(X().nm).some(m => m != n && G.alive(m)) && 'The map has names nobody expected',
+  huge: n => G.atPeace(n) && G.regs(n).filter(id => G.RM[id].o != n).length > 11 && 'You rule far more than you did in ' + Math.floor(G.year(G.t0 || 0)), odd: n => yr() > 1938 && Object.keys(X().nm).some(m => m != n && G.alive(m)) && 'The map has names nobody expected',
   fallen: n => S().story.some(s => S().day - s.d < 400 && /has fallen to|disappears|annexed/.test(s.t)) && !great() == false && 'A country has fallen', lostally: n => S().tre.some(t => (t.a == n || t.b == n) && t.cl.some(c => c.k == 'ally' && c.end == 'void') && !G.alive(t.a == n ? t.b : t.a)) && 'An ally is gone',
   rampage: n => { const m = conq(); return m && m != n && `${The(m)} is conquering its neighbours`; }, kin: n => others(n).filter(p => POL.gov(p) == POL.gov(n)).length > 1 && yr() > 1938, onlyone: n => yr() > 1942 && !others(n).some(p => POL.gov(p) == POL.gov(n)) && 'No other power is governed like yours',
 };
@@ -533,7 +533,7 @@ const sideOdds = n => Math.max(0, Math.min(90, SIDES[n].odds * mood().side + 15 
 const smallOdds = m => { const l = SMALL[m].map((r, i) => heavy(r.odds * mood().small, push(m, i), 6, push(m, i) > 0 ? 1.25 : 1.5)), t = G.sum(l), k = t > 97 ? 97 / t : 1; return l.map(x => x * k); };
 const draw = l => { let k = G.rnd() * G.sum(l.map(x => x[1])); return (l.find(x => (k -= x[1]) <= 0) || l[l.length - 1])[0]; };
 // The computer settles on one road (or none) the first time it is asked.
-const wants = n => { const t = X().rt; if (t[n] === undefined) { const l = ROADS[n], real = l.find(r => r.real); t[n] = yr() < 1940 ? draw(roadOdds(n)) : real ? real.id : ''; X().side[n] = G.rnd() * 100 < sideOdds(n) ? 1 : 0; (X().go = X().go || {})[n] = S().day + (t[n] && !l.find(r => r.id == t[n]).real ? 60 + G.rnd() * 800 : 0); } return t[n]; };
+const wants = n => { const t = X().rt; if (t[n] === undefined) { const l = ROADS[n], real = l.find(r => r.real); t[n] = S().day < (G.t0 || 0) + 1461 ? draw(roadOdds(n)) : real ? real.id : ''; X().side[n] = G.rnd() * 100 < sideOdds(n) ? 1 : 0; (X().go = X().go || {})[n] = S().day + (t[n] && !l.find(r => r.id == t[n]).real ? 60 + G.rnd() * 800 : 0); } return t[n]; };
 const make = (n, r, side) => r.s.forEach(([t, e, m, o = {}], i) => {
   const id = `${n.toLowerCase()}_${r.id}${i}`, prev = `${n.toLowerCase()}_${r.id}${i - 1}`, x = i || side ? [] : ROADS[n].filter(q => q != r).map(q => first(n, q)); ROAD[id] = [n, r, i];
   CARDS[id] = { who: n, t, m, x, cost: o.cost, road: r.name, cap: i ? r.name : side ? 'An odd friendship' : `Choose your road: ${r.name}`, get d() { return words(n, e); },
@@ -603,6 +603,6 @@ const declare0 = G.declare; G.declare = (a, b, why) => {
   declare0(a, b, why); if (was || !G.atWar(a, b)) return; S().ten = t + (S().ten - t) / 2; for (const p in o) if (G.alive(p)) G.addOp(p, a, Math.max(0, (o[p] - G.op(p, a)) / 2)); if (POL.gov(a) == 'dem') N(a).sta = Math.min(100, Math.max(N(a).sta, sta - 7)); };
 const load0 = G.load; G.load = o => { const s = load0(o); X(); names(); return s; };
 const fresh0 = G.fresh; G.fresh = (p, seed) => { for (const n in BASE) { if (G.isP(n)) { POWERS[n].name = BASE[n][0]; POWERS[n].adj = BASE[n][1]; } else MINORS[n][0] = BASE[n][0]; } const s = fresh0(p, seed); X(); return s; };
-G.alt = { roll, openRoads, roadOdds, sideOdds, smallOdds, ROAD, COND, FX, MOODS, words, run, setMood: m => { H().mood = MOODS[m] ? m : 'mixed'; }, mood: () => H().mood || 'mixed', roadOf, names, X, push, leave, leftIt, first, fits, govOk, draw, free, small, others, lean, like, addUnits };
+G.alt = { roll, openRoads, roadOdds, sideOdds, smallOdds, ROAD, COND, FX, MOODS, words, run, setMood: m => { H().mood = MOODS[m] ? m : 'mixed'; }, mood: () => H().mood || 'mixed', roadOf, names, X, push, leave, leftIt, first, fits, govOk, draw, free, small, others, lean, like, addUnits, make, BASE };
 if (G.S) { X(); names(); }
 }

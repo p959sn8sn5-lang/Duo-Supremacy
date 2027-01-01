@@ -8,11 +8,11 @@ const { N, RM, rnd, pick, clamp, sum, isP, the, The, rn, nm, regs, powers, alive
    lines: days before the first attack. pause: rest after taking a region, so that help from abroad has time to matter. */
 const RATE = { real: { flip: .25, turn: .5, small: .3 }, mixed: { flip: .35, turn: .65, small: .4 }, wild: { flip: .7, turn: .85, small: .5 } }, NUM = { rest: 3600, most: 2, weary: 540, split: 1000, guns: 12, call: 15, end: .14, lines: 50, pause: 32 };
 const rate = () => RATE[G.alt ? G.alt.mood() : 'mixed'] || RATE.mixed;
-const fill = s => { if (!s.cw) s.cw = { w: [], done: {}, plot: [], ask: -999, names: {}, spa: s.day < 190 ? 1 : 0 }; for (const n of G.PID) if (G.ru) G.ru.WHO[tag(n)] = G.ru.WHO[n]; return s; };
+const fill = s => { tags(); if (!s.cw) s.cw = { w: [], done: {}, plot: [], ask: -999, names: {}, spa: s.day < 190 ? 1 : 0 }; for (const n of G.PID) if (G.ru) G.ru.WHO[tag(n)] = G.ru.WHO[n]; return s; };
 
 // ---------- the other side as a country ----------
 // Each great power has one spare country, 'xGER' and so on. It can be looked up by name but is in no list until it is alive.
-const tag = n => 'x' + n, T36 = {}; for (const n of G.PID) { T36[tag(n)] = n; Object.defineProperty(NEWN, tag(n), { enumerable: false, get: () => [S() && C() && C().names[tag(n)] || 'Rebels', [], 'aut'] }); }
+const tag = n => 'x' + n, T36 = {}, tags = () => { for (const n of G.PID) if (!T36[tag(n)]) { T36[tag(n)] = n; Object.defineProperty(NEWN, tag(n), { enumerable: false, get: () => [S() && C() && C().names[tag(n)] || 'Rebels', [], 'aut'] }); } }; tags();
 { const old = globalThis.ARTICLE; globalThis.ARTICLE = n => T36[n] ? true : old ? old(n) : null; }
 const of = t => T36[t] || null, foe = (n, c) => T36[c] == n || T36[n] == c, ADJ = { dem: 'democratic', com: 'communist', fas: 'fascist', aut: 'army', mon: 'royalist' };
 const title = (n, g) => `${POWERS[n].adj} ${{ dem: 'Free State', com: 'People’s Republic', fas: 'National State', aut: 'Military Council', mon: 'Kingdom' }[g]}`;

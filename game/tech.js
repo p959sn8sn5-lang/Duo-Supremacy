@@ -33,7 +33,7 @@ globalThis.PROJECTS = [
 for (const p of PROJECTS) p.low = p.name[0] == 'D' ? p.name : p.name.toLowerCase();
 globalThis.FOCUS = { all: 'Balanced', war: 'Army and air', sea: 'Navy', ind: 'Industry', spa: 'Space' };
 G.te = (() => {
-const { N, clamp, sum, rnd, pick, isP, alive, powers, the, The, atPeace, enemies, allied } = G, S = () => G.S, me = () => G.S.me, T = {}, BY = {}, mine = n => Object.keys(TYPES).filter(x => TYPES[x].of == n), TK = Object.keys(TYPES), kinds = (n, i) => Object.keys(TYPES).filter(x => TYPES[x].k == i && (!TYPES[x].of || TYPES[x].of == n)); for (const t of TECH) { T[t.id] = t; (BY[t.b] ||= []).push(t); } const BK = Object.keys(BRANCH);
+const { N, clamp, sum, rnd, pick, isP, alive, powers, the, The, atPeace, enemies, allied } = G, S = () => G.S, me = () => G.S.me, T = {}, BY = {}, mine = n => Object.keys(TYPES).filter(x => TYPES[x].of == n), TK = Object.keys(TYPES), KC = {}, kinds = (n, i) => KC[n + i] ||= Object.keys(TYPES).filter(x => TYPES[x].k == i && (!TYPES[x].of || TYPES[x].of == n)); for (const t of TECH) { T[t.id] = t; (BY[t.b] ||= []).push(t); } const BK = Object.keys(BRANCH);
 const CARD = { us_chips: 'chip', chips: 'chip', atom: 'atom', robots: 'robot', space: 'orbit', moon: 'moon', orbit: 'life' }; // history cards that give half the work on an invention
 const W = { all: { inf: 1, veh: 1, air: 1, sea: .7, ind: 1.25, sci: 1.3, spa: .8 }, war: { inf: 1.6, veh: 1.6, air: 1.6, sea: .5, ind: .9, sci: .8, spa: .2 }, sea: { inf: .5, veh: .5, air: 1, sea: 2, ind: 1, sci: 1, spa: .4 }, ind: { inf: .5, veh: .5, air: .5, sea: .4, ind: 2, sci: 1.8, spa: .7 }, spa: { inf: .5, veh: .4, air: .5, sea: .3, ind: 1.2, sci: 1.6, spa: 2.2 } };
 const LIKE = { USA: 'all', GER: 'war', JAP: 'sea', SOV: 'all', ITA: 'all', GBR: 'sea', FRA: 'ind', POL: 'ind', CHN: 'ind' }, TEAMS = 3, END = 4.5; // END: years of work in the first endless level
@@ -96,5 +96,5 @@ const score = n => isP(n) && k(n) ? Object.keys(k(n).done).length + sum(BK.map(b
 // Older saves start with what the world knew by then.
 const fill = o => { if (!o) return o; for (const n of G.PID) { const x = o.n[n]; if (!x || x.te) continue; x.te = { done: {}, go: [], pg: {}, eq: [1, 1, 1, 1], pj: 0, pp: 0, rb: .1, pb: 0 }; const y = 1936 + o.day / 365.25; if (o.day > 30) for (const t of TECH) if (t.y < y - 1) x.te.done[t.id] = 1; } return o; };
 const settle = () => { for (const n of G.PID) if (k(n) && !k(n).ok) { k(n).ok = 1; for (let i = 0; i < 4; i++) k(n).eq[i] = eff(n, 'u' + i); } };
-return { kinds, mine, T, BY, BK, TK, TEAMS, EN, ERAS, era, k, has, eff, mul, known, mix, split, unit, air, spd, men, cost, rel, level, world, openIn, info, months, speed, left, choose, start, fits, refill, learn, spend, proj, pneed, pcost, sabotage, steal, copy, canSteal, SAB, STEAL, tick, score, fill, settle };
+return { KC, kinds, mine, T, BY, BK, TK, TEAMS, EN, ERAS, era, k, has, eff, mul, known, mix, split, unit, air, spd, men, cost, rel, level, world, openIn, info, months, speed, left, choose, start, fits, refill, learn, spend, proj, pneed, pcost, sabotage, steal, copy, canSteal, SAB, STEAL, tick, score, fill, settle };
 })();

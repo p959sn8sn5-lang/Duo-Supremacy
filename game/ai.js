@@ -34,11 +34,11 @@ const value = (n, c, d) => {
     case 'nap': { if (G.nap(n, o) || G.allied(n, o)) return [0, 'you have that already']; if (wants(n, o)) return [-34 + danger(n, o) * .8, 'they don’t want their hands tied']; return [3 + danger(n, o) * .7 + (wants(o, n) ? 8 : 0) + G.op(n, o) * .12, 'they would feel safer']; }
     case 'ally': {
       if (G.allied(n, o)) return [0, 'you are allies already'];
-      let v = -24 + G.pol.aff(G.pol.gov(n), G.pol.gov(o)) * .5 - (n == 'USA' && S().ten < 40 ? 10 : 0) + G.op(n, o) * .42 + clamp(G.strength(o) / (G.strength(n) + 1), 0, 2.5) * 9, why = 'they don’t see what an alliance brings them';
+      let v = -24 + G.pol.aff(G.pol.gov(n), G.pol.gov(o)) * .5 - (n == 'USA' && !G.t0 && S().ten < 40 ? 10 : 0) + G.op(n, o) * .42 + clamp(G.strength(o) / (G.strength(n) + 1), 0, 2.5) * 9, why = 'they don’t see what an alliance brings them';
       for (const x of G.powers()) if (x != n && x != o) { const f = danger(n, x), hate = G.op(n, x); if (hate < -25 && G.op(o, x) < 5) { v += clamp(f * .5, 0, 16); } if (G.atWar(n, x)) v += G.atWar(o, x) ? 16 : 10; else if (G.atWar(o, x)) { v -= 12 + danger(n, x) * .4; why = `they don’t want your war with ${G.the(x)}`; } if (G.allied(n, x) && (G.op(x, o) < -30 || G.atWar(x, o))) { v -= 14; why = `it would upset ${G.the(x)}`; } }
       if (!G.reach(n, o) && !G.reach(o, n)) v -= 10;
       if (wants(n, o)) { v -= 40; why = 'they don’t see you as a friend'; } else if (G.op(n, o) < -10) why = 'they don’t like you enough';
-      if (n == 'USA' && S().ten < 40 && !d.sec) { v -= 200; why = 'their neutrality laws forbid an open alliance'; }
+      if (n == 'USA' && !G.t0 && S().ten < 40 && !d.sec) { v -= 200; why = 'their neutrality laws forbid an open alliance'; }
       return [v, v > 0 ? 'they want a strong friend' : why]; }
     case 'war': {
       const x = c.x; if (!G.alive(x)) return [-999, 'that country is gone'];
@@ -108,7 +108,7 @@ const schemes = n => {
     if (bit && G.isP(x) && !G.canWar(o, x)) list.push({ a: n, b: o, cl: [{ k: 'prom', from: n, to: o, x: bit }, { k: 'war', from: o, to: n, x }], sec: true });
   }
   // stand together against whoever looks dangerous
-  for (const o of ps) if (!G.allied(n, o) && !wants(n, o) && !wants(o, n)) list.push({ a: n, b: o, cl: [{ k: 'ally', from: n, to: o }], sec: n == 'USA' || o == 'USA' ? S().ten < 40 : G.rnd() < .45 });
+  for (const o of ps) if (!G.allied(n, o) && !wants(n, o) && !wants(o, n)) list.push({ a: n, b: o, cl: [{ k: 'ally', from: n, to: o }], sec: !G.t0 && (n == 'USA' || o == 'USA') ? S().ten < 40 : G.rnd() < .45 });
   // buy friends into a war
   for (const e of G.enemies(n)) if (G.isP(e)) for (const o of ps) if (!G.atWar(o, e) && !G.allied(o, e) && !G.canWar(o, e)) {
     const gift = (CLAIMS[o] || []).find(id => S().r[id].o == e && !dealt(n, o, id)); const cl = [{ k: 'war', from: o, to: n, x: e }]; if (gift) cl.push({ k: 'prom', from: n, to: o, x: gift }); if (G.output(n) > 6) cl.push({ k: 'ind', from: n, to: o, x: 2 }); list.push({ a: n, b: o, cl, sec: true });
@@ -126,7 +126,7 @@ const diplomacy = n => {
 };
 
 // ---------- deciding on war ----------
-const help = (a, x) => G.strength(a) * .5 * (G.reach(a, x) ? 1 : .5) * (a == 'USA' && S().ten < 40 ? .3 : 1);
+const help = (a, x) => G.strength(a) * .5 * (G.reach(a, x) ? 1 : .5) * (a == 'USA' && !G.t0 && S().ten < 40 ? .3 : 1);
 const warOdds = (n, x) => { const mine = G.strength(n) + G.sum(G.openAllies(n, n).filter(a => G.atWar(a, x) || G.boss(a) == n).map(a => G.strength(a) * .5)) * G.hard(n, 'fear'), busy = G.sum(G.enemies(n).map(e => G.strength(e))) * .6, his = G.hard(x, 'fear') * (G.strength(x) + G.sum(G.openAllies(x, n).map(a => help(a, n)))) * (G.reach(n, x) ? 1 : 1.5); return mine / (his + busy + 30); };
 const thinkWar = n => {
   if (G.boss(n)) return; const p = P(n), busy = G.enemies(n).filter(G.isP).length;
@@ -201,7 +201,7 @@ const war = n => {
   { // generals who only defend still take back land that is ours
     const tg = {}; for (const id of mine) if (G.ground(army(id))) for (const a of G.adj(id)) if (isE(a) && (!hold || R[a].o == n || s.bat[a] && s.bat[a].att.some(x => x.n == n)) && !(G.bySea(id, a) && !G.canLand(n, R[a].c, G.nv.edge(id, a))) && !G.resting(id, n) && !(s.bat[a] && !s.bat[a].att.some(x => G.access(n, x.n)))) (tg[a] ??= []).push(id);
     const list = Object.keys(tg).map(t => {
-      const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = threat(f) > 0 || G.isCore(f, n) ? 1 : 0, keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))); u[0] -= keepN; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
+      const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = threat(f) > 0 || G.isCore(f, n) ? 1 : 0, keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))); u[0] -= G.isP(n) && P(n).core.length < 3 && P(n).cap == f ? Math.max(keepN, Math.ceil(u[0] * .4)) : keepN; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
       if (!att.length) return null; const B = s.bat[t], extra = B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []; const r = G.ratio(t, [...att, ...extra], R[t].c);
       const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3); return { t, att, r, v };
     }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v);
@@ -216,7 +216,7 @@ const war = n => {
   const need = id => (sea ? 6 : threat(id) + 2) * (G.isP(n) && P(n).cap == id ? 2 : G.isCore(id, n) ? 1.5 : 1) - G.ground(army(id)) - (going[id] || 0) - G.sum(Object.keys(R[id].st).filter(a => a != n && G.access(n, a)).map(a => G.ground(R[id].st[a]))) * .7;
   for (const f of mine) {
     const u = army(f); if (!G.units(u)) continue; const onFront = fr.includes(f), extra = onFront ? need(f) < -4 : true; if (!extra) { continue; }
-    const guard = onFront ? Math.ceil(G.ground(u) * .6) : hold && G.isCore(f, n) && RM[f].s.length ? Math.max(f == P(n).cap ? 6 : 3, Math.ceil(G.ground(u) * .6)) : G.isCore(f, n) && f == P(n).cap ? 2 : RM[f].n.some(a => !G.access(n, R[a].c)) ? 1 : 0;
+    const guard = onFront ? Math.ceil(G.ground(u) * .6) : (hold || G.isP(n) && P(n).core.length < 3) && G.isCore(f, n) && RM[f].s.length ? Math.max(f == P(n).cap ? 6 : 3, Math.ceil(G.ground(u) * .6)) : G.isCore(f, n) && f == P(n).cap ? 2 : RM[f].n.some(a => !G.access(n, R[a].c)) ? 1 : 0;
     const best = fr.filter(t => t != f && !(hold && G.isCore(f, n) && !G.isCore(t, n) && need(t) > G.ground(army(t)) + 3)).map(t => ({ t, v: need(t) * 2 - G.dist(f, t) / 260 - (RM[f].n.length && G.dist(f, t) > 7000 ? 12 : 0) })).sort((a, b) => b.v - a.v)[0]; if (!best || best.v < -12) continue;
     const g = [Math.max(0, u[0] - guard), onFront ? 0 : u[1], onFront ? 0 : u[2], !onFront || !RM[f].n.some(isE) ? u[3] : 0]; if (G.units(g) && (G.ground(g) || g[3])) { if (G.order(n, f, best.t, g)) going[best.t] = (going[best.t] || 0) + G.ground(g); }
   }

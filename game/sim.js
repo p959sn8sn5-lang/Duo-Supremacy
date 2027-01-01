@@ -25,7 +25,9 @@ const N = n => S.n[n];
 const alive = n => S.n[n] && S.n[n].alive;
 const powers = () => PID.filter(alive);
 const cost = (n, i) => MAKE[i].cost * ((mod(n).cost || [])[i] || 1) * (G.te && S.n[n].te ? G.te.cost(n, i) : 1) * (G.pol ? G.pol.price(n, i) * (i < 4 ? G.sm.unit() : 1) : 1);
-const regs = n => MAP.R.filter(r => S.r[r.id].c == n).map(r => r.id);
+// All regions of this game as one flat list, because looking them up by name hundreds of thousands of times a year was the slowest thing in the game.
+let flat = [], fr = null, fm = null; const RL = () => { if (fr !== S.r || fm !== MAP.R || flat.length != fm.length) { fr = S.r; fm = MAP.R; flat = fm.map(r => S.r[r.id]); } return flat; };
+const regs = n => { const l = RL(), m = MAP.R, out = []; for (let i = 0; i < l.length; i++) if (l[i].c == n) out.push(m[i].id); return out; };
 const adj = id => RM[id].n.concat(RM[id].s);
 const bySea = (a, b) => !RM[a].n.includes(b);
 const dist = (a, b) => { const A = RM[a], B = RM[b]; let dx = Math.abs(A.x - B.x); dx = Math.min(dx, MAP.W - dx); const lat = Math.cos((A.y + B.y) / 2 / MAP.H * 2.4 - 1.35); return Math.hypot(dx, A.y - B.y) * 11 * Math.max(.35, lat); };
@@ -35,8 +37,8 @@ const units = u => u ? u[0] + u[1] + u[2] + u[3] : 0;
 const ground = u => u ? u[0] + u[1] + u[2] : 0;
 
 // ---------- relations ----------
-const atWar = (a, b) => S.war.some(w => (w.a == a && w.b == b) || (w.a == b && w.b == a));
-const enemies = n => S.war.filter(w => w.a == n || w.b == n).map(w => w.a == n ? w.b : w.a);
+const atWar = (a, b) => { const l = S.war; for (let i = 0; i < l.length; i++) { const w = l[i]; if (w.a == a ? w.b == b : w.a == b && w.b == a) return true; } return false; };
+const enemies = n => { const l = S.war, out = []; for (let i = 0; i < l.length; i++) { const w = l[i]; if (w.a == n) out.push(w.b); else if (w.b == n) out.push(w.a); } return out; };
 const op = (a, b) => (isP(a) && N(a).op[b]) || 0;            // what a thinks of b, -100..100
 const tr = (a, b) => isP(a) ? (N(a).tr[b] ?? 50) : 50;       // how far a trusts b's word, 0..100
 const addOp = (a, b, v) => { if (isP(a) && isP(b) && a != b) N(a).op[b] = clamp(op(a, b) + v, -100, 100); };
@@ -45,26 +47,28 @@ const live = c => !c.end;
 const T = () => S.tre;
 const clausesOf = (a, b, k) => T().filter(t => (t.a == a && t.b == b) || (t.a == b && t.b == a)).flatMap(t => t.cl.filter(c => c.k == k && live(c)).map(c => ({ t, c })));
 const boss = n => N(n) && N(n).pup;
-const allied = (a, b) => a != b && (boss(a) == b || boss(b) == a || clausesOf(a, b, 'ally').length > 0 || (boss(a) && boss(a) == boss(b)));
-const nap = (a, b) => clausesOf(a, b, 'nap').length > 0;
+const bound = (a, b, k) => { const l = S.tre; for (let i = 0; i < l.length; i++) { const t = l[i]; if (t.a == a ? t.b != b : t.a != b || t.b != a) continue; const q = t.cl; for (let j = 0; j < q.length; j++) if (q[j].k == k && !q[j].end) return true; } return false; };
+const allied = (a, b) => { if (a == b) return false; const x = boss(a), y = boss(b); return x == b || y == a || !!x && x == y || bound(a, b, 'ally'); };
+const nap = (a, b) => bound(a, b, 'nap');
 const allies = n => Object.keys(S.n).filter(x => alive(x) && allied(n, x));
-const shareFoe = (a, b) => a != 'XEN' && b != 'XEN' && !atWar(a, b) && enemies(a).some(e => atWar(b, e));
+const shareFoe = (a, b) => a != 'XEN' && b != 'XEN' && !atWar(a, b) && foe2(a, b);
+const foe2 = (a, b) => { const l = S.war; for (let i = 0; i < l.length; i++) { const w = l[i], e = w.a == a ? w.b : w.b == a ? w.a : null; if (e && atWar(b, e)) return true; } return false; };
 const access = (n, c) => n == c || n != 'XEN' && c != 'XEN' && ( allied(n, c) || shareFoe(n, c) || !!(S.mn && S.mn.d[c] && (S.mn.d[c][n] || '').includes('b')));
 const openAllies = (n, viewer) => allies(n).filter(x => boss(n) == x || boss(x) == n || clausesOf(n, x, 'ally').some(({ t }) => !t.sec || t.a == viewer || t.b == viewer || t.known.includes(viewer)));
 
 // ---------- strength ----------
-const mil = n => { let v = 0; for (const r of MAP.R) { const u = S.r[r.id].st[n]; if (u) v += u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20; } for (const m of S.mv) if (m.n == n) v += m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20; return v; };
+const mil = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20; } for (const m of S.mv) if (m.n == n) v += m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20; return v; };
 const indOf = n => sum(regs(n).map(id => G.pol.eff(id, n)));
 const strength = n => mil(n) + indOf(n) * 5;
 const side = (n, viewer) => strength(n) + sum(openAllies(n, viewer).map(x => strength(x) * .6));
-const atPeace = n => !enemies(n).length;
-const prodMod = n => n == 'USA' ? (atPeace(n) ? clamp(.38 + S.ten / 130, .38, 1) : 1) : n == 'CHN' ? (N(n).united ? 1 : .6) : 1;
+const atPeace = n => { const l = S.war; for (let i = 0; i < l.length; i++) if (l[i].a == n || l[i].b == n) return false; return true; };
+const prodMod = n => n == 'USA' && !G.t0 ? (atPeace(n) ? clamp(.38 + S.ten / 130, .38, 1) : 1) : n == 'CHN' ? (N(n).united ? 1 : .6) : 1;
 const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * hard(n, 'make');  // per month
 const upkeep = n => mil(n) * .007;
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
 const tribute = n => { let v = 0; for (const p in S.n) if (alive(p) && boss(p)) { const x = output(p) * .3; if (boss(p) == n) v += x; if (p == n) v -= x; } return v; };
 const net = n => Math.max(output(n) * .25, output(n) * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n));
-const count = (n, i) => { let v = 0; for (const r of MAP.R) v += (S.r[r.id].st[n] || [0, 0, 0, 0])[i]; for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
+const count = (n, i) => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[i]; } for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
 const oil = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = (count(n, 1) + count(n, 3)) * .25 * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
 const navyOf = n => N(n).navy || 0;
 const navySide = (n, z) => S.nv ? G.nv.side(n, z) : navyOf(n) + sum(enemies(n).length ? Object.keys(S.n).filter(x => x != n && alive(x) && shareFoe(n, x)).map(x => navyOf(x) * .6) : [0]);
@@ -253,7 +257,7 @@ const fight = (id, B) => {
 const retreat = id => { if (S.bat[id]) endBattle(id, false); };
 
 // ---------- war and peace ----------
-const canWar = (a, b) => { if (b == S.me && a != b && S.hard === 0 && S.day < 1461) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
+const canWar = (a, b) => { if (b == S.me && a != b && S.hard === 0 && S.day < (G.t0 || 0) + 1461) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
 const truce = (a, b) => { const d = S.tru[[a, b].sort().join()]; return d > S.day ? d : 0; };
 const tension = v => S.ten = clamp(S.ten + v, 0, 100);
 const reach = (a, b) => { const mine = new Set(regs(a)); allies(a).forEach(x => regs(x).forEach(r => mine.add(r))); return regs(b).some(r => adj(r).some(x => mine.has(x))); };
@@ -459,14 +463,13 @@ const pace = () => atPeace(me()) ? 30 : 1;
 
 // ---------- new game and saving ----------
 const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
-  S = { v: 1, seed, day: 0, me: player, ten: 10, uid: 0, r: {}, n: {}, war: [], tru: {}, tre: [], mv: [], bat: {}, q: [], log: [], story: [], gen: 0, over: null, offer: -60 };
+  S = { v: 1, seed, day: G.t0 || 0, me: player, ten: 10, uid: 0, r: {}, n: {}, war: [], tru: {}, tre: [], mv: [], bat: {}, q: [], log: [], story: [], gen: 0, over: null, offer: -60 };
   for (const r of MAP.R) S.r[r.id] = { o: r.o, c: r.o, ind: r.ind, st: {} };
   for (const n of PID) { const P = POWERS[n]; S.n[n] = { alive: 1, inf: 30, mp: P.mp, w: P.make.slice(), pr: [0, 0, 0, 0, 0, 0], navy: P.navy, mus: P.cap, op: {}, tr: {}, base: {}, pup: null, aims: P.aims.map(a => ({ x: a[0], y: a[1] + (rnd() - .4) * 1.1, w: a[2], how: a[3], off: rnd() < .14 })) }; for (const id in P.army) S.r[id].st[n] = P.army[id].slice(); }
   for (const n in MINORS) { S.n[n] = { alive: 1, loy: {}, pup: null }; const rs = regs(n), big = rs.slice().sort((a, b) => RM[b].ind + RM[b].mp - RM[a].ind - RM[a].mp)[0]; for (const id of rs) S.r[id].st[n] = id == big ? [Math.max(1, MINORS[n][1] - (rs.length - 1)), 0, MINORS[n][2], 0] : [1, 0, 0, 0]; }
   for (const k in OPINIONS) { const [a, b] = k.split('-'), v = OPINIONS[k]; N(a).op[b] = N(a).base[b] = v[0]; N(b).op[a] = N(b).base[a] = v[1]; }
   for (const [a, b, k, y] of TREATIES36) T().push({ id: ++S.uid, a, b, sec: false, d: 0, known: [], cl: [{ k, from: a, to: b, until: y ? Math.round((y - 1936) * 365.25) : 0 }] });
-  G.pol.fill(S); G.sm.fill(S); G.hi.fill(S); G.mn.fill(S); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); S.war.push({ a: 'ITA', b: 'ETH', d: 0 });
-  news('Italy is already fighting in Ethiopia.', 'war', ['ITA', 'ETH']);
+  G.pol.fill(S); G.sm.fill(S); G.hi.fill(S); G.mn.fill(S); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); if (!G.t0 && S.n.ETH) { S.war.push({ a: 'ITA', b: 'ETH', d: 0 }); news('Italy is already fighting in Ethiopia.', 'war', ['ITA', 'ETH']); }
   return S;
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };

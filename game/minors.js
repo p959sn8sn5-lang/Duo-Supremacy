@@ -20,7 +20,7 @@ const why = (m, n, k) => {
   const D = DEAL[k]; if (has(m, n, k)) return 'You have this deal.'; if (G.atWar(m, n)) return 'You are at war.'; if (G.boss(m)) return `${The(G.boss(m))} decides for it.`; if (feel(m, n) < -25) return 'It doesn’t trust you.';
   if (k == 't' && Object.values(M().d[m] || {}).filter(x => x.includes('t')).length > 1) return 'It already trades with two powers.'; if (k == 'o') { if (!oilOf(m)) return 'no oil'; if (Object.values(M().d[m] || {}).some(x => x.includes('o'))) return 'Another power buys its oil.'; }
   if (k == 'p' && Object.values(M().d[m] || {}).some(x => x.includes('p'))) return 'It has a pact with another power.';
-  if (k == 'g' && n == 'USA' && S().ten < 30) return 'Your neutrality laws forbid it until world tension reaches 30.'; if (loy(m, n) < D.loy) return `It needs to be ${D.loy}% loyal to you first.`; if (N(n).inf < D.cost) return `You need ${D.cost} influence.`; return ''; };
+  if (k == 'g' && n == 'USA' && !G.t0 && S().ten < 30) return 'Your neutrality laws forbid it until world tension reaches 30.'; if (loy(m, n) < D.loy) return `It needs to be ${D.loy}% loyal to you first.`; if (N(n).inf < D.cost) return `You need ${D.cost} influence.`; return ''; };
 const sign = (m, n, k, free) => {
   if (!free && why(m, n, k)) return false; const D = DEAL[k]; if (!free) N(n).inf -= D.cost; (M().d[m] = M().d[m] || {})[n] = str(m, n).replace(k, '') + k; warm(m, n, D.now, 90);
   if (k == 'g') for (const p of G.powers()) if (p != n && covets(p, m)) G.addOp(p, n, -6);

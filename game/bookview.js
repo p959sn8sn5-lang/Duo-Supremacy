@@ -14,7 +14,7 @@ const oneName = (b, n) => b.nm && b.nm[n] ? b.nm[n][0] : G.nm(n), oneThe = (b, n
 const base = (b, n) => b.nm && b.nm[n] ? b.nm[n][1] : n == 'XEN' ? '#3fae7a' : POWERS[n] ? POWERS[n].color : MV.minorCol && n && n != '-' ? MV.minorCol(n) : '#47565d';
 const weigh = (b, e) => e.w ?? B.weight(e.t) + (mine(b, e) ? 1 : 0);
 // Keep a finished or abandoned game: key moments only, so it stays small. At most eight books and 400 thousand signs, so the running save always has room.
-const put = (s, left) => { if (!s || !s.hb || !s.hb.v || s.day < (s.over ? 60 : 400)) return; const b0 = live(s), { a, got, L, P, f, n, nn, ...hb } = s.hb, nm = {}; for (const c of hb.N) if (c != '-') nm[c] = [G.nm(c), base({}, c), G.the(c).replace(G.nm(c), '')];
+const put = (s, left) => { if (!s || !s.hb || !s.hb.v || s.day - (s.hb.d0 || 0) < (s.over ? 60 : 400)) return; const b0 = live(s), { a, got, L, P, f, n, nn, ...hb } = s.hb, nm = {}; for (const c of hb.N) if (c != '-') nm[c] = [G.nm(c), base({}, c), G.the(c).replace(G.nm(c), '')];
   const o = { id: s.hb.id, me: s.me, d: s.day, over: s.over, left: left ? 1 : 0, story: s.story.map(e => ({ d: e.d, t: e.t, w: weigh(b0, e) })).filter(e => e.w >= 2).slice(-160), hb, nm, got: got || [] }; let l = [o, ...shelf().filter(x => x.id != o.id)].slice(0, 8);
   while (l.length && JSON.stringify(l).length > 4e5) l.pop(); for (; l.length;) try { localStorage.setItem(SHELF, JSON.stringify(l)); return; } catch { l.pop(); } };
 // A new game wipes the old save, so the old game goes on the shelf first.
