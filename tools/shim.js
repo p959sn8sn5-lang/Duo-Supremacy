@@ -39,8 +39,15 @@ if (native) {
   window.claude = { hot: { ready: start => Promise.race([ready, new Promise(r => setTimeout(r, 3000))]).then(() => { start(null); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(() => {}))); }) } };
 } else if (location.protocol == 'https:' || location.hostname == 'localhost') {
   navigator.storage?.persist?.().catch(() => {});
-  navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active?.postMessage('music'), 4000)).catch(() => {});
+  navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { setTimeout(() => r.active?.postMessage('music'), 4000); setInterval(look, 15 * 60e3); addEventListener('online', look); document.addEventListener('visibilitychange', () => document.hidden || look()); }).catch(() => {});
+  // A new version is on the phone. On the start screen it opens at once; in a game the player chooses when, and the save carries on.
+  const look = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  const show = () => { if (document.getElementById('fresh')) return; const st = document.getElementById('start'); if (!st || !st.hidden) return location.reload();
+    const b = document.createElement('button'); b.id = 'fresh'; b.textContent = 'New version: tap to update'; b.onclick = () => location.reload(); document.body.append(b); };
+  navigator.serviceWorker?.addEventListener('message', e => { if (e.data && e.data.v) { e.ports[0]?.postMessage('ok'); if (e.data.v != VERSION) show(); } });
 }
+// Small label in the corner of playtest versions: which version this is and how much of the screen it gets.
+if (TEST) addEventListener('DOMContentLoaded', () => { const l = document.createElement('div'); l.id = 'ver'; document.getElementById('app').append(l); const t = () => { const f = document.getElementById('floor'), a = document.getElementById('app').getBoundingClientRect(); l.textContent = `${VERSION.slice(0, 4)}  ${innerWidth}×${innerHeight}  ${Math.round(a.width)}×${Math.round(a.height)}  ${f ? Math.round(f.getBoundingClientRect().height) : '-'}  ${screen.width}×${screen.height}`; }; t(); setInterval(t, 1000); });
 
 // ---------- always use the whole screen ----------
 // iOS can leave a full-screen web page one status bar too short at the start, after turning the phone, or after a visit to another app.

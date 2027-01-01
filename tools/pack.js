@@ -15,13 +15,16 @@ h = h.replace(/<link[^>]+fonts\.g[^>]+>\s*/g, '').replace(/<meta name="claude:[^
 // 2. Testing tools out, for the App Store.
 const js = f => { let s = read(f); if (release && f == 'oddart.js') { const a = s.length; s = s.replace(/<div class="card"><h3>Try one now<\/h3>[\s\S]*?<\/div><\/div>(?=`)/, ''); if (s.length == a) stop('could not take out "Try one now". Look at V.odds in oddart.js.'); } return s.replace(/<\/script/gi, '<\\/script'); };
 
+// Until the game's own style.css does this: the side panel gets the width of the camera strip on top of its own, and the tabs sit lower.
+const fit = '@media(min-width:760px){#app{grid-template-columns:1fr calc(352px + var(--r))}#toasts{width:min(330px,calc(100% - 380px - var(--r)))}#bats{max-width:min(440px,calc(100vw - 372px - var(--r)))}}@media(max-width:759px) and (max-height:520px) and (orientation:landscape){#app{grid-template-columns:1fr calc(322px + var(--r))}#panel{width:auto}#zoom{width:calc(100% - 342px - var(--l) - var(--r))}}#tabs{padding-bottom:max(0px,calc(var(--b) - 14px))}';
+
 // 3. Everything into one file.
-h = h.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fonts + read('style.css') + '</style>');
+h = h.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + fonts + read('style.css') + fit + '</style>');
 h = h.replace(/<script src="([\w./-]+\.js)"(?: async| defer)?><\/script>/g, (_, f) => '<script>' + js(f) + '</script>');
 if (/<script src=|<link rel="stylesheet"/.test(h)) stop('a file in index.html was not packed in.');
 if (release && /Try one now/.test(h)) stop('testing tools are still in.');
-const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shim.js')], bundle: true, minify: true, format: 'iife', target: 'safari16', write: false }).outputFiles[0].text;
-h = h.replace('</head>', () => '<style>.whole,.whole body{height:100vh;height:100lvh}#floor{position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}</style><script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
+const shim = require('esbuild').buildSync({ entryPoints: [p.join(__dirname, 'shim.js')], bundle: true, minify: true, format: 'iife', target: 'safari16', write: false, define: { VERSION: '"@VERSION@"', TEST: String(!release) } }).outputFiles[0].text;
+h = h.replace('</head>', () => '<style>.whole,.whole body{height:100vh;height:100lvh}#ver{position:absolute;left:calc(12px + var(--l));top:calc(1px + var(--t));font:500 8px/9px system-ui,sans-serif;color:#fff;opacity:.5;pointer-events:none;white-space:pre}#fresh{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(14px + var(--t));background:#f0b85a;color:#1c1405;box-shadow:0 4px 18px #000a}#floor{position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}</style><script>' + shim.replace(/<\/script/gi, '<\\/script') + '</script>\n</head>');
 const outside = [...new Set((h.match(/src="https?:\/\/[^"]+"|<link[^>]+href="https?:\/\/[^"]+"|@import[^;]+|url\(https?:[^)]+\)/g) || []))]; if (outside.length) stop('the game would need the internet for: ' + outside.join(', '));
 
 const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.css' && f != 'music' && !h0.includes(`src="${f}"`)); if (loose.length) stop('these game files are not packed in: ' + loose.join(', ') + '. Put sounds or pictures inside a .js file as data, or teach pack.js about them.');
@@ -31,13 +34,14 @@ const out = d => { const o = p.join(root, d); fs.rmSync(o, { recursive: true, fo
 // Music stays in its own files: each piece loads when it is about to play.
 const md = p.join(game, 'music'), music = fs.existsSync(md) ? fs.readdirSync(md).sort() : []; if (music.some(f => !f.endsWith('.js'))) stop('music/ has something other than .js files.');
 const addMusic = d => music.length && fs.cpSync(md, p.join(root, d, 'music'), { recursive: true });
-out('www')('index.html', h); addMusic('www');
+const sha = x => crypto.createHash('sha256').update(x).digest('hex').slice(0, 12);
+out('www')('index.html', h.replaceAll('@VERSION@', sha(h))); addMusic('www');
 const web = out('web'), head = `<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${NAME}">\n<meta name="theme-color" content="#13242c">\n<meta name="robots" content="noindex,nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-180.png">`;
 // iOS keeps a strip beside the camera that a home screen page can't draw on. It fills it with the page's background colour, so use the colour of what is next to it.
 const strip = '<style>html,body{background:#13242c}html:has(#start:not([hidden]),#hb:not([hidden])),html:has(#start:not([hidden]),#hb:not([hidden])) body{background:#0a1419}</style>';
-const page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"').replace('</head>', () => strip + '\n</head>'); if (page == h) stop('index.html has no viewport line.');
+let page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"').replace('</head>', () => strip + '\n</head>'); if (page == h) stop('index.html has no viewport line.'); const version = sha(page); page = page.replaceAll('@VERSION@', version);
 addMusic('web'); web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('privacy.html', fs.readFileSync(p.join(__dirname, 'privacy.html'))); web('robots.txt', 'User-agent: *\nDisallow: /\n');
 web('manifest.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, start_url: './', scope: './', display: 'standalone', background_color: '#0a1419', theme_color: '#0a1419', icons: [{ src: 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 const mh = crypto.createHash('sha256'); for (const f of music) mh.update(f).update(fs.readFileSync(p.join(md, f)));
-const version = crypto.createHash('sha256').update(page).digest('hex').slice(0, 12); web('sw.js', fs.readFileSync(p.join(__dirname, 'sw.js'), 'utf8').replace("'duo-VERSION'", `'duo-${version}'`).replace("'duomusic-VERSION'", `'duomusic-${mh.digest('hex').slice(0, 12)}'`).replace('const SONGS = []', 'const SONGS = ' + JSON.stringify(music.map(f => 'music/' + f))));
+web('sw.js', fs.readFileSync(p.join(__dirname, 'sw.js'), 'utf8').replace("'duo-VERSION'", `'duo-${version}'`).replace("'duomusic-VERSION'", `'duomusic-${mh.digest('hex').slice(0, 12)}'`).replace('const SONGS = []', 'const SONGS = ' + JSON.stringify(music.map(f => 'music/' + f))));
 console.log(`Packed ${NAME} (${release ? 'release' : 'playtest'}), ${(h.length / 1048576).toFixed(1)} MB, ${music.length} pieces of music, version ${version}`);
