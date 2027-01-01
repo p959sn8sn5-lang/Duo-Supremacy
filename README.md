@@ -31,5 +31,7 @@ Music in `game/music/` stays in separate files. The home screen version fetches 
 ## Duo screens
 Camera strip: about 84 points on one side. The home screen version uses the `black-translucent` status bar, which others report keeps the full size on the open Duo. That setting is read when the icon is added, so after changing it the icon has to be removed and added again.
 
+On a real Duo the home screen version has an edge on the right that a web page can't draw on (seen 2027-01-01). `pack.js` colours it like the side panel. The installed app is set up to use the whole screen.
+
 ## NOT tested
-No Mac was available: the app has never been compiled, and nothing has run on a real Duo or in Safari. The checks use Chrome with Duo sizes and a stand-in for the phone's files.
+The app compiles on a GitHub Mac but has never run on a phone. The home screen version opens on a real Duo. The checks use Chrome with Duo sizes and a stand-in for the phone's files.
