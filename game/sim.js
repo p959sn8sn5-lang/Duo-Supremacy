@@ -90,7 +90,7 @@ const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], f
 
 // ---------- combat ----------
 const roleMul = (n, i, role, id, sea, foe, from) => {
-  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
+  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (G.gl ? G.gl.mul(n, i, role, id) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
@@ -423,7 +423,7 @@ const day = () => {
   if (S.day % 10 == 3 && G.ai) for (const n of G.mn.list()) if (!atPeace(n) && !(G.alt && !boss(n) && (G.alt.X().wild[n] || allies(n).some(isP)))) G.ai.war(n); // paths.js moves the others
   if (S.day % 10 == 0) tidy();
   G.te.tick(); if (S.over) return; G.bl.tick(); G.nv.tick(); G.su.tick(); G.sm.tick(); if (G.we) G.we.tick(); if (G.od) G.od.tick(); if (G.cw) { G.cw.tick(); G.nk.tick(); } if (S.over) return;
-  if (G.cm) G.cm.tick();
+  if (G.cm) G.cm.tick(); if (G.gl) { G.gl.tick(); if (S.over) return; }
   if (dom == 1) month(mon);
   checkWin();
 };
@@ -453,7 +453,7 @@ const month = mon => {
   G.pol.month(); if (S.over) return; G.sm.month(); if (S.over) return;
   peaceFooting(me());
   if (G.ai) G.ai.month(mon);
-  G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon); if (G.cw) { G.cw.month(); G.nk.month(); } if (S.over) return; if (G.cm) G.cm.month(); if (G.pc) G.pc.month();
+  G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon); if (G.cw) { G.cw.month(); G.nk.month(); } if (S.over) return; if (G.cm) G.cm.month(); if (G.pc) G.pc.month(); if (G.gl) G.gl.month();
   const y = date().getUTCFullYear(); if (mon == 0 && S.day > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
 };
 // Factories switch to the army until the war is over. Offered when the generals take over the defence.

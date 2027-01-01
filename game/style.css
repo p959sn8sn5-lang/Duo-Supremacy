@@ -50,7 +50,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
  .pick{grid-template-columns:1fr;gap:12px}.nine{grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px}.nine button{min-height:50px;padding:6px 8px;gap:7px}.nine small{display:none}h1{font-size:29px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#pol.go{background:var(--hi)!important;color:#1c1405}button.off{opacity:.45}#tabs button{white-space:nowrap}
+#pol.go{background:var(--hi)!important;color:#1c1405}button.off{opacity:.45}#tabs button{white-space:nowrap}#tabs .ic{display:block}
 @media(max-width:759px) and (min-height:521px),(max-width:759px) and (orientation:portrait){#res{gap:8px;font-size:12.5px;padding:5px 8px}}
 .card .row .sw{width:10px;height:10px;border-radius:5px;margin-right:4px}
 
@@ -66,6 +66,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
 
 #lay.on{background:var(--hi)!important;color:#1c1405}#layers{position:absolute;left:calc(10px + var(--l));bottom:calc(62px + var(--b));width:min(340px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:#13242cf7;border:1px solid var(--line);border-radius:6px;padding:8px 12px 12px;z-index:2;touch-action:pan-y}#layers[hidden]{display:none}#layers .chips button{min-height:40px}
 .frs{display:flex;gap:6px;margin:8px 0}.frs>div{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:5px 2px}.frs small{display:block;color:var(--dim);font:500 13px Barlow,sans-serif}.frs .on{border-color:var(--hi)}.frs .on b{color:var(--hi)}
+.glb{position:relative;height:12px;background:#0a1419;border-radius:3px;margin:10px 0 9px}.glb i{display:block;height:100%;background:var(--hi);border-radius:3px}.glb u{position:absolute;top:-4px;width:3px;height:20px;margin-left:-1px;background:var(--bad);border-radius:1px}.glb u.g{background:var(--good)}.glw{border-color:var(--hi)}.glw12{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.glw12 button{background:#0f1e25;padding:3px 6px;line-height:0}.gloff{opacity:.6}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:9px;font-size:13px}.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 @media(max-width:759px) and (min-height:521px),(max-width:759px) and (orientation:portrait){#layers{bottom:auto;top:calc(112px + var(--t));left:auto;right:calc(60px + var(--r));width:min(330px,calc(100% - 76px));max-height:calc(100% - 200px)}}
 #app:has(#layers:not([hidden])) #toasts{display:none}
