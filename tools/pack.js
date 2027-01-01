@@ -6,7 +6,7 @@ const args = process.argv.slice(2), release = args.includes('--release'), game =
 const cfg = JSON.parse(fs.readFileSync(p.join(root, 'capacitor.config.json'), 'utf8')), NAME = cfg.appName;
 const read = f => fs.readFileSync(p.join(game, f), 'utf8'), stop = m => { console.error('STOPPED: ' + m); process.exit(1); };
 // Folders whose files stay on their own and are fetched when they are needed. On the phone they are kept for offline, in this order.
-const LATER = ['art', 'music'];
+const LATER = ['art', 'music']; const LAST = /^art\/(vox|say)_/; // voices matter least, so they come after the music
 let h = read('index.html'); const h0 = h;
 
 // 1. Fonts go inside the file, so nothing is fetched from the internet.
@@ -30,7 +30,7 @@ const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.
 
 // 4. Write both versions.
 const out = d => { const o = p.join(root, d); fs.rmSync(o, { recursive: true, force: true }); fs.mkdirSync(o, { recursive: true }); return (f, x) => fs.writeFileSync(p.join(o, f), x); }, art = f => fs.readFileSync(p.join(root, 'art', f));
-const later = LATER.flatMap(d => fs.existsSync(p.join(game, d)) ? fs.readdirSync(p.join(game, d)).sort().map(f => d + '/' + f) : []); if (later.some(f => !/^\w+\/[\w-]+\.js$/.test(f))) stop('art/ and music/ may only hold .js files with plain names.');
+const later = LATER.flatMap(d => fs.existsSync(p.join(game, d)) ? fs.readdirSync(p.join(game, d)).sort().map(f => d + '/' + f) : []).sort((a, b) => LAST.test(a) - LAST.test(b)); if (later.some(f => !/^\w+\/[\w-]+\.js$/.test(f))) stop('art/ and music/ may only hold .js files with plain names.');
 const addLater = d => { for (const f of later) { fs.mkdirSync(p.dirname(p.join(root, d, f)), { recursive: true }); fs.copyFileSync(p.join(game, f), p.join(root, d, f)); } };
 const sha = x => crypto.createHash('sha256').update(x).digest('hex').slice(0, 12);
 out('www')('index.html', h.replaceAll('@VERSION@', sha(h))); addLater('www');
