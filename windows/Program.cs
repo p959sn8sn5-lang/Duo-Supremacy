@@ -115,7 +115,7 @@ class Window : Form {
     try {
       await Task.Run(() => Files.Start());
       CoreWebView2Environment env;
-      try { env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "browser")); }
+      try { env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "browser"), new CoreWebView2EnvironmentOptions(Environment.GetEnvironmentVariable("DUO_HOME") != null ? "--remote-debugging-port=9222" : null)); }
       catch (WebView2RuntimeNotFoundException) {
         if (MessageBox.Show(this, "This PC is missing a free part of Windows from Microsoft, called WebView2, that the game needs.\n\nOpen Microsoft's page to get it? Afterwards, start the game again.", "Duo Supremacy", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) Out("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
         done = true; Close(); return;
