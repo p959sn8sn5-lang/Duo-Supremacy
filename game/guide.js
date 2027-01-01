@@ -1,5 +1,5 @@
 // The tutorial: a small card that walks through the first minutes, and one short tip the first time something new happens.
-// It only watches. Steps end when the player has done the thing. Progress is in S.gd, so it survives closing the game. 'duo-guide' remembers that it was finished once.
+// It only watches. Steps end when the player has done the thing. Progress is in S.gd, so it survives closing the game. 'duo-guide' remembers that it was started once on this device.
 'use strict';
 globalThis.TU = (() => {
 const S = () => G.S, me = () => S().me, $ = id => document.getElementById(id), cap = () => POWERS[me()].cap, v = () => UI.v || {}, rn = id => G.rn(id);
@@ -36,7 +36,7 @@ const SEEN = {
 };
 const done = () => { try { localStorage.setItem('duo-guide', 'done'); } catch {} };
 const need = () => S() && (S().gd ||= { i: -1, seen: {} });
-const begin = () => { need(); S().gd.i = 0; mark = {}; start(0); tick(); }, stop = () => { mark = {}; shown = ''; tipNow = null; if (box) box.hidden = true; light(''); if (S() && S().gd && S().gd.i >= 0) start(S().gd.i); };
+const begin = () => { need(); done(); S().gd.i = 0; mark = {}; start(0); tick(); }, stop = () => { mark = {}; shown = ''; tipNow = null; if (box) box.hidden = true; light(''); if (S() && S().gd && S().gd.i >= 0) start(S().gd.i); };
 const start = i => { const s = STEPS[i]; if (s && s.go) s.go(); }, next = () => { const g = S().gd; g.i++; if (g.i >= STEPS.length) { g.i = -1; done(); } else start(g.i); tick(); }, skip = () => { S().gd.i = -1; done(); tick(); };
 const light = q => { for (const e of document.querySelectorAll('.tuhi')) if (!q || !e.matches(q)) e.classList.remove('tuhi'); if (!q) return; const e = document.querySelector(q); if (e && !e.classList.contains('tuhi')) { e.classList.add('tuhi'); if (e.closest('#view')) { const r = e.getBoundingClientRect(), w = $('view').getBoundingClientRect(); if (r.top < w.top || r.bottom > w.bottom) e.scrollIntoView({ block: 'center' }); } } };
 const show = (h, at, low) => { if (!box) { box = document.createElement('div'); box.id = 'coach'; box.setAttribute('role', 'status'); $('app').append(box); } const t = h || ''; if (t != shown) { shown = t; box.innerHTML = t; } box.hidden = !t; box.className = low ? 'low' : ''; light(t ? at : ''); };

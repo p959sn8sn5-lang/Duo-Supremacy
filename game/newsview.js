@@ -1,0 +1,43 @@
+// The Duo Dispatch: a page with what is new after an update. It opens by itself once for each issue, and can be read again from the title and from Home, Menu.
+// A new version that players should hear about gets a new issue at the top of ISSUES, with the next number. localStorage 'duo-news' keeps the newest number this device has seen.
+// It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
+'use strict';
+const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 3, d: '1 January 2027', t: 'A golden age begins', l: [
+    ['Golden and dark ages', 'Your deeds count. Every ten years the world looks back, and a busy decade brings a golden age. Find it in the first line under Home.'],
+    ['Twelve world wonders', 'Only one of each can exist. Whoever holds the region holds the wonder, so guard it well.'],
+    ['Deliveries and one-time powers', 'Deeds also bring gifts from home. And once in each era you choose a power that you can use a single time.'],
+    ['Doctrines and trenches', 'Your army learns from its battles. Troops that face an enemy for long dig themselves in.'],
+    ['A new look', 'A title screen with a turning globe, mountains and sea floor on the map, and a proper ending for every game.'],
+    ['This newsletter', 'You get one after each big update. The tutorial is now offered only once on each device. It is still there under Home, Menu, How to play.']] },
+  { n: 2, d: '1 January 2027', t: 'Stranger roads, shorter pages', l: [
+    ['More alternate history', 'The games that start in 1950, 2000 and 2040 have many more strange turns, for powers and small countries.'],
+    ['Small countries matter', 'A lesser nation makes the power it is closest to stronger, and votes with it at summits.'],
+    ['Simpler screens', 'Details are folded into one line. Tap a line to open it. Help and settings moved to Home, Menu.'],
+    ['A faster game', 'The computer needs about half the time for each day.']] },
+  { n: 1, d: '31 December 2026', t: 'Four beginnings', l: [
+    ['Start in 1936, 1950, 2000 or 2040', 'Lead a great power, a lesser nation, or a country you make yourself.'],
+    ['War and peace', 'Commanders, peace conferences, civil wars, nuclear standoffs and winter weather.'],
+    ['A world market', 'Oil, steel and food are bought and sold, and can run short.'],
+    ['Your history book', 'Front pages, a story of every game, and achievements.']] } ];
+globalThis.WN = (() => {
+const KEY = 'duo-news', get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+// Anything the game keeps while somebody plays means this device is not new. Read once, before this session writes anything.
+const played = get('duo-guide') == 'done' || ['duo1936-1', 'duo-feats', 'duo-books'].some(k => { const v = get(k); return !!v && v != '{}' && v != '[]'; });
+let U = null, back = null; const top = ISSUES[0].n, seen = () => +(get(KEY) || 0);
+const issue = (i, open) => `<details ${open ? 'open' : ''}><summary><span class="no">No. ${i.n}</span><b>${i.t}</b><span class="no">${i.d}</span></summary>${i.l.map(([t, x]) => `<h3>${t}</h3><p>${x}</p>`).join('')}</details>`;
+const show = from => { let e = document.getElementById('news'); if (!e) { e = document.createElement('div'); e.id = 'news'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', 'What’s new'); document.body.append(e); }
+  U.ui.play = false; back = document.activeElement; e.innerHTML = `<div class="sheet" tabindex="-1"><header><div class="mast">The Duo Dispatch</div><p>What’s new in Duo Supremacy</p></header><div class="in">${ISSUES.map((i, k) => issue(i, k == 0 || i.n > from)).join('')}</div><footer><button class="go" data-a="wnclose">${document.getElementById('start').hidden ? 'Back to the game' : 'Let’s play'}</button></footer></div>`; e.hidden = false; put(KEY, top); e.querySelector('.sheet').focus({ preventScroll: true }); };
+const close = () => { const e = document.getElementById('news'); if (!e || e.hidden) return; e.hidden = true; e.innerHTML = ''; if (back && back.isConnected) back.focus({ preventScroll: true }); };
+document.addEventListener('keydown', e => { if (e.key == 'Escape') close(); });
+// Called once when the game opens. A new player has missed nothing. Someone who played before this page existed gets the newest issues.
+const boot = () => { if (!played) return put(KEY, top); const s = seen() || 1; if (s < top) show(s); };
+const css = `#news{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--t)) calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));background:#060d11d9}#news[hidden]{display:none}
+#news .sheet{outline:0;display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;background:#efe8d6;color:#221d16;border-radius:4px;box-shadow:0 12px 50px #000a;overflow:hidden}#news header{text-align:center;padding:14px 18px 9px;margin:0 18px;border-bottom:3px double #221d16}#news .mast{font:700 31px/1.05 Georgia,'Times New Roman',serif}#news header p{margin:5px 0 0;font-size:14.5px;color:#4a4334}
+#news .in{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px 10px;flex:1;min-height:0}#news details{border-bottom:1px solid #221d1640;padding:4px 0 8px}#news details:last-child{border:0}#news summary{display:flex;align-items:baseline;gap:10px;min-height:44px;padding-top:10px;cursor:pointer;list-style:none}#news summary::-webkit-details-marker{display:none}#news summary b{flex:1;font:700 21px/1.15 Georgia,'Times New Roman',serif}#news .no{font-size:13.5px;color:#5a5240;white-space:nowrap}
+#news h3{font:700 16.5px/1.25 Georgia,'Times New Roman',serif;color:#221d16;margin:12px 0 2px}#news .in p{margin:0;font:400 16px/1.42 Georgia,'Times New Roman',serif;color:#2e291f}#news footer{padding:10px 18px 14px;border-top:1px solid #221d1630}#news footer button{width:100%;min-height:48px}
+.stage .wn{position:absolute;left:calc(44px + var(--l));top:calc(18px + var(--t));min-height:44px;padding:8px 14px;background:#1c3742d0;border:1px solid var(--line)}@media(orientation:portrait){.stage .wn{left:calc(22px + var(--l))}}@media(orientation:landscape) and (max-height:520px){.stage .wn{left:auto;right:calc(76px + var(--r));top:calc(10px + var(--t))}}`;
+const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+const join = u => { U = u; u.A.news = () => show(top); u.A.wnclose = close; };
+return { played, show, close, boot, join, top, titleBtn: () => '<button class="wn" data-a="news">What’s new</button>' };
+})();
