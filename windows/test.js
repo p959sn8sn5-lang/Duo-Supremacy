@@ -20,7 +20,12 @@ const one=spawn(exe,[],{env:{...process.env,DUO_HOME:home}});let gone=false;one.
 await a.g.click('#dfull');await wait(1500);snap('3-full');ok('full screen',await a.g.evaluate(()=>!!document.fullscreenElement&&innerWidth==screen.width&&innerHeight==screen.height));
 await a.g.keyboard.press('F11');await wait(1200);ok('F11 leaves it',await a.g.evaluate(()=>!document.fullscreenElement&&innerHeight<screen.height));await a.g.keyboard.press('F11');await wait(1200);
 const save=()=>a.g.evaluate(()=>({n:G.S.me,keys:Object.keys(localStorage).filter(k=>/^duo/.test(k)).length,t:G.S.t}));const was=await save();
-await a.g.evaluate(()=>{UI.v={k:'menu'};document.querySelector('[data-a="menu"]')&&document.querySelector('[data-a="menu"]').click()});await wait(600);snap('4-menu');
+// The backup file, both ways.
+const downs=p.join(os.homedir(),'Downloads'),files=()=>fs.existsSync(downs)?fs.readdirSync(downs).filter(f=>/\.json$/.test(f)):[],had=files();
+const press=t=>a.g.evaluate(t=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==t&&b.offsetWidth);if(b)b.click();return!!b},t),act=x=>a.g.evaluate(x=>{const b=document.createElement('button');b.dataset.a=x;document.body.append(b);b.click();b.remove()},x);
+await act('cp:open');await wait(600);ok('backup button',await press('Save a backup'));const bk=await until(()=>files().find(f=>!had.includes(f)),8000);ok('the backup lands in Downloads',!!bk,bk||'');snap('4-backup');
+if(bk){const fc=a.g.waitForEvent('filechooser',{timeout:8000}).catch(()=>0);await press('Restore a backup');const c=await fc;if(c)await c.setFiles(p.join(downs,bk));await wait(1200);ok('a backup can be chosen and is read',!!c&&await a.g.evaluate(()=>document.body.innerText.match(/[^\n]*(already|restored|added|nothing new|new campaign)[^\n]*/i)?.[0]))}
+await act('cp:close');await wait(500);await act('menu');await wait(600);snap('4-menu');
 ok('the menu has a way out',await a.g.evaluate(()=>{const b=document.querySelector('.dq');return b&&b.textContent}));a.g.evaluate(()=>(document.querySelector('.dq')||document.getElementById('dquit')).click()).catch(()=>{});
 ok('it closes by itself',await end(a));const copy=()=>['a','b'].map(f=>p.join(home,'saves',f+'.json')).filter(fs.existsSync);ok('a copy of the campaigns is written',copy().length>0&&JSON.parse(fs.readFileSync(copy()[0],'utf8'))['duo1936-1']);
 t=Date.now();a=await start(OFF);console.log('later start',Date.now()-t,'ms');ok('full screen is remembered',await a.g.evaluate(()=>!!document.fullscreenElement));snap('5-again');ok('the campaign is still there',await a.g.evaluate(()=>!!localStorage.getItem('duo1936-1')));
