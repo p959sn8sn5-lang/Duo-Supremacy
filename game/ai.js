@@ -154,7 +154,7 @@ const promisedWars = n => { for (const t of S().tre) for (const c of t.cl) if (G
 const react = (a, b) => {
   for (const p of G.powers()) {
     if (p == me() || p == a || p == b || G.boss(p) || G.atWar(p, a) || G.allied(p, a) || G.canWar(p, a) || G.enemies(p).filter(G.isP).length) continue;
-    const near = G.reach(a, p) || G.reach(p, b) ? 1 : .08, hate = clamp(-G.op(p, a) / 60, 0, 1.3), friend = clamp(G.op(p, b) / 60, 0, 1), scared = clamp((S().ten - 32) / 50, 0, 1);
+    const near = G.reach(a, p) || G.reach(p, b) ? 1 : .08 * (G.isP(b) || G.age() > 3 ? 1 : 0), hate = clamp(-G.op(p, a) / 60, 0, 1.3), friend = clamp(G.op(p, b) / 60, 0, 1), scared = clamp((S().ten - 32) / 50, 0, 1);
     const together = G.strength(p) * 1.1 + G.sum(G.enemies(a).map(e => G.strength(e))) + G.sum(G.openAllies(p, p).map(e => G.strength(e) * .4)), r = together / (G.side(a, p) + 1);
     const nape = G.nap(p, a) ? 1 - P(p).honour : 1;
     if (r > .95 && G.rnd() < near * nape * scared * (.12 + hate * .5 + friend * .4)) G.declare(p, a, `, in answer to the attack on ${G.the(b)}`);
@@ -203,11 +203,11 @@ const war = n => {
   const going = {}; for (const m of s.mv) if (m.n == n) { const t = m.p[m.p.length - 1]; going[t] = (going[t] || 0) + G.ground(m.u); }
   const threat = id => G.sum(RM[id].n.filter(isE).map(a => G.sum([...E].map(e => G.ground(R[a].st[e])))));
   // The player's generals never empty the home regions: two units where an enemy could land or march in, three in the capital, one where a neighbour dislikes us.
-  const watch = f => { if (n != me() || !G.isCore(f, n)) return 0; const c = P(n).cap == f ? 1 : 0; if (RM[f].n.some(isE) || RM[f].s.length && [...E].some(e => G.navyOf(e) > 0 && RM[f].s.some(a => G.canLand(e, n, G.nv.edge(a, f))))) return 2 + c; return RM[f].n.some(a => { const o = R[a].c; return o != n && !G.allied(n, o) && (!G.isP(o) || G.op(o, n) < 0); }) ? 1 + c : c; };
+  const watch = f => { if (n != me() || !G.isCore(f, n)) return 0; const c = P(n).cap == f ? 1 : 0; if (RM[f].n.some(isE) || RM[f].s.length && [...E].some(e => RM[f].s.some(a => R[a].c == e && G.canLand(e, n, G.nv.edge(a, f))))) return c ? Math.max(3, P(n).core.length < 3 ? Math.min(12, Math.ceil(G.sum([0, 1, 2].map(i => G.count(n, i))) * .35)) : 0) : 2; return RM[f].n.some(a => { const o = R[a].c; return o != n && !G.allied(n, o) && (!G.isP(o) || G.op(o, n) < 0); }) ? 1 + c : c; };
   { // generals who only defend still take back land that is ours
     const tg = {}; for (const id of mine) if (G.ground(army(id))) for (const a of G.adj(id)) if (isE(a) && (!hold || R[a].o == n || s.bat[a] && s.bat[a].att.some(x => x.n == n)) && !(G.bySea(id, a) && !G.canLand(n, R[a].c, G.nv.edge(id, a))) && !G.resting(id, n) && !(s.bat[a] && !s.bat[a].att.some(x => G.access(n, x.n)))) (tg[a] ??= []).push(id);
     const list = Object.keys(tg).map(t => {
-      const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = Math.max(threat(f) > 0 || G.isCore(f, n) ? 1 : 0, watch(f)), keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))); u[0] -= G.isP(n) && P(n).core.length < 3 && P(n).cap == f ? Math.max(keepN, Math.ceil(u[0] * .4)) : keepN; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
+      const att = tg[t].map(f => { const u = army(f).slice(); u[3] = 0; const left = Math.max(threat(f) > 0 || G.isCore(f, n) ? 1 : 0, watch(f)), keepN = Math.min(u[0], Math.max(left, RM[f].n.filter(x => x != t && isE(x)).length ? Math.round(u[0] * .25) : left), Math.min(u[0], Math.ceil((threat(f) - (RM[f].n.includes(t) ? G.sum([...E].map(e => G.ground(R[t].st[e]))) : 0)) * .45))), kept = n == me() ? Math.min(army(f)[0], Math.max(keepN, left)) : keepN; u[0] -= G.isP(n) && P(n).core.length < 3 && P(n).cap == f ? Math.max(kept, Math.ceil(u[0] * .4)) : kept; return { n, u, sea: G.bySea(f, t), f, from: f }; }).filter(a => G.ground(a.u));
       if (!att.length) return null; const B = s.bat[t], extra = B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []; const r = G.ratio(t, [...att, ...extra], R[t].c);
       const v = (4 + R[t].ind + RM[t].oil * 2 + (claims(n, t) ? 6 : 0) + (G.isP(R[t].c) && P(R[t].c).cap == t ? 8 : 0) + (R[t].o == n ? 8 : 0)) * Math.min(r, 3); return { t, att, r, v };
     }).filter(x => x && x.r > 1.42 - bold * .3 + (G.we && !s.bat[x.t] ? G.we.patience(n, x.t) : 0)).sort((a, b) => b.v - a.v);

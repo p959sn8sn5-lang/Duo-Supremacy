@@ -38,7 +38,11 @@ const mod = n => (isP(n) && POWERS[n].mods) || {};
 const N = n => S.n[n];
 const alive = n => S.n[n] && S.n[n].alive;
 const powers = () => PID.filter(alive);
-const cost = (n, i) => MAKE[i].cost * ((mod(n).cost || [])[i] || 1) * (G.te && S.n[n].te ? G.te.cost(n, i) : 1) * (G.pol ? G.pol.price(n, i) * (i < 4 ? G.sm.unit() : 1) : 1);
+// The ancient start: one game day is a month there, so soldiers are cheaper to raise and feed (by age), capitals have walls until gunpowder, and great powers leave the player alone at first.
+const OLDWAR = { unit: [1, .6, .6, .75, .9, 1], wall: 1.3, quiet: 730, tension: .4, exile: 60 };
+const thrift = () => cal ? OLDWAR.unit[age()] : 1, walls = (n, id) => cal && age() < 3 && isP(n) && POWERS[n].cap == id && S.r[id].c == n ? OLDWAR.wall : 1;
+const quietTill = () => (G.t0 || 0) + (S.hard === 0 ? 1461 : cal && (S.hard ?? 1) == 1 ? OLDWAR.quiet : 0);
+const cost = (n, i) => MAKE[i].cost * (i < 4 ? thrift() : 1) * ((mod(n).cost || [])[i] || 1) * (G.te && S.n[n].te ? G.te.cost(n, i) : 1) * (G.pol ? G.pol.price(n, i) * (i < 4 ? G.sm.unit() : 1) : 1);
 // All regions of this game as one flat list, because looking them up by name hundreds of thousands of times a year was the slowest thing in the game.
 let flat = [], fr = null, fm = null; const RL = () => { if (fr !== S.r || fm !== MAP.R || flat.length != fm.length) { fr = S.r; fm = MAP.R; flat = fm.map(r => S.r[r.id]); } return flat; };
 const regs = n => { const l = RL(), m = MAP.R, out = []; for (let i = 0; i < l.length; i++) if (l[i].c == n) out.push(m[i].id); return out; };
@@ -78,7 +82,7 @@ const side = (n, viewer) => strength(n) + sum(openAllies(n, viewer).map(x => str
 const atPeace = n => { const l = S.war; for (let i = 0; i < l.length; i++) if (l[i].a == n || l[i].b == n) return false; return true; };
 const prodMod = n => n == 'USA' && !G.t0 ? (atPeace(n) ? clamp(.38 + S.ten / 130, .38, 1) : 1) : n == 'CHN' ? (N(n).united ? 1 : .6) : 1;
 const output = n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * hard(n, 'make');  // per month
-const upkeep = n => mil(n) * .007;
+const upkeep = n => mil(n) * .007 * thrift();
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
 const tribute = n => { let v = 0; for (const p in S.n) { const b = S.n[p].pup; if (!b || b != n && p != n || !alive(p)) continue; const x = output(p) * .3; if (b == n) v += x; if (p == n) v -= x; } return v; };
 const net = n => Math.max(output(n) * .25, output(n) * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n));
@@ -115,7 +119,7 @@ const roleMul = (n, i, role, id, sea, foe, from) => {
   } else {
     v *= t.def;
     if (m.home && isCore(id, n)) v *= m.home;
-    if (m.fort && m.fort[id] && S.r[id].c == n) v *= m.fort[id];
+    if (m.fort && m.fort[id] && S.r[id].c == n) v *= m.fort[id]; else v *= walls(n, id);
   }
   return v;
 };
@@ -271,7 +275,7 @@ const fight = (id, B) => {
 const retreat = id => { if (S.bat[id]) endBattle(id, false); };
 
 // ---------- war and peace ----------
-const canWar = (a, b) => { if (b == S.me && a != b && S.hard === 0 && S.day < (G.t0 || 0) + 1461) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
+const canWar = (a, b) => { if (b == S.me && a != b && S.day < quietTill()) return 'quiet years'; if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
 const truce = (a, b) => { const d = S.tru[[a, b].sort().join()]; return d > S.day ? d : 0; };
 const tension = v => S.ten = clamp(S.ten + v, 0, 100);
 const reach = (a, b) => { const ok = {}, own = x => { const c = S.r[x].c; return ok[c] ??= c == a || !!alive(c) && allied(a, c); }; for (const r of regs(b)) { const m = RM[r]; if (m.n.some(own) || m.s.some(own)) return true; } return false; };
@@ -283,8 +287,8 @@ const declare = (a, b, why = '') => {
   if (isP(a) && K.gov == 'dem') K.sta = Math.max(0, K.sta - 15); if (betray && isP(a)) K.cred = (K.cred || 0) - 3;
   if (betray) { G.hi.mark(b, 'betrayed', a); addTr(b, a, -60); addOp(b, a, -60); for (const p of powers()) if (p != b) addTr(p, a, -18); }
   addWar(a, b);
-  tension((isP(b) ? 10 : 5) * (mod(a).tension || 1) * (G.pol.GV(a).tens || 1)); addOp(b, a, -50);
-  for (const p of powers()) if (p != a && p != b) addOp(p, a, op(p, b) < -25 || (CLAIMS[p] || []).some(c => S.r[c].o == b) ? 4 : isP(b) ? -12 : -7);
+  tension((isP(b) ? 10 : cal && age() < 4 ? 5 * OLDWAR.tension : 5) * (mod(a).tension || 1) * (G.pol.GV(a).tens || 1)); addOp(b, a, -50);
+  for (const p of powers()) if (p != a && p != b) addOp(p, a, op(p, b) < -25 || (CLAIMS[p] || []).some(c => S.r[c].o == b) ? 4 : isP(b) ? -12 : cal && age() < 4 ? -3 : -7);
   const t = `${The(a)} ${betray ? 'broke its word and ' : ''}declared war on ${the(b)}${why}.`;
   news(t, 'war', [a, b]); story(t);
   for (const p in S.n) if (alive(p) && p != a && p != b) { if (boss(p) == a) addWar(p, b); else if (boss(p) == b) addWar(p, a); }
@@ -322,6 +326,9 @@ const checkFall = (n, by) => {
   if (!alive(n) || G.pc && G.pc.waiting(n)) return; const left = regs(n);
   if (!isP(n)) { if (!left.length) { const t = `${The(n)} has fallen to ${the(by)}.`; news(t, 'war', [n, by]); story(t); if (by == me()) stop({ k: 'victory', n }); else G.pol.fate(n, by, isP(by) ? G.pol.aiFate(n, by) : 'annex'); } return; }
   if (left.length && homeLost(n) < POWERS[n].falls - 1e-6) return;
+  // In the old world one city can be the whole home. A power that still holds other land has two months to win it back.
+  if (cal && age() < 4 && left.some(id => S.r[id].o == n)) { const k = N(n); if (k.lh == null) { k.lh = S.day; if (n == me()) stop({ k: 'news', title: `${rn(POWERS[n].cap)} is lost`, text: `Your armies fight on from ${rn(left[0])}. Win ${rn(POWERS[n].cap)} back before ${G.yn(S.day + OLDWAR.exile)}, or ${the(n)} surrenders.`, who: [by], bad: 1 }); } if (S.day - k.lh < OLDWAR.exile) return; }
+  delete N(n).lh;
   // A power surrenders. The enemy holding most of its home leads the peace.
   const foes = enemies(n), held = {}; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == n && foes.includes(R.c)) held[R.c] = (held[R.c] || 0) + RM[r.id].ind + 1; }
   const lead = Object.keys(held).sort((a, b) => held[b] - held[a])[0] || by, big = isP(lead) ? lead : foes.find(isP) || by;
@@ -419,7 +426,7 @@ const spy = (n, o) => { if (N(n).inf < spyCost) return null; N(n).inf -= spyCost
 
 // ---------- time ----------
 const day = () => {
-  S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; }
+  S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; for (const n of powers()) { const k = N(n); if (k.lh == null) continue; if (atPeace(n) || boss(n) || homeLost(n) < POWERS[n].falls - 1e-6) { delete k.lh; if (n == me() && !atPeace(n)) news(`${rn(POWERS[n].cap)} is yours again.`, 'good', [n]); } else if (S.day - k.lh >= OLDWAR.exile) checkFall(n, S.r[POWERS[n].cap].c); if (S.over) return; } }
   const d = date(), dom = d.getUTCDate(), mon = d.getUTCMonth();
   // production, every day
   for (const n of powers()) {
@@ -490,6 +497,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { walls, quietTill, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

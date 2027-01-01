@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 8, d: '1 January 2027', t: 'A smoother map', l: [
+    ['The map follows your finger', 'Dragging no longer stops while new land is drawn. The clock also waits while you move the map, so you miss nothing.'],
+    ['Room to breathe in ancient times', 'On Normal, nobody starts a war with you in the first two game years, until about 276 BC. The World page points out a weaker neighbour.'],
+    ['Stronger homes', 'Soldiers cost less in the old ages and capitals have city walls. A great power that loses its home but still holds other land of its own has a few years to win it back.']] },
   { n: 7, d: '1 January 2027', t: 'More map, older music', l: [
     ['Put the side panel away', 'With the phone sideways, tap the small arrow beside the panel, or swipe the panel to the right, and the map fills the screen. Tap the arrow again to bring it back.'],
     ['It comes out when you need it', 'Tap a region and the panel opens for it, then goes away again when you close it. A yellow arrow means that something is waiting for your answer.'],

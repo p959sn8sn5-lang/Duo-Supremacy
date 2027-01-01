@@ -30,7 +30,7 @@ const mul = (n, id) => { if (atPeace(n) || n == 'XEN') return 1; const l = level
 // The way supply takes to a region, capital first.
 const way = (n, id) => { const m = map(n), p = []; for (let a = id, k = 0; a && m[a] && k++ < 60; a = m[a][1]) p.unshift([a.replace('~', ''), m[a][0]]); return p.filter((x, i) => !i || x[0] != p[i - 1][0]); };
 const tick = () => { // every five days
-  if (S().day % 5 != 2) return; const C = cut(), on = {};
+  if (S().day % 5 != 2) return; const C = cut(), on = {}; memo = {}; // land taken since the last look must not count as cut off
   for (const r of MAP.R) { const R = S().r[r.id]; for (const n in R.st) { const u = R.st[n]; if (!G.ground(u) || !G.alive(n) || n == 'XEN' || atPeace(n) || level(n, r.id) < 2) continue; const k = n + r.id; on[k] = 1;
     if (C[k] == null) { C[k] = S().day; if (G.isP(n)) { if (n == me()) G.news(`Your troops in ${r.name} are cut off from supply.`, 'bad', [n]); else if (G.atWar(n, me()) && G.ground(u) > 2) G.news(`${G.The(n)}’s troops in ${r.name} are cut off.`, 'good', [n]); } }
     else if (S().day - C[k] >= L.melt && (S().day - C[k]) % 10 < 5) { const i = [0, 1, 2].filter(i => u[i]).sort((a, b) => u[b] - u[a])[0], x = Math.max(1, Math.round(u[i] * .12)); u[i] -= x; if (n == me()) G.news(`Hunger in ${r.name} cost you ${x} ${UNITS[i].name.toLowerCase()}.`, 'bad', [n]); } } }

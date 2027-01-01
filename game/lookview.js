@@ -4,12 +4,12 @@
 globalThis.LK = (() => {
 const A = globalThis.LAND_ART, pic = k => { const i = new Image(); i.onload = () => { i.ok = 1; n++; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('land')); }; i.src = A[k]; return i; };
 let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('rough') } : {}; const ok = k => IM[k] && IM[k].ok;
-let all = null, rough = null;
+let rough = null;
 // c: a canvas whose units are map units times 10. One call for each copy of the world that is in view.
 const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(IM.sea, 0, 0, MAP.W * 10 + 12, MAP.H * 10); };
-const over = (c, PATH, px, k) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
+const over = (c, PATH, px, k, seen) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
   if (ok('relief')) { c.globalAlpha = .8; c.drawImage(IM.relief, 0, 0, MAP.W * 10, MAP.H * 10); }
-  if (ok('rough') && k > 1.1) { all ||= (() => { const p = new Path2D(); for (const id in PATH) p.addPath(PATH[id]); return p; })(); rough ||= c.createPattern(IM.rough, 'repeat'); rough.setTransform(new DOMMatrix().scale(1.15)); c.globalAlpha = Math.min(.5, (k - 1.1) * .5); c.fillStyle = rough; c.fill(all); }
+  if (ok('rough') && k > 1.1) { const all = new Path2D(); for (const id in PATH) if (!seen || seen(id)) all.addPath(PATH[id]); rough ||= c.createPattern(IM.rough, 'repeat'); rough.setTransform(new DOMMatrix().scale(1.15)); c.globalAlpha = Math.min(.5, (k - 1.1) * .5); c.fillStyle = rough; c.fill(all); }
   c.restore(); };
 
 // ---- country names ----
