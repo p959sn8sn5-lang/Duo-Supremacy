@@ -459,7 +459,9 @@ const month = mon => {
 // Factories switch to the army until the war is over. Offered when the generals take over the defence.
 const warFooting = n => { const P = N(n); if (!P.w0) P.w0 = P.w.slice(); P.w = [6, 1, 2, P.w[3] ? 1 : 0, 0, P.w[5] ? 1 : 0]; }, peaceFooting = n => { const P = N(n); if (P.w0 && atPeace(n)) { P.w = P.w0; delete P.w0; } };
 // Time moves in days when you are at war, in months when you are not.
-const pace = () => atPeace(me()) ? 30 : 1;
+// How long a day lasts at 1x, in thousandths of a second: in peace (30), in a war against lesser nations alone and far from home (7), in every other war (1).
+const DAYMS = { 30: 600, 7: 1500, 1: 4000 };
+const pace = () => { const n = me(); if (atPeace(n)) return 30; if (enemies(n).some(e => isP(e) || e == 'XEN' || G.cw && G.cw.foe(n, e))) return 1; const l = RL(), m = MAP.R; for (let i = 0; i < l.length; i++) if (isCore(m[i].id, n) && (l[i].c != n || S.bat[m[i].id])) return 1; return 7; };
 
 // ---------- new game and saving ----------
 const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
@@ -474,6 +476,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

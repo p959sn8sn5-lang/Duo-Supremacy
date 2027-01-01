@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 4, d: '1 January 2027', t: 'Take your time', l: [
+    ['A much slower clock', 'A month of peace now takes about 18 seconds at 1×. You can still speed it up to 32×.'],
+    ['News waits for you', 'Nothing fades away while you look elsewhere. It waits behind the envelope next to the clock.'],
+    ['Time holds while you read', 'The clock stands still while a card is open. Small news arrives together, so the game stops less often.']] },
   { n: 3, d: '1 January 2027', t: 'A golden age begins', l: [
     ['Golden and dark ages', 'Your deeds count. Every ten years the world looks back, and a busy decade brings a golden age. Find it in the first line under Home.'],
     ['Twelve world wonders', 'Only one of each can exist. Whoever holds the region holds the wonder, so guard it well.'],
