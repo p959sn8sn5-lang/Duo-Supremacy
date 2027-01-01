@@ -3,6 +3,13 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 13, d: '1 January 2027', t: 'Your people have opinions', l: [
+    ['Rewind', 'Go back to an earlier moment and choose differently. The game keeps moments by itself, above all before your wars. You find it in the Menu, also after a defeat.'],
+    ['Lands you rule', 'Lands you conquer fight back now. Rule them with a soft hand or a strict one, or set them free. Politics, then Your people.'],
+    ['People on the move', 'People flee wars and look for a better life. You decide how wide your door is open.'],
+    ['News and campaigns', 'Win hearts at home and abroad, and live with a press that is free, guided or censored.'],
+    ['Charts', 'See every nation’s army and industry rise and fall, in the history book or from any category of the leaderboard.'],
+    ['Share your story', 'Turn a campaign into a short film for your friends, from the history book.']] },
   { n: 12, d: '1 January 2027', t: 'Families and challenges', l: [
     ['Ten short challenges', 'Ten short games with one goal each. Save Athens, win as Poland, or race for the asteroids. Find them on the title screen. Your campaign waits where you left it.'],
     ['Ruling families', 'Kings and queens now have children, heirs and jealous relatives. Teach your heir, arrange a wedding with another court, and watch the brother who smiles too much. Republics choose between two candidates instead.'],
