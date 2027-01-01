@@ -38,6 +38,8 @@ jobs:
           xcrun simctl install "$ID" build/sim/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$ID" "$(node -p "require('./capacitor.config.json').appId")"; sleep 12
           for D in 1 3; do xcrun simctl io "$ID" screenshot --display=$D "out/duo-$D.png" || true; done; ls out
+          # Small copies in the log, so they can be looked at without downloading.
+          for D in 1 3; do sips -Z 900 -s format jpeg -s formatOptions 60 "out/duo-$D.png" --out "build/s$D.jpg" >/dev/null && echo "PICTURE $D" && base64 -b 400 -i "build/s$D.jpg" && echo "END $D"; done
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.send }}
         with: { name: duo-picture, path: out/duo-*.png, retention-days: 7, if-no-files-found: ignore }
