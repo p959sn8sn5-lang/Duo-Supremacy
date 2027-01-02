@@ -6,7 +6,8 @@ const args = process.argv.slice(2), release = args.includes('--release'), game =
 const cfg = JSON.parse(fs.readFileSync(p.join(root, 'capacitor.config.json'), 'utf8')), NAME = cfg.appName;
 const read = f => fs.readFileSync(p.join(game, f), 'utf8'), stop = m => { console.error('STOPPED: ' + m); process.exit(1); };
 // Folders whose files stay on their own and are fetched when they are needed. On the phone they are kept for offline, in this order.
-const LATER = ['art', 'music'];
+const LATER = ['art', 'music']; // Pictures first, then music, then extra sounds, then voices.
+const RANK = f => /^art\/(vox|say)_/.test(f) ? 3 : /^art\/(placesfx|themefx)\./.test(f) ? 2 : f.startsWith('music/') ? 1 : f == 'art/satart.js' ? .5 : 0; // satart: only for the satellite map
 let h = read('index.html'); const h0 = h;
 
 // 1. Fonts go inside the file, so nothing is fetched from the internet.
@@ -30,13 +31,14 @@ const loose = fs.readdirSync(game).filter(f => f != 'index.html' && f != 'style.
 
 // 4. Write both versions.
 const out = d => { const o = p.join(root, d); fs.rmSync(o, { recursive: true, force: true }); fs.mkdirSync(o, { recursive: true }); return (f, x) => fs.writeFileSync(p.join(o, f), x); }, art = f => fs.readFileSync(p.join(root, 'art', f));
-const later = LATER.flatMap(d => fs.existsSync(p.join(game, d)) ? fs.readdirSync(p.join(game, d)).sort().map(f => d + '/' + f) : []); if (later.some(f => !/^\w+\/[\w-]+\.js$/.test(f))) stop('art/ and music/ may only hold .js files with plain names.');
+const later = LATER.flatMap(d => fs.existsSync(p.join(game, d)) ? fs.readdirSync(p.join(game, d)).sort().map(f => d + '/' + f) : []).sort((a, b) => RANK(a) - RANK(b)); if (later.some(f => !/^\w+\/[\w-]+\.js$/.test(f))) stop('art/ and music/ may only hold .js files with plain names.');
 const addLater = d => { for (const f of later) { fs.mkdirSync(p.dirname(p.join(root, d, f)), { recursive: true }); fs.copyFileSync(p.join(game, f), p.join(root, d, f)); } };
 const sha = x => crypto.createHash('sha256').update(x).digest('hex').slice(0, 12);
 out('www')('index.html', h.replaceAll('@VERSION@', sha(h))); addLater('www');
 const web = out('web'), head = `<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${NAME}">\n<meta name="theme-color" content="#13242c">\n<meta name="robots" content="noindex,nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-180.png">`;
 // iOS keeps a strip beside the camera that a home screen page can't draw on. It fills it with the page's background colour, so use the colour of what is next to it.
-const strip = '<style>html,body{background:#13242c}html:has(#start:not([hidden]),#hb:not([hidden])),html:has(#start:not([hidden]),#hb:not([hidden])) body{background:#0a1419}</style>';
+// The side panel changes colour with the age, so the page follows it (--strip).
+const strip = '<style>html,body{background:var(--strip,#13242c)}html:has(#start:not([hidden]),#hb:not([hidden])),html:has(#start:not([hidden]),#hb:not([hidden])) body{background:#0a1419}</style><script>{ let was = ""; setInterval(() => { const e = document.hidden ? null : document.getElementById("panel"); if (!e) return; const c = getComputedStyle(e).backgroundColor, m = c.match(/^rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)$/); if (c == was || !m || m[4] === "0") return; was = c; document.documentElement.style.setProperty("--strip", `rgb(${m[1]},${m[2]},${m[3]})`); }, 1000); }</script>';
 let page = h.replace('<meta name="viewport"', () => head + '\n<meta name="viewport"').replace('</head>', () => strip + '\n</head>'); if (page == h) stop('index.html has no viewport line.'); const version = sha(page); page = page.replaceAll('@VERSION@', version);
 addLater('web'); web('index.html', page); web('icon-180.png', art('icon-180.png')); web('icon-512.png', art('icon-512.png')); web('.nojekyll', ''); web('privacy.html', fs.readFileSync(p.join(__dirname, 'privacy.html'))); web('robots.txt', 'User-agent: *\nDisallow: /\n');
 web('manifest.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, start_url: './', scope: './', display: 'standalone', background_color: '#0a1419', theme_color: '#0a1419', icons: [{ src: 'icon-180.png', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));

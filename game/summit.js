@@ -26,7 +26,7 @@ const title = m => MO[m.k].t(m), about = m => MO[m.k].d(m);
 const valid = m => m.k == 'chair' ? G.alive(m.x) && !G.boss(m.x) : m.k == 'sanction' ? G.alive(m.x) && !G.boss(m.x) && !rule('sanction', m.x) : m.k == 'peace' ? bigWar() : m.k == 'guard' ? G.alive(m.x) && !G.boss(m.x) && !rule('guard', m.x) : m.k == 'ret' ? !G.alive(m.x) && G.alive(m.y) && G.pol.lands(m.x).some(id => S().r[id].c == m.y && !S().bat[id]) : m.k == 'open' ? true : !rule(m.k);
 // Great powers that follow n: its allies that like it and have fewer points. Up to half of their points count for the alliance n leads, by how much they like n.
 const FOLLOW = .5, LIKE = 10, FULL = 50, followers = n => voters().filter(p => p != n && G.allied(p, n) && G.op(p, n) > LIKE && G.pol.total(p) < G.pol.total(n)), lends = (p, n) => G.pol.total(p) * FOLLOW * clamp((G.op(p, n) - LIKE) / (FULL - LIKE), 0, 1);
-const shareOf = n => { const t = G.sum(voters().map(G.pol.total)) || 1; return (G.pol.total(n) + G.sum(followers(n).map(p => lends(p, n)))) / t; };
+const shareOf = n => G.still(() => G.keep('shareOf', n, shareOf0)), shareOf0 = n => { const t = G.sum(voters().map(G.pol.total)) || 1; return (G.pol.total(n) + G.sum(followers(n).map(p => lends(p, n)))) / t; };
 const losing = n => G.sum(MAP.R.map(r => { const R = S().r[r.id]; return R.o == n && R.c != n ? 1 : R.o != n && R.c == n ? -1 : 0; }));
 // What a power thinks of a motion before anyone talks to it. Above 0 is yes.
 const base = (n, m) => {
@@ -41,7 +41,7 @@ const base = (n, m) => {
     case 'trade': return dem ? 35 : g == 'com' ? -30 : g == 'fas' ? -18 : 12;
     case 'quiet': return (g == 'com' ? -28 : g == 'aut' || g == 'mon' ? 32 : 0) + (N(n).sta < 50 ? 25 : -6) - (n == 'USA' ? 15 : 0);
     case 'open': return 34 + (dem ? 12 : 0) - 32 * S().tre.filter(t => t.sec && (t.a == n || t.b == n) && t.cl.some(G.live)).length;
-  } return 0;
+  } return G.sx ? G.sx.lean(n, m) : 0;
 };
 const lean = (n, m) => clamp(base(n, m) + (m.w[n] || 0) + (m.push[n] || 0) + (m.by && m.by != n ? G.op(n, m.by) * .15 : m.by == n ? 30 : 0), -100, 100);
 const say = v => v > 45 ? 'Yes' : v > 8 ? 'Leans yes' : v >= -8 ? 'Undecided' : v >= -45 ? 'Leans no' : 'No';
@@ -55,7 +55,7 @@ const pledged = (n, m) => { const p = promises(n, m)[0]; return p ? dir(p.c.x) :
 // Everything that could be put to a vote now.
 const ideas = () => {
   const l = [], a = (k, x, y) => { const m = { k, x, y }; if (valid(m)) l.push(m); };
-  for (const n of voters()) a('sanction', n); a('peace'); a('disarm'); a('trade'); a('quiet'); a('open');
+  for (const n of voters()) a('sanction', n); a('peace'); a('disarm'); a('trade'); a('quiet'); a('open'); if (G.sx) for (const k of G.sx.motions()) a(k);
   for (const n of Object.keys(S().n).filter(n => !G.isP(n))) { if (G.alive(n)) { if (G.powers().some(p => N(p).aims.some(z => !z.off && z.x == n) || (CLAIMS[p] || []).some(id => S().r[id].o == n))) a('guard', n); } else { const id = G.pol.lands(n).find(id => G.isP(S().r[id].c)); if (id) a('ret', n, S().r[id].c); } }
   return l;
 };
@@ -97,6 +97,7 @@ const defy = n => { G.hi.mark(n, 'defied'); N(n).cred = (N(n).cred || 0) - 4; fo
 const apply = (m, r, obey = true) => {
   const out = r.notes; if (!r.pass) return out;
   const resist = n => n == me() ? !obey : lean(n, m) < -35 && G.rnd() < (1 - honour(n)) * .8;
+  if (G.sx) G.sx.passed(m, addRule);
   if (m.k == 'chair') M().chair = m.x;
   if (m.k == 'sanction') sanction(m.x);
   if (m.k == 'disarm') { addRule('disarm', null, 3); G.tension(-12); }
@@ -132,10 +133,12 @@ const deals = n => { // computer powers look for votes
   if (N(n).inf > 30 && o != me()) lobby(n, o, m.id, d);
 };
 // More than half of the world's political points for ten years wins the game. In a game that starts in ancient times this counts from 1800: before that nobody can lead a world they can't reach.
+// The share of all political points that wins. Over the ages many powers fall, and with few left one of them soon has half. So from the ancient start it takes more: 54% with seven powers, 66% with four or fewer.
+const need = () => G.off ? .5 + .04 * clamp(8 - voters().length, 0, 4) : .5, most = () => need() == .5 ? 'more than half' : `more than ${Math.round(need() * 100)}%`;
 const early = () => !!G.off && G.age() < 4;
 const lead = () => {
-  const k = M(), v = voters(), top = v.map(n => [n, shareOf(n)]).sort((a, b) => b[1] - a[1]).map(x => x[0])[0]; if (!top || v.length < 2 || S().over || early()) return;
-  if (shareOf(top) > .5) { if (k.lead != top) { k.lead = top; k.lm = 0; } k.lm++; if (k.lm == 1 || k.lm == 60 || k.lm == 108) { if ((k.said || {})[top + k.lm] == null || S().day - k.said[top + k.lm] > 900) { (k.said = k.said || {})[top + k.lm] = S().day; G.stop({ k: 'lead', n: top, left: WIN - k.lm }); } for (const p of v) if (p != top) { N(p).base[top] = (N(p).base[top] || 0) - 6; G.addOp(p, top, -6); } }
+  const k = M(), v = voters(), top = G.still(() => v.map(n => [n, shareOf(n)])).sort((a, b) => b[1] - a[1]).map(x => x[0])[0]; if (top && G.gs && !G.gs.may('pol', top)) { if (k.lm) { k.lead = null; k.lm = 0; } return; } if (!top || v.length < 2 || S().over || early()) return;
+  if (shareOf(top) > need()) { if (k.lead != top) { k.lead = top; k.lm = 0; } k.lm++; if (k.lm == 1 || k.lm == 60 || k.lm == 108) { if ((k.said || {})[top + k.lm] == null || S().day - k.said[top + k.lm] > 900) { (k.said = k.said || {})[top + k.lm] = S().day; G.stop({ k: 'lead', n: top, left: WIN - k.lm }); } for (const p of v) if (p != top) { N(p).base[top] = (N(p).base[top] || 0) - 6; G.addOp(p, top, -6); } }
     if (k.lm >= WIN) { S().over = { win: top == me() ? 1 : 0, pol: 1, by: top, d: S().day }; S().q = []; G.story(`${The(top)} held most of the world’s political points for ten years and leads the world.`); G.onOver && G.onOver(); } }
   else if (k.lm > 0) { k.lm = Math.max(0, k.lm - 2); if (!k.lm) k.lead = null; }
 };
@@ -150,6 +153,11 @@ const voteText = (x, old) => { const m = find(x); return `${dir(x) > 0 ? 'yes' :
 const upset = c => { const m = find(c.x); return m ? voters().filter(p => p != c.from && p != c.to && lean(p, m) * dir(c.x) < -40) : []; };
 const prod = n => rule('sanction', n) ? .8 : rule('trade') ? 1.06 : 1;
 const unit = () => rule('disarm') ? 1.25 : 1;
-G.sm = { early, YEARS, WIN, ASK, LOBBY, MO, fill, voters, rule, title, about, base, lean, say, weight, find, dir, pledged, ideas, mine, propose, lobby, lobbyGain, vote, apply, end, exposed, attack, tick, month, worth, wishes, voteText, upset, prod, unit, shareOf, followers, lends, FULL, call };
+// The player's answer to a rival who leads: its allies cool towards it and lend it less, and it loses a year of its lead.
+const BLOCK = { cost: 30, more: 20, old: 2192, wait: 365, op: 25, back: 12 }; // each time in the last six years makes the next one dearer, so it buys time and doesn't win by itself
+const said = () => (M().bl || []).filter(d => S().day - d < BLOCK.old), blockCost = () => BLOCK.cost + BLOCK.more * said().length;
+const noBlock = () => { const k = M(), n = me(); return !k.lead || k.lead == n || !k.lm || G.boss(n) ? 'Nobody is ahead.' : S().day - (k.blk ?? -9e9) < BLOCK.wait ? `Possible again from ${G.dateText(k.blk + BLOCK.wait)}.` : N(n).inf < blockCost() ? `You need ${blockCost()} influence.` : ''; };
+const block = () => { if (noBlock()) return ''; const k = M(), n = me(), L = k.lead, f = followers(L); N(n).inf -= blockCost(); k.bl = [...said(), S().day]; k.blk = S().day; for (const p of f) if (p != n) { G.addOp(p, L, -BLOCK.op); N(p).base[L] = (N(p).base[L] || 0) - 8; } G.addOp(L, n, -20); k.lm = Math.max(1, k.lm - BLOCK.back); const t = `${The(n)} speaks out against the power of ${the(L)}.`; G.news(t, 'leak', [n, L]); G.story(t); return `${f.length ? `${f.filter(p => p != n).map((p, i) => i ? the(p) : The(p)).join(', ').replace(/, ([^,]*)$/, ' and $1')} listened. ` : ''}${The(L)} now has ${Math.round(shareOf(L) * 100)}% of the political points.`; };
+G.sm = { BLOCK, blockCost, noBlock, block, need, most, early, YEARS, WIN, ASK, LOBBY, MO, early: () => early() || !!G.gs && !G.gs.live('pol'), fill, voters, rule, title, about, base, lean, say, weight, find, dir, pledged, ideas, mine, propose, lobby, lobbyGain, vote, apply, end, exposed, attack, tick, month, worth, wishes, voteText, upset, prod, unit, shareOf, followers, lends, FULL, call };
 if (G.S) fill(G.S);
 }

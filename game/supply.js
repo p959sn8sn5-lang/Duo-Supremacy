@@ -11,12 +11,13 @@ const own = (id, n) => { const R = S().r[id]; return R.c == n && R.o == n; };
 const hub = n => { const c = regs(n).filter(id => own(id, n)), cap = POWERS[n] && POWERS[n].cap; return c.includes(cap) ? cap : c.sort((a, b) => S().r[b].ind + isCore(b, n) * 9 - S().r[a].ind - isCore(a, n) * 9)[0]; };
 const seaOpen = (n, a, b) => G.nv ? G.nv.open(n, a, b) : !G.enemies(n).some(e => G.navyOf(e) > 2 && G.seaRatio(n, e) < .28);
 // {id: [cost, from]} for every region supply can reach.
-const calc = n => {
+const calc = n => G.still(() => calc0(n)), calc0 = n => {
+  const way = {}, clear = (x, b) => way[G.nv ? G.nv.edge(x, b) : x + b] ??= seaOpen(n, x, b);
   const D = {}, h = hub(n); if (!h) return D; D[h] = [0, null]; const open = [h], done = new Set();
   while (open.length) {
     let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]][0] < D[open[k]][0]) k = i; const a = open.splice(k, 1)[0]; if (done.has(a)) continue; done.add(a);
     const put = (b, d) => { if (!done.has(b) && (!D[b] || d < D[b][0])) { D[b] = [d, a]; open.push(b); } }, d0 = D[a][0], sea = a.endsWith('~'), x = sea ? a.slice(0, -1) : a; // 'XXX~' is a ship off the coast of XXX
-    for (const b of RM[x].s) if (seaOpen(n, x, b)) put(b + '~', d0 + dist(x, b) * .1 + 20);
+    for (const b of RM[x].s) if (clear(x, b)) put(b + '~', d0 + dist(x, b) * .1 + 20);
     if (sea) { if (access(n, S().r[x].c)) put(x, d0 + 60); continue; }
     for (const b of RM[x].n) { const R = S().r[b], c = R.c; if (access(n, c)) put(b, d0 + dist(x, b) * (ROUGH[RM[b].t] || 1) * (isCore(b, n) ? .2 : R.o == c ? .4 : 1) * (R.raz ? 1.4 : 1) * (G.we ? G.we.haul(n, b) : 1) / G.bl.rail(x, b)); }
   } return D;
@@ -31,6 +32,7 @@ const mul = (n, id) => { if (atPeace(n) || n == 'XEN') return 1; const l = level
 const way = (n, id) => { const m = map(n), p = []; for (let a = id, k = 0; a && m[a] && k++ < 60; a = m[a][1]) p.unshift([a.replace('~', ''), m[a][0]]); return p.filter((x, i) => !i || x[0] != p[i - 1][0]); };
 const tick = () => { // every five days
   if (S().day % 5 != 2) return; const C = cut(), on = {}; memo = {}; // land taken since the last look must not count as cut off
+  G.still(() => { for (const r of MAP.R) { const s = S().r[r.id].st; for (const n in s) if (!memo[n] && n != 'XEN' && G.ground(s[n]) && G.alive(n) && !atPeace(n)) map(n); } }); // all at once is quicker
   for (const r of MAP.R) { const R = S().r[r.id]; for (const n in R.st) { const u = R.st[n]; if (!G.ground(u) || !G.alive(n) || n == 'XEN' || atPeace(n) || level(n, r.id) < 2) continue; const k = n + r.id; on[k] = 1;
     if (C[k] == null) { C[k] = S().day; if (G.isP(n)) { if (n == me()) G.news(`Your troops in ${r.name} are cut off from supply.`, 'bad', [n]); else if (G.atWar(n, me()) && G.ground(u) > 2) G.news(`${G.The(n)}’s troops in ${r.name} are cut off.`, 'good', [n]); } }
     else if (S().day - C[k] >= L.melt && (S().day - C[k]) % 10 < 5) { const i = [0, 1, 2].filter(i => u[i]).sort((a, b) => u[b] - u[a])[0], x = Math.max(1, Math.round(u[i] * .12)); u[i] -= x; if (n == me()) G.news(`Hunger in ${r.name} cost you ${x} ${UNITS[i].name.toLowerCase()}.`, 'bad', [n]); } } }

@@ -1,0 +1,23 @@
+# Measures how smooth the Windows game runs on a real Windows machine (no graphics card there, so this is the slowest case).
+name: Windows smoothness
+on: { workflow_dispatch: {}, push: { branches: [windows-game], paths: ['windows/smooth.js', 'windows/Program.cs', 'windows/shell.js', '.github/workflows/smooth.yml'] } }
+permissions: { contents: read }
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { size: [1920x1080, 2560x1440] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/pack.js game
+      - run: node windows/build.js web
+      - run: npm install --no-save playwright-core
+      - shell: pwsh
+        run: $s='${{ matrix.size }}'.Split('x'); Set-DisplayResolution -Width $s[0] -Height $s[1] -Force; Get-CimInstance Win32_VideoController | Select Name,CurrentHorizontalResolution,CurrentVerticalResolution; (Get-CimInstance Win32_Processor).Name
+        continue-on-error: true
+      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "as is=" "card on=--ignore-gpu-blocklist --enable-gpu-rasterization" "strong card=--force_high_performance_gpu"
+      - run: node windows/smooth.js "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ${{ matrix.size }} "Edge="
+        continue-on-error: true

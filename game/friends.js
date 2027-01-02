@@ -17,20 +17,20 @@ const RANK = ['', 'Friend', 'Partner', 'Ally'];
 const X = () => S().fr ||= { s: null, j: {}, ask: -9e9 };
 
 // ---------- what each country is good at ---------- read from its own land on the map, so it works in every starting year
-let kinds = {}, kk = ''; const kind = m => {
-  const k = S().seed0 + '|' + me() + '|' + Object.keys(MINORS).length + RM[MAP.R[0].id].ind; if (k != kk) kk = k, kinds = {};
+let kinds = {}, kk = ''; const kind = m => { if (G.kept && G.kept.kind == kinds && kinds[m]) return kinds[m];
+  const k = S().seed0 + '|' + me() + '|' + Object.keys(MINORS).length + RM[MAP.R[0].id].ind; if (k != kk) kk = k, kinds = {}; if (G.kept) G.kept.kind = kinds;
   if (kinds[m]) return kinds[m]; const all = Object.keys(MINORS).map(n => [n, POL.lands(n)]).filter(x => x[1].length), f = { ind: id => RM[id].ind, mil: id => RM[id].mp, sup: id => RM[id].s.length + RM[id].n.length * .5 };
   const val = (l, k) => sum(l.map(f[k])) / (k == 'sup' ? Math.sqrt(l.length) : 1), avg = {}; for (const k in f) avg[k] = sum(all.map(x => val(x[1], k))) / (all.length || 1) || 1;
   const own = POL.lands(m).length ? POL.lands(m) : G.regs(m); return kinds[m] = own.length ? Object.keys(f).sort((a, b) => val(own, b) / avg[b] - val(own, a) / avg[a])[0] : 'sup'; };
 
 // ---------- who stands with whom ----------
 const pact = m => Object.keys(S().mn.d[m] || {}).find(n => MN.has(m, n, 'p') && G.alive(n)) || null;
-const lead = m => G.boss(m) ? null : pact(m) || POL.leans(m);
+const lead = m => G.kept ? G.keep('lead', m, lead0) : lead0(m), lead0 = m => G.boss(m) ? null : pact(m) || POL.leans(m);
 const rank = (m, n = lead(m)) => !n || n != lead(m) || G.atWar(m, n) ? 0 : MN.has(m, n, 'p') ? 3 : MN.loy(m, n) >= PARTNER && MN.str(m, n) ? 2 : 1;
 const gift = (m, r) => Math.round(PER[kind(m)] * POL.size(m) * STEP[r] * 10) / 10;
 // Everything once a day. The screens ask for a fresh count, because a deal can be signed while time stands still.
 let memo = null, mkey = ''; const fresh = () => { mkey = ''; };
-const all = () => { const k = S().seed0 + '|' + me() + '|' + S().day; if (k == mkey && memo) return memo; const o = { p: {}, v: 0 }; for (const m of MN.lesser()) { const v = MN.vw(m), n = lead(m), r = rank(m, n); o.v += v; if (!r) continue; const p = o.p[n] ||= { l: [], v: 0, ind: 0, mil: 0, sup: 0 }; p.l.push([m, r]); p.v += v; p[kind(m)] += gift(m, r); } mkey = k; return memo = o; };
+const all = () => { const k = S().seed0 + '|' + me() + '|' + S().day; if (k == mkey && memo) return memo; const o = { p: {}, v: 0 }; G.still(() => { for (const m of MN.lesser()) { const v = MN.vw(m), n = lead(m), r = rank(m, n); o.v += v; if (!r) continue; const p = o.p[n] ||= { l: [], v: 0, ind: 0, mil: 0, sup: 0 }; p.l.push([m, r]); p.v += v; p[kind(m)] += gift(m, r); } }); mkey = k; return memo = o; };
 const NONE = { l: [], v: 0, ind: 0, mil: 0, sup: 0 }, side = n => S() && S().mn && all().p[n] || NONE;
 const plus = (n, k) => Math.min(CAP[k], side(n)[k]), fight = n => 1 + plus(n, 'mil') * FIGHT / 100;
 const share = n => side(n).v / (all().v || 1), voice = n => (VOICE.find(x => share(n) >= x[0]) || [0, 0])[1];

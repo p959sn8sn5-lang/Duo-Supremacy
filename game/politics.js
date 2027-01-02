@@ -33,7 +33,7 @@ const prod = n => (GV(n).prod || 1) * staMul(n) * (law(n, 'draft') == 2 ? .93 : 
 const infl = n => (GV(n).infl || 1) * [1.15, 1, .85][law(n, 'press')] * (N(n).sta < 35 ? .8 : 1) * G.hi.mul(n, 'infl') * (G.te ? G.te.mul(n, 'infl') : 1);
 const men = n => (GV(n).mp || 1) * [.7, 1, 1.7][law(n, 'draft')];
 const price = (n, i) => i < 4 ? (GV(n).unit || 1) * [1.1, 1, .88][law(n, 'eco')] * G.hi.mul(n, 'unit') : i == 4 ? (GV(n).fac || 1) * [.8, 1, 1.25][law(n, 'eco')] : 1;
-const wall = n => G.hi.mul(n, 'wall') * (GV(n).wall || 1) * [1.3, 1, .5][law(n, 'press')];
+const wall = n => G.hi.mul(n, 'wall') * (GV(n).wall || 1) * [1.3, 1, .5][law(n, 'press')] * (G.ec ? G.ec.wall(n) : 1);
 const allowed = (n, k, v) => { const g = gov(n), w = !G.atPeace(n); if (k == 'press' && v == 2 && g == 'dem') return 'A democracy can’t censor'; if (k == 'press' && v == 0 && (g == 'com' || g == 'fas')) return 'This government allows no free press'; if (k == 'draft' && v == 2 && g == 'dem' && !w) return 'Voters accept this only in a war'; if (k == 'eco' && v == 2 && g == 'dem' && !w && S().ten < 40) return 'Needs a war or tension of 40'; return ''; };
 const LAWCOST = 20, setLaw = (n, k, v) => { if (N(n).inf < LAWCOST || allowed(n, k, v)) return false; N(n).inf -= LAWCOST; N(n).law[k] = v; return true; };
 
@@ -41,7 +41,7 @@ const shift = (n, g, v) => { const s = N(n).sup; v = Math.min(v, 100 - s[g]); co
 // What pulls stability up or down. [value, reason]
 const mood = n => { const k = N(n), a = [[50, 'Starting point']]; const add = (v, t) => { if (Math.round(v)) a.push([v, t]); };
   add((k.sup[k.gov] - 50) * .5, 'Support for the government'); add(GV(n).sta || 0, 'Crown'); add([5, 0, -10][law(n, 'draft')], 'Army law'); add([5, 0, -8][law(n, 'eco')], 'Economy law'); add([0, 0, 5][law(n, 'press')], 'Press law');
-  if (!G.atPeace(n)) { const w = S().war.filter(w => w.a == n || w.b == n), d = Math.max(...w.map(w => S().day - w.d)) / 365; add(-Math.min(18, d * (gov(n) == 'fas' ? 9 : 5)), 'Tired of war'); } if (G.isP(n)) add(-G.homeLost(n) * 60, 'Home regions lost'); if (G.boss(n)) add(-12, 'Foreign control'); if (G.dy && G.isP(n)) add(G.dy.calm(n), 'The ruler'); if (G.gl) add(G.gl.fx(n, 'calm'), 'World wonders'); if (G.fa) add(G.fa.calm(n), 'Faith and culture'); return a; };
+  if (!G.atPeace(n)) { const w = S().war.filter(w => w.a == n || w.b == n), d = Math.max(...w.map(w => S().day - w.d)) / 365; if (!G.pp || !G.isP(n)) add(-Math.min(18, d * (gov(n) == 'fas' ? 9 : 5)), 'Tired of war'); } if (G.pp && G.isP(n)) add(G.pp.tired(n), 'Tired of war'); if (G.isP(n)) add(-G.homeLost(n) * 60, 'Home regions lost'); if (G.boss(n)) add(-12, 'Foreign control'); if (G.tree && G.tree.calm && G.isP(n)) add(G.tree.calm(n), 'The leading faction'); if (G.dy && G.isP(n)) add(G.dy.calm(n), 'The ruler'); if (G.gl) add(G.gl.fx(n, 'calm'), 'World wonders'); for (const f of G.moods || []) for (const x of f(n)) add(...x); if (G.ec && G.isP(n)) for (const x of G.ec.calm(n)) add(...x); if (G.pp) for (const x of G.pp.mood(n)) add(...x); if (G.fa) add(G.fa.calm(n), 'Faith and culture'); return a; };
 const moodSum = n => clamp(G.sum(mood(n).map(x => x[0])), 0, 100);
 
 const setGov = (n, g, how = '') => {
@@ -57,7 +57,7 @@ const setGov = (n, g, how = '') => {
   if (n != S().me && G.isP(n) && !G.boss(n)) G.stop({ k: 'news', title: `New government in ${the(n)}`, text: `${t} ${leader(n)} takes power.`, who: [n], ru: 1 });
 };
 // Spread your own politics in another country.
-const spreadCost = o => (G.isP(o) ? 15 : 10) * (G.sm.rule('quiet') ? 2 : 1), size = m => 1 + (G.sum(G.regs(m).map(id => G.RM[id].ind)) > 1.5 ? 1 : 0) + (G.sum(G.regs(m).map(id => G.RM[id].mp)) > 4.5 ? 1 : 0);
+const spreadCost = o => (G.isP(o) ? 15 : 10) * (G.sm.rule('quiet') ? 2 : 1), size = m => G.kept ? G.keep('size', m, size0) : size0(m), size0 = m => 1 + (G.sum(G.regs(m).map(id => G.RM[id].ind)) > 1.5 ? 1 : 0) + (G.sum(G.regs(m).map(id => G.RM[id].mp)) > 4.5 ? 1 : 0);
 let nk = '', nc = {}; const near = (n, o) => { const k = S().seed0 + '|' + S().me + Math.floor(S().day / 30); if (k != nk) nk = k, nc = {}; return nc[n + o] ??= G.reach(n, o); };
 const spreadGain = (n, o) => G.hi.mul(n, 'spread') * (G.isP(o) ? 5 : 13) * wall(o) * (near(n, o) ? 1 : .55) * (N(o).sta < 35 ? 1.4 : N(o).sta > 70 ? .75 : 1);
 const spread = (n, o) => {
@@ -69,9 +69,9 @@ const rally = n => { if (N(n).inf < 12) return false; N(n).inf -= 12; shift(n, g
 const reform = (n, g) => { if (N(n).inf < 40 || N(n).sup[g] < 30 || g == gov(n) || G.boss(n)) return false; N(n).inf -= 40; setGov(n, g, ' by reform'); N(n).sta = clamp(N(n).sta - 18, 5, 100); return true; };
 
 // Which great power a small country leans to, and everyone's political points.
-const leans = m => { if (G.boss(m)) return G.boss(m); const l = Object.entries(N(m).loy || {}).filter(x => G.isP(x[0]) && G.alive(x[0]) && x[1] >= 20).sort((a, b) => b[1] - a[1])[0]; return l ? l[0] : null; };
+const leans = m => { if (G.boss(m)) return G.boss(m); const l = N(m).loy; let b = null, v = 0; for (const x in l) if (l[x] >= 20 && l[x] > v && G.isP(x) && G.alive(x)) v = l[x], b = x; return b; };
 const points = n => { const a = [['Stability at home', N(n).sta / 10], ['Great power allies', G.allies(n).filter(x => G.isP(x) && G.boss(x) != n).length * 3]]; let f = 0, v = 0; for (const m in S().n) { if (m == n || !G.alive(m)) continue; if (G.boss(m) == n) v += G.isP(m) ? 5 : size(m) * 2; else if (!G.isP(m) && leans(m) == n) f += size(m) * (gov(m) == gov(n) ? 2 : 1); } a.push(['Small countries on your side', f], ['Vassals', v], ['Summit votes', S().sm.p[n] || 0], ['Leading the council', S().sm.chair == n ? 5 : 0], ['Kept and broken promises', N(n).cred || 0]); return a; };
-const total = n => Math.max(0, G.sum(points(n).map(x => x[1])));
+const total = n => G.kept ? G.keep('total', n, total0) : total0(n), total0 = n => Math.max(0, G.sum(points(n).map(x => x[1])));
 
 // ---------- unrest and what to do with land you took ----------
 const isForeign = (id, n) => origin(id) != n;
