@@ -3,6 +3,11 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 43, d: '2 January 2027', t: 'Less walking, less waiting', l: [
+    ['Shorter marches', 'From 1936 on, long marches over land take up to a third less time.'],
+    ['Less work for your computer', 'In quiet times the map is drawn half as often, and Nation and Research open faster the first time.'],
+    ['Pinned countries', 'Their strip no longer lies over the army cards.'],
+  ] },
   { n: 42, d: '2 January 2027', t: 'A joke for every card', l: [
     ['2,547 new lines', 'Every history card of 336 BC, 1950, 2000 and 2040 has a remark of its own.'],
     ['Word repairs', 'Nobody rents "an riding post" any more, and there are no photos before 1850.'],

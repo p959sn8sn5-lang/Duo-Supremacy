@@ -3,7 +3,7 @@
 globalThis.MV = (() => {
 const cv = document.getElementById('map'), ctx = cv.getContext('2d', { alpha: false }), { RM } = G;
 // Two screens on top of each other: while the map is dragged, the next picture is drawn in small steps on the one below, and then comes up. Fingers always touch cv.
-const cv2 = document.createElement('canvas'), SCR = [[cv, ctx], [cv2, cv2.getContext('2d', { alpha: false })]]; cv2.id = 'map2'; cv2.setAttribute('aria-hidden', 'true'); cv.after(cv2); let up = 0; const lift = i => { up = i; cv2.style.zIndex = i ? 0 : -1; };
+const cv2 = document.createElement('canvas'), SCR = [[cv, ctx], [cv2, cv2.getContext('2d', { alpha: false })]]; cv2.id = 'map2'; cv2.setAttribute('aria-hidden', 'true'); cv.after(cv2); let up = 0; const lift = i => { up = i; cv2.style.zIndex = i ? 0 : -1; SCR[i][0].style.opacity = ''; SCR[1 - i][0].style.opacity = 0; }; /* the lower screen is see-through, or the browser stretches it along for nothing with every picture */
 const PATH = {}, BOX = {}, COAST = {}, PAIR = {}; // drawn anew when the map changes, see old.js
 // The shapes are made when they are first needed and kept for each map, because the start screen looks at every starting year.
 const SHAPES = {}; let due = true; const lines = () => { if (!due) return; due = false; const all = [PATH, BOX, COAST, PAIR], id = MAP.R.map(r => r.id + r.d.length).join(); for (const o of all) for (const k in o) delete o[k]; if (SHAPES[id]) return all.forEach((o, i) => Object.assign(o, SHAPES[id][i])); make(); SHAPES[id] = all.map(o => ({ ...o })); };
@@ -152,8 +152,11 @@ const care = () => {
 };
 // Draws everything into c. It stops for breath at every yield, so that it can be spread over several frames. room: how far beyond the screen.
 const paint = function* (c, frac, room, go, slow) {
-  let swift = 0, lively = 0; const S = G.S, mx = free.x + free.w / 2, my = free.y + free.h / 2, at0 = v => Math.round((v + ROOM) * dpr), l = lie(), f = l[2], gone = melt ? (performance.now() - melt) / 180 : 1; if (gone >= 1) { if (melt && (!wide || was.k != cam.k)) dirty = true; melt = 0; } c.setTransform(1, 0, 0, 1, 0, 0);
-  if (gap(l) < room) { c.fillStyle = globalThis.MS ? MS.sea : '#0b1a21'; c.fillRect(0, 0, cv.width, cv.height); if (wide) for (const i of shifts()) c.drawImage(wide.c, dpr * (ROOM + mx + (i * MAP.W - cam.x) * cam.k), dpr * (ROOM + my - cam.y * cam.k), MAP.W * cam.k * dpr, MAP.H * cam.k * dpr); if (spare && !melt) { const o = lie(spare); c.drawImage(next.c, at0(o[0]), at0(o[1]), next.c.width * o[2], next.c.height * o[2]); } }
+  let swift = 0, lively = 0; const small = globalThis.LITE && LITE.on ? .3 : 1; /* on the light map small things alone ask for ten pictures a second */ const S = G.S, mx = free.x + free.w / 2, my = free.y + free.h / 2, at0 = v => Math.round((v + ROOM) * dpr), l = lie(), f = l[2], gone = melt ? (performance.now() - melt) / 180 : 1; if (gone >= 1) { if (melt && (!wide || was.k != cam.k)) dirty = true; melt = 0; } c.setTransform(1, 0, 0, 1, 0, 0);
+  // Under the land: the sea, the far picture and the land from before, only in the strips that the land leaves free.
+  if (gap(l) < room && f == 1) { const cw = cv.width, ch = cv.height, in1 = (v, m) => Math.max(0, Math.min(m, v)), x0 = in1(at0(l[0]) + 2, cw), y0 = in1(at0(l[1]) + 2, ch), x1 = Math.max(x0, in1(at0(l[0]) + Math.floor(base.c.width * f) - 2, cw)), y1 = Math.max(y0, in1(at0(l[1]) + Math.floor(base.c.height * f) - 2, ch)), o = spare && !melt && lie(spare);
+    for (const [x, y, w, h] of [[0, 0, cw, y0], [0, y1, cw, ch - y1], [0, y0, x0, y1 - y0], [x1, y0, cw - x1, y1 - y0]]) { if (w < 1 || h < 1) continue; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = globalThis.MS ? MS.sea : '#0b1a21'; c.fillRect(x, y, w, h); if (wide) for (const i of shifts()) c.drawImage(wide.c, dpr * (ROOM + mx + (i * MAP.W - cam.x) * cam.k), dpr * (ROOM + my - cam.y * cam.k), MAP.W * cam.k * dpr, MAP.H * cam.k * dpr); if (o) c.drawImage(next.c, at0(o[0]), at0(o[1]), next.c.width * o[2], next.c.height * o[2]); c.restore(); } }
+  else if (gap(l) < room) { c.fillStyle = globalThis.MS ? MS.sea : '#0b1a21'; c.fillRect(0, 0, cv.width, cv.height); if (wide) for (const i of shifts()) c.drawImage(wide.c, dpr * (ROOM + mx + (i * MAP.W - cam.x) * cam.k), dpr * (ROOM + my - cam.y * cam.k), MAP.W * cam.k * dpr, MAP.H * cam.k * dpr); if (spare && !melt) { const o = lie(spare); c.drawImage(next.c, at0(o[0]), at0(o[1]), next.c.width * o[2], next.c.height * o[2]); } }
   if (f == 1) c.drawImage(base.c, at0(l[0]), at0(l[1])); else c.drawImage(base.c, at0(l[0]), at0(l[1]), base.c.width * f, base.c.height * f);
   if (melt) { const o = lie(old); c.globalAlpha = 1 - gone; c.drawImage(next.c, at0(o[0]), at0(o[1]), next.c.width * o[2], next.c.height * o[2]); c.globalAlpha = 1; dirty = true; }
  const px = 10 / cam.k;
@@ -169,9 +172,9 @@ const paint = function* (c, frac, room, go, slow) {
   if (v.arrow) for (let i = 1; i < v.arrow.length; i++) line(v.arrow[i - 1], v.arrow[i], '#f0b85a', 1, [7, 6], 'plan:');
   const boxes = [], hit = (b, s = 0) => boxes.some(o => b.l + s < o.l + o.w + 2 && b.l + b.w + 2 > o.l + s && b.t + s < o.t + o.h + 1 && b.t + b.h + 1 > o.t + s), fg = globalThis.FG && FG.on, onS = (x, y) => x > -60 - room && x < W + 60 + room && y > -30 - room && y < high() + 30 + room && (!fg || FG.clear(wx(x), wy(y)));
   const um = globalThis.UM && UM.on(), ue = { cam, sx, sy, RM, hit, boxes, onS, shown, okN, colOf, mix, sel: v.sel, has: {}, frac, slow };
-  if (globalThis.WL && WL.map(c, { cam, sx, sy, onS, dpr, w: free.w, h: free.h, slow, seen: id => shifts().some(i => seen(id, i)) })) lively = 1;
-  if (globalThis.WAT && WAT.waves(c, { cam, sx, sy, dpr, w: W, h: H, slow })) lively = 1;
-  if (globalThis.MO && MO.under(c, { cam, sx, sy, onS, dpr, w: W, h: high(), frac, slow })) lively = 1;
+  if (globalThis.WL && WL.map(c, { cam, sx, sy, onS, dpr, w: free.w, h: free.h, slow, seen: id => shifts().some(i => seen(id, i)) })) lively = lively || small;
+  if (globalThis.WAT && WAT.waves(c, { cam, sx, sy, dpr, w: W, h: H, slow })) lively = lively || small;
+  if (globalThis.MO && MO.under(c, { cam, sx, sy, onS, dpr, w: W, h: high(), frac, slow })) lively = lively || small;
   // battles
   for (const id in S.bat) { const B = S.bat[id], x = sx(RM[id].x), y = sy(RM[id].y) - (um && cam.k > 1 ? UM.size(cam.k) * .2 : 0); if (!onS(x, y)) continue; for (const a of B.att) line(a.from, id, '#ff5533', 1, 0, 'hit:' + a.n); const mine = S.r[id].c == S.me || B.att.some(a => a.n == S.me); if (!mine && cam.k < .8) continue; if (globalThis.BT) { if (!G.sp || G.sp.sees(id) || B.att.some(a => G.sp.sees(id, a.n))) { BT.bar(c, id, B, x, y, ue); lively = 1; } continue; } const p = B.pa ? B.pa * sumB(B.att) / (B.pa * sumB(B.att) + B.pd * Math.max(1, G.sum(Object.values(S.r[id].st).map(G.ground)))) : .5; c.fillStyle = '#000a'; c.beginPath(); c.arc(x, y - 23, 13, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = colOf(S.r[id].c); c.beginPath(); c.arc(x, y - 23, 11, 0, 7); c.stroke(); c.strokeStyle = colOf(B.att[0].n); c.beginPath(); c.arc(x, y - 23, 11, -1.57, -1.57 + 6.283 * p); c.stroke(); c.fillStyle = '#fff'; c.font = '700 13px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(Math.round(p * 100), x, y - 22.5); boxes.push({ l: x - 14, t: y - 37, w: 28, h: 28 }); }
   // moving units
@@ -179,7 +182,7 @@ const paint = function* (c, frac, room, go, slow) {
   yield; if (globalThis.WE) WE.map(c, { cam, sx, sy, onS, boxes });
   if (globalThis.GL) GL.map(c, { cam, sx, sy, onS, boxes });
   if (S.od && S.od.m && S.od.m.some(m => m.k == 'storm' && onS(sx(RM[m.id]?.x), sy(RM[m.id]?.y)))) swift = Math.max(swift, 15);
-  if (globalThis.CT) CT.map(c, { cam, sx, sy, onS }); if (globalThis.PTY && PTY.map(c, { cam, sx, sy, onS, dpr, slow })) lively = 1;
+  if (globalThis.CT) CT.map(c, { cam, sx, sy, onS }); if (globalThis.PTY && PTY.map(c, { cam, sx, sy, onS, dpr, slow })) lively = lively || small;
   if (globalThis.WR) WR.map(c, { cam, sx, sy, onS, dpr, slow });
   if (globalThis.BPV) BPV.map(c, { cam, sx, sy, onS, boxes, colOf, frac });
   if (globalThis.OA) OA.map(c, { cam, sx, sy, RM, onS, boxes, has: ue.has, frac });
@@ -203,8 +206,8 @@ const paint = function* (c, frac, room, go, slow) {
   if (globalThis.AR) AR.map(c, { cam, sx, sy, onS, boxes, frac, taps: seaBox });
   yield; if (globalThis.BT) BT.draw(c, ue); if (globalThis.SG) SG.draw(c, { sx, sy, onS, k: cam.k }); if (globalThis.NG) NG.pin(c, sx, sy, cam.k);
   if (globalThis.PTY) PTY.sky(c, { cam, sx, sy, dpr });
-  if (globalThis.LUX && LUX.map(c, { cam, sx, sy, x: free.x, y: free.y, w: free.w, h: free.h, slow })) lively = 1;
-  if (globalThis.MO && MO.over(c, { cam, sx, sy, onS, dpr, w: W, h: high(), frac, slow })) lively = 1;
+  if (globalThis.LUX && LUX.map(c, { cam, sx, sy, x: free.x, y: free.y, w: free.w, h: free.h, slow })) lively = lively || small;
+  if (globalThis.MO && MO.over(c, { cam, sx, sy, onS, dpr, w: W, h: high(), frac, slow })) lively = lively || small;
   if (!lay.names) return; yield;
   let live = 0; if (cam.k < 1.9 || shownBig) for (const n of globalThis.FG ? G.fg.pow() : G.powers()) { const cap = POWERS[n].cap, id = S.r[cap].c == n ? cap : N(n); if (id) text(G.nm(n), sx(RM[id].x), sy(RM[id].y) + (ue.has[id] || 20), '700 17px "Barlow Condensed",sans-serif', '#fff', cam.k < 1.9 && (!(globalThis.LK && LK.ok('sea')) || LK.small.has(n))); } shownBig = live; live = 0;
   if (cam.k > 1.5 || shownLow) for (const r of MAP.R) { if (slow && onS(sx(r.x), sy(r.y)) && nth++ % 14 == 13) yield; if (!lit(r.id)) continue; text(r.name, sx(r.x), sy(r.y) + (ue.has[r.id] || 19), '600 14px Barlow,sans-serif', '#dfe8eb', cam.k > 1.5 && (BOX[r.id][2] - BOX[r.id][0] > 70 / cam.k || r.id == v.sel || cam.k > 4)); } if (globalThis.FDV) FDV.names(text, { cam, sx, sy }); shownLow = live; v.swift = swift; v.lively = lively;

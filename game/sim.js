@@ -182,7 +182,9 @@ const ratio = (id, att, foe) => { const c = setup(id, att, foe), d = bodies(c.D)
 
 // ---------- movement ----------
 const spd = (n, i, sea) => sea ? 420 : UNITS[i].kmd * (mod(n).spd || 1) * G.te.spd(n, i) * (i == 1 ? mod(n).spdTan || 1 : 1);
-const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + (sea && G.fy && ground(u) ? G.fy.far(a, b) : dist(a, b)) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
+// A march over a large region, from 1936 on: the first `near` of the way count in full, the rest `far`.
+const LONGWAY = globalThis.LONGWAY = { near: 800, far: .5 }, wayLen = (a, b) => { const d = dist(a, b); return age() < 5 || d <= LONGWAY.near ? d : LONGWAY.near + (d - LONGWAY.near) * LONGWAY.far; };
+const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + (sea && G.fy && ground(u) ? G.fy.far(a, b) : sea ? dist(a, b) : wayLen(a, b)) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
 // Shortest way through friendly land, ending at `to` (which may be hostile). null if there is none.
 const route = (n, from, to) => still(() => route0(n, from, to)) || (G.fy ? G.fy.ship(n, from, to) : null), route0 = (n, from, to) => {
   const D = { [from]: 0 }, prev = {}, open = [from], done = new Set();

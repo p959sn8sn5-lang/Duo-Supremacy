@@ -52,7 +52,7 @@ const docks = (c, v) => { const k = v.cam.k, s = S(); if (!lay.dock || !own() ||
 // ---------- joined to the map ----------
 const land = MO.land, under = MO.under, over = MO.over;
 MO.land = (c, f) => { COAST = f.COAST; land(c, f); };
-MO.under = (c, v) => { const now = performance.now(), dt = Math.min(.2, (now - last) / 1000), run = playing(); last = now; if (run) T += dt; watch(dt, run); const a = under(c, v), b = flow(c, v), d = !(globalThis.LITE && LITE.on) && docks(c, v), e = ranks(c, v); return a || run && (b || d || e); };
+MO.under = (c, v) => { const now = performance.now(), dt = Math.min(.2, (now - last) / 1000), run = playing(); last = now; if (run) T += dt; watch(dt, run); const a = under(c, v), b = flow(c, v), d = !(globalThis.LITE && LITE.on) && docks(c, v), e = !(globalThis.LITE && LITE.on) && ranks(c, v); return a || run && (b || d || e); };
 MO.over = (c, v) => { const g = !(globalThis.LITE && LITE.on) && glare(c, v), a = over(c, v); return a || playing() && g; };
 return { A, dock, get t() { return T; }, set t(x) { T = x; } };
 })();

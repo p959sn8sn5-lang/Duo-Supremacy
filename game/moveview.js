@@ -88,7 +88,7 @@ const HELD = {}, CHANGE = {}; const flags = (c, v) => { const k = v.cam.k, s = S
 // ---------- the calls from mapview.js ----------
 const view = v => { const a = v.cam.k, X0 = v.cam.x - v.w / 2 / a - 40 / a, X1 = v.cam.x + v.w / 2 / a + 40 / a, Y0 = v.cam.y - v.h / 2 / a - 60 / a, Y1 = v.cam.y + v.h / 2 / a + 60 / a; v.on = b => { if (b[3] < Y0 || b[1] > Y1) return false; for (const o of [-MAP.W, 0, MAP.W]) if (b[2] + o > X0 && b[0] + o < X1) return true; return false; }; return v; };
 // Both say true while something moves that needs every picture.
-const under = (c, v) => { const now = performance.now(), d = Math.min(.2, (now - last) / 1000); last = now; if (of != S()) { of = S(); stop = {}; } const run = playing() && !still(); if (run) { t += d; clock += d; } view(v); wrecks(c, v); const a = !(globalThis.LITE && LITE.on) && traffic(c, v), b = trails(c, v), e = flags(c, v); return run && (a || b || e); };
+const under = (c, v) => { const now = performance.now(), d = Math.min(.2, (now - last) / 1000); last = now; if (of != S()) { of = S(); stop = {}; } const run = playing() && !still(); if (run) { t += d; clock += d; } view(v); wrecks(c, v); const a = !(globalThis.LITE && LITE.on) && traffic(c, v), b = !(globalThis.LITE && LITE.on) && trails(c, v), e = flags(c, v); return run && (a || b || e); };
 const over = (c, v) => { view(v); const a = clouds(c, v); return playing() && !still() && a; };
 return { cloth, key, land, under, over, note, cut, get roads() { return ROADS; }, get t() { return t; }, set t(x) { t = clock = x; } };
 })();
