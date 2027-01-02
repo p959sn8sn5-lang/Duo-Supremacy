@@ -6,7 +6,7 @@ jobs:
   measure:
     runs-on: windows-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { machine: [a, b] } }
+    strategy: { fail-fast: false, matrix: { machine: [a] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -16,7 +16,7 @@ jobs:
       - shell: bash
         run: |
           npm install --no-save playwright-core; mkdir exe
-          for v in 1710e1a3fb 0cb442390b live; do
+          for v in live; do
             rm -rf web; if [ $v = live ]; then node windows/live.js web; else
               git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/$v -q .sha); rm -rf ../o; mkdir ../o; git archive FETCH_HEAD | tar x -C ../o; cp -r node_modules ../o/; (cd ../o; node tools/pack.js game); cp -r ../o/web web; fi
             node windows/build.js web | tail -1 | cut -c1-120; mkdir exe/$v; cp "windows/bin/Release/net48/Duo Supremacy.exe" exe/$v/
@@ -26,5 +26,5 @@ jobs:
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force; (Get-CimInstance Win32_Processor).Name
         continue-on-error: true
       - shell: bash
-        env: { YEARS: '1936,war' }
-        run: for n in 1 2; do for v in 1710e1a3fb 0cb442390b live; do echo "@@ $v round $n"; node windows/smooth.js "exe/$v/Duo Supremacy.exe" 1920x1080 card= || true; done; done
+        env: { YEARS: '1936' }
+        run: for n in 1 2 3; do for v in card noslim; do echo "@@ $v round $n"; node windows/smooth.js "exe/live/Duo Supremacy.exe" 1920x1080 $v= || true; done; done
