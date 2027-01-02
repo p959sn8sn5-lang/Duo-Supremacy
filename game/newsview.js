@@ -3,6 +3,12 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 35, d: '2 January 2027', t: 'Painted short scenes and realistic units for every age', l: [
+    ['Painted short scenes', 'Wars, peace, treaties and new rulers are painted now, and every great power has its own city, people and flag. Ancient times, 2000 and 2040 follow as their pictures are finished.'],
+    ['Realistic units for every age', 'From the phalanx to the far future.'],
+    ['Treaties signed in style', 'When you sign an alliance, you see it happen.'],
+    ['Lighter', 'The iPhone needs less memory, discovering land no longer stops the game for a moment, and another campaign opens with a shorter wait.'],
+  ] },
   { n: 34, d: '2 January 2027', t: 'Realistic units and music that follows the war', l: [
     ['Realistic units', 'Tanks, ships and planes from 1936 to our age look like the real thing. You can go back to the classic look where you pick your map style.'],
     ['An advisor who guides you', 'From your first day to the end of the game, somebody tells you what to do next and why. You choose how much they say.'],
