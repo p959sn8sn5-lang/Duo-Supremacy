@@ -6,6 +6,7 @@ const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two
   { n: 43, d: '2 January 2027', t: 'Less walking, less waiting', l: [
     ['Shorter marches', 'From 1936 on, long marches over land take up to a third less time.'],
     ['Less work for your computer', 'In quiet times the map is drawn half as often, and Nation and Research open faster the first time.'],
+    ['The end stays on screen', 'After a win or a defeat the last page with "Keep playing" and "New game" always comes up.'],
     ['Pinned countries', 'Their strip no longer lies over the army cards.'],
   ] },
   { n: 42, d: '2 January 2027', t: 'A joke for every card', l: [
