@@ -6,7 +6,7 @@ jobs:
   measure:
     runs-on: windows-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { size: [1920x1080], game: [live, live-again, 1710e1a3fb] } }
+    strategy: { fail-fast: false, matrix: { size: [1920x1080], game: [live, live-again, 0cb442390b, 1710e1a3fb] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
