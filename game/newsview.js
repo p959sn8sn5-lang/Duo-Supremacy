@@ -3,6 +3,12 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 23, d: '1 January 2027', t: 'Raise your colors', l: [
+    ['Command like a general', 'On a PC, hold Shift and drag a box around your armies, then right-click where they should go. Armies and fleets can live on the number keys, right-click opens a short menu, and X clears the screen.'],
+    ['Design your flag', 'Stripes, colors and 27 symbols. It flies over your cities, your troops and your ships. Look beside your country’s name under Nation.'],
+    ['The streets are full', 'Win a war, crown a ruler or discover something first, and your cities celebrate with crowds, flags and fireworks.'],
+    ['Rebuild and help', 'Send food and doctors after a disaster, even to a rival, and it will not forget. After a war, pay to put a beaten nation back on its feet. It becomes a friend, and a customer.'],
+    ['Time slows when it matters', 'When an attack or a war next door starts, the clock eases down and tells you why. Turn it off in Settings, under Gameplay.']] },
   { n: 22, d: '1 January 2027', t: 'The command room', l: [
     ['A new look for the whole game', 'Metal windows, a flag for every country, a card for every army and fleet, and a top bar with what counts.'],
     ['Politics in one window', 'Your leader, the parties, the national spirits, and every law and budget together.'],

@@ -19,7 +19,7 @@ const under = (x, y) => { let r = MV.pickAt(x, y); if (globalThis.UM) r = UM.tap
 const picked = () => { const u = ui(), v = u.v, m = G.S.me, from = v && (v.k == 'region' ? v.id : v.k == 'order' ? v.from : null), st = from && G.S.r[from].st[m]; return from && u.from == from && u.u && G.units(u.u) && st && G.units(st) ? from : null; };
 const busy = () => G.S.q.length || G.S.over && !ui().look;
 // Right click: send the picked troops. Moving over friendly land happens at once, an attack shows the odds first. Without troops it closes the page.
-const order = (x, y) => { if (!playing() || busy()) return; const v = ui().v, m = G.S.me, from = picked(); if (v && v.k == 'fleet') return MV.tap(x, y); if (v && !/^(region|order|sea)$/.test(v.k)) return;
+const order = (x, y) => { if (!playing() || busy()) return; if (globalThis.CTL && CTL.right(x, y)) return; const v = ui().v, m = G.S.me, from = picked(); if (v && v.k == 'fleet') return MV.tap(x, y); if (v && !/^(region|order|sea)$/.test(v.k)) return;
   if (!from) { if (v) leave(); return; } const to = under(x, y); if (!to || to == from) return; const c = G.S.r[to].c; if (!G.atWar(m, c) && !G.access(m, c)) return note(`Your troops may not enter ${G.rn(to)}. ${G.The(c)} would have to let you through. Click it to ask.`, x, y);
   MV.onTap(to); if (!G.atWar(m, c)) press(`#view [data-a="send:${from}:${to}"]`); };
 const leave = () => globalThis.DU && DU.on ? DU.shut() : press('#view [data-a="close"]');
@@ -72,7 +72,7 @@ const enter = () => { const f = front(); if (!f && press('#view [data-a^="send:"
 // A page or a map that has no button of its own on the screen right now.
 const call = a => { const b = document.querySelector('#dnav [data-a="' + a + '"]') || Object.assign(document.createElement('button'), { hidden: true }), own = b.isConnected; if (!own) { b.dataset.a = a; document.body.append(b); } b.click(); if (!own) b.remove(); };
 const DO = { play: () => { if (inMenu(ui().v)) { if (!ui().play) ran = 1; for (let i = 0; i < 3 && inMenu(ui().v); i++) back(); } else $('play').click(); }, fast: () => pace(1), slow: () => pace(-1), in: () => zoomKey(.35), out: () => zoomKey(-.35), home: () => press('[data-z="0"]'), lay: () => press('#lay'), news: () => press('#unread'), side: () => $('side').click(), board: () => $('rank').click(), find: () => { if (globalThis.FN) call('find'); } };
-const run = id => { if (DO[id]) return DO[id](); if (id.startsWith('m:')) return call('lmode:' + id.slice(2)); if (busy()) return; if (id.startsWith('tab')) { const b = $('tabs').children[id.slice(3) - 1]; if (b) b.click(); } if (id.startsWith('p:') && KB.pages().some(p => p[0] == id)) call(id.slice(2)); };
+const run = id => { if (globalThis.CTL && CTL.run(id)) return; if (DO[id]) return DO[id](); if (id.startsWith('m:')) return call('lmode:' + id.slice(2)); if (busy()) return; if (id.startsWith('tab')) { const b = $('tabs').children[id.slice(3) - 1]; if (b) b.click(); } if (id.startsWith('p:') && KB.pages().some(p => p[0] == id)) call(id.slice(2)); };
 addEventListener('keydown', e => { if (!pc || e.isComposing) return; const k = e.code;
   if (typing(e)) { if (k == 'Space') e.stopImmediatePropagation(); return; } // a space in a name is a space, not "play"
   if (e.ctrlKey || e.metaKey || e.altKey) return; const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); }, onBtn = e.target.tagName == 'BUTTON' || e.target.tagName == 'A', slide = e.target.type == 'range';
