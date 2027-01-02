@@ -41,3 +41,4 @@ got=[];a=await start('http://127.0.0.1:8123/');const nv=await until(()=>a.g.eval
 await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:go"],[data-a="continue"]');b&&b.click()});await wait(800);execFileSync('taskkill',['/PID',''+a.c.pid]);await end(a);
 a=await start(OFF);ok('and it is still the new version later',await a.g.evaluate(v=>document.documentElement.innerHTML.includes('"'+v+'"'),NEW));ok('old game files are cleared',fs.readdirSync(p.join(home,'game')).length==1);execFileSync('taskkill',['/PID',''+a.c.pid]);await end(a);
 console.log(fs.existsSync(p.join(home,'log.txt'))?fs.readFileSync(p.join(home,'log.txt'),'utf8'):'no log');ok('the log says what draws',/drawn by /.test(fs.readFileSync(p.join(home,'log.txt'),'utf8')));console.log(bad?bad+' wrong':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});
+// Changes here start the check on Windows; changes in game/ alone do not.
