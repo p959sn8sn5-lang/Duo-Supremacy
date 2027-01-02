@@ -110,7 +110,7 @@ class Window : Form {
     Text = "Duo Supremacy"; BackColor = Color.FromArgb(10, 20, 25); MinimumSize = new Size(640, 480); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None;
     var area = Screen.PrimaryScreen.WorkingArea; StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(area.X + area.Width / 10, area.Y + area.Height / 12, area.Width * 4 / 5, area.Height * 5 / 6); WindowState = FormWindowState.Maximized;
     var w = Program.Read("window.txt").Split(' '); if (w.Length == 6) try { var n = w.Select(int.Parse).ToArray(); var b = new Rectangle(n[0], n[1], n[2], n[3]); if (Screen.AllScreens.Any(s => Rectangle.Intersect(s.WorkingArea, b).Width > 200 && Rectangle.Intersect(s.WorkingArea, b).Height > 120)) { Bounds = b; WindowState = n[4] == 1 ? FormWindowState.Maximized : FormWindowState.Normal; } wantFull = n[5] == 1; } catch { }
-    Controls.Add(view); if (Try != "nolabel") Controls.Add(wait); Load += async (s, e) => await Open(); FormClosing += Going; often.Tick += (s, e) => Ask("duoApp.save()");
+    Controls.Add(view); Controls.Add(wait); Load += async (s, e) => await Open(); FormClosing += Going; often.Tick += (s, e) => Ask("duoApp.save()");
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); int on = 1; try { DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } }
 
@@ -127,19 +127,18 @@ class Window : Form {
       t.AreDevToolsEnabled = Environment.GetEnvironmentVariable("DUO_HOME") != null; // only for test.js
       t.AreDefaultContextMenusEnabled = t.IsStatusBarEnabled = t.IsZoomControlEnabled = t.AreBrowserAcceleratorKeysEnabled = t.IsPinchZoomEnabled = t.IsSwipeNavigationEnabled = t.IsPasswordAutosaveEnabled = t.IsGeneralAutofillEnabled = false;
       c.NewWindowRequested += (s, e) => { e.Handled = true; Out(e.Uri); };
-      c.NavigationStarting += (s, e) => { if (Try != "file" && !e.Uri.StartsWith("https://" + Host + "/")) { e.Cancel = true; Out(e.Uri); } };
+      c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith("https://" + Host + "/")) { e.Cancel = true; Out(e.Uri); } };
       c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
       c.ContainsFullScreenElementChanged += (s, e) => Full(c.ContainsFullScreenElement);
       c.DownloadStarting += (s, e) => e.Handled = true; // the backup goes to Downloads; the game says so itself
       c.ProcessFailed += (s, e) => { Program.Log("view stopped: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.GpuProcessExited && ++falls == 2) try { Program.Write("card.txt", "plain"); } catch { } };
       c.WebMessageReceived += Heard;
       c.NavigationCompleted += async (s, e) => { view.Visible = true; wait.Visible = false; if (first) { first = false; view.Focus(); if (wantFull) await Press("duoApp.full()"); often.Start(); Look(); } };
-      if (Try != "noshell") await c.AddScriptToExecuteOnDocumentCreatedAsync(new StreamReader(Program.Inside("shell.js")).ReadToEnd());
+      await c.AddScriptToExecuteOnDocumentCreatedAsync(new StreamReader(Program.Inside("shell.js")).ReadToEnd());
       Show(Files.Folder, Files.Version);
     } catch (Exception e) { Program.Log(e); MessageBox.Show(this, "Duo Supremacy could not start.\n\n" + e.Message, "Duo Supremacy", MessageBoxButtons.OK, MessageBoxIcon.Error); done = true; Close(); }
   }
-  static readonly string Try = Environment.GetEnvironmentVariable("DUO_TRY") ?? "";
-  void Show(string folder, string v) { if (Try == "file") { view.CoreWebView2.Navigate("file:///" + folder.Replace('\\', '/') + "/index.html"); return; } view.CoreWebView2.SetVirtualHostNameToFolderMapping(Host, folder, CoreWebView2HostResourceAccessKind.DenyCors); view.CoreWebView2.Navigate(Url + "?v=" + v); }
+  void Show(string folder, string v) { view.CoreWebView2.SetVirtualHostNameToFolderMapping(Host, folder, CoreWebView2HostResourceAccessKind.DenyCors); view.CoreWebView2.Navigate(Url + "?v=" + v); }
   static void Out(string u) { if (Uri.TryCreate(u, UriKind.Absolute, out var x) && (x.Scheme == "https" || x.Scheme == "http" || x.Scheme == "mailto")) try { Process.Start(new ProcessStartInfo(x.AbsoluteUri) { UseShellExecute = true }); } catch { } }
   async void Ask(string js) { try { await view.CoreWebView2.ExecuteScriptAsync(js); } catch { } }
   // As if the player had clicked, because full screen needs that.

@@ -554,7 +554,7 @@ const frame = t => {
   const dt = Math.min(200, t - prev); prev = t; if (globalThis.SC && S()) acc *= SC.step(dt, ui.play && !ui.held && !S().q.length);
   if (S() && $('start').hidden) { if (!S().over) S().tp = (S().tp || 0) + dt / 1000;
     if (S().q.length) rest = t + 900; const wait = reading(); let ran = 0; if (ui.play && !wait && !MV.moving && t > rest && !(globalThis.TV && TV.busy) && !S().q.length && !S().over) { acc += dt; let ms = msDay(), n = 0; while (acc >= ms && n++ < 12 && !S().q.length && !S().over) { acc -= ms; G.day(); if (globalThis.SC) SC.look(); ran++; ms = msDay(); } if (n >= 12) acc = 0; // Saves battery: 30 pictures a second at most while nobody touches the map. Slow marches get a new one each half point, and a still map only twice a second.
-      const gap = globalThis.SET ? SET.v.fps : 30; if (pressing || t - (frame.d || 0) > (MV.lively ? gap : Math.max(gap, Math.min(450, .5 * ms / (MV.swift || 1e-6))))) { frame.d = t; MV.dirty = true; }
+      const gap = globalThis.SET ? Math.max(SET.v.fps, SET.gap || 0) : 30; if (pressing || t - (frame.d || 0) > (MV.lively ? gap : Math.max(gap, Math.min(450, .5 * ms / (MV.swift || 1e-6))))) { frame.d = t; MV.dirty = true; }
       if (ran) { ren += ran; if (S().q.length || S().over || t - sav > 20000 && !MV.moving) { sav = t; save(); } if (S().q.length || S().over) { render(); acc = 0; } else if (t - (frame.r || 0) > 450) { frame.r = t; const hold = ui.v && /deal|add|what|help|war$|summit|motion|ideas/.test(ui.v.k); if (hold || pressing || MV.moving) hud(); else render(); } } }
     if (MV.dirty) { MV.dirty = false; const ms = msDay(); MV.draw(ui.play ? Math.min(1, acc / ms) : 0); }
   }

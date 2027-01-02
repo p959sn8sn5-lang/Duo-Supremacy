@@ -71,10 +71,11 @@ const army = () => { if (S().over) return set('arm', arm, ''); const n = me(), c
 let on = false; const build = () => { on = true; was = {}; $('dtop').insertBefore(bar, $('dright')); $('dtop').append(flag); $('dright').prepend(ten); app.insertBefore(al, panel); app.insertBefore(arm, panel); };
 const unbuild = () => { on = false; for (const e of [bar, flag, ten, al, arm]) e.remove(); };
 const place = () => { const open = !app.classList.contains('slim'), q = S().q[0] && open, z = Z(), r = open && !q ? panel.getBoundingClientRect() : null, x = r && r.left < 40 ? Math.round(r.right / z) + 8 : 8, k = [x, q ? 1 : 0].join(); if (k == was.place) return; was.place = k; fit = Math.max(2, Math.min(12, Math.floor((innerWidth / z - x - 262) / 48))); thought = 0; al.style.left = x + 'px'; arm.style.left = x + 'px'; was.arm = null; };
-const sync = () => { const d = globalThis.DU && DU.on; if (d && !on) build(); if (!d && on) unbuild(); if (!on || !playing()) return; place(); fillBar(); alerts(); army(); note(); };
+let seen = '', soft = 0, look = 0; const peek = () => { look = 0; if (on && playing()) { place(); note(); } }, later = () => { if (!look) look = requestAnimationFrame(() => setTimeout(peek)); };
+const sync = () => { const d = globalThis.DU && DU.on; if (d && !on) build(); if (!d && on) unbuild(); if (!on || !playing()) return; later(); const k = [S().day, S().me, S().q.length, app.className, innerWidth, innerHeight].join(), now = performance.now(); if (k != seen || now - soft > 2000 || !was.al) { seen = k; soft = now; G.still(() => { fillBar(); army(); }); } else if (now - thought > 2600) G.still(alerts); };
 // The short messages get exactly the gap between the window and the right side, so no word hides behind a window.
 const note = () => { const t = $('toasts'); if (!t) return; const a = $('panel').getBoundingClientRect(), b = $('dout').getBoundingClientRect(), z = MV.big || 1, gap = b.width && a.width && a.left < 60 ? (b.left - a.right) / z - 24 : 300; const w = Math.round(Math.max(150, Math.min(300, gap))) + 'px'; if (was.tw != w) { was.tw = w; t.style.setProperty('--tw', w); } };
-setInterval(() => { if (!document.hidden) sync(); }, 400); document.addEventListener('click', () => setTimeout(() => { if (on && playing()) { place(); fillBar(); } })); addEventListener('resize', () => { was = {}; });
+setInterval(() => { if (!document.hidden) sync(); }, 400); document.addEventListener('click', () => { later(); setTimeout(() => { if (on && playing()) { fillBar(); soft = 0; } }, 30); }); addEventListener('resize', () => { was = {}; });
 
 // ---------- metal ----------
 const css = document.createElement('style'); CA.own.add(css); css.textContent = `
