@@ -4,3 +4,4 @@ web
 build
 out
 ios/App/CapApp-SPM/symlinks
+.live
