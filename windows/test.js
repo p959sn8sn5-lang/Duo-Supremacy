@@ -11,7 +11,7 @@ const start=async url=>{const c=spawn(exe,[],{env:{...process.env,DUO_HOME:home,
 const end=async a=>{await a.b.close().catch(()=>{});return!!await until(()=>a.c.gone,8000)};const OFF='http://127.0.0.1:9/';
 let t=Date.now(),a=await start(OFF);console.log('first start',Date.now()-t,'ms');snap('1-start');
 ok('PC screen is on',await a.g.evaluate(()=>document.documentElement.classList.contains('pc')));
-await a.g.evaluate(()=>{localStorage.setItem('duo-tales','off');localStorage.setItem('duo-guide','done')});await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:new"]');b&&b.click()});await wait(500);
+await a.g.evaluate(()=>{localStorage.setItem('duo-tales','off');localStorage.setItem('duo-guide','done')});await a.g.reload();await until(()=>a.g.evaluate(()=>!!document.querySelector('[data-a]')));await wait(2500);await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:new"]');b&&b.click()});await wait(500);
 await a.g.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.dataset.a=='begin');b.click()});await wait(2500);snap('2-map');
 ok('a game runs',await a.g.evaluate(()=>!!G.S&&document.getElementById('start').hidden));
 await until(()=>a.g.evaluate(()=>!document.querySelector('#dhint [data-dk=got]')||(document.querySelector('#dhint [data-dk=got]').click(),1)));await wait(300);
