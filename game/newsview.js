@@ -3,6 +3,15 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 34, d: '2 January 2027', t: 'Realistic units and music that follows the war', l: [
+    ['Realistic units', 'Tanks, ships and planes from 1936 to our age look like the real thing. You can go back to the classic look where you pick your map style.'],
+    ['An advisor who guides you', 'From your first day to the end of the game, somebody tells you what to do next and why. You choose how much they say.'],
+    ['Real faces', 'Rulers and generals look like real people and grow old. All of them are invented.'],
+    ['The music follows the war', 'Tense when an army gathers at your border, louder with your battles, and silent after a loss.'],
+    ['Ministers who bicker', 'They comment on your choices and on each other. See Around the table on the Control page.'],
+    ['Medals for bad ideas', '17 silly awards for your finest mistakes, in the history book.'],
+    ['Lighter on your computer', 'A new campaign is ready almost at once. Pictures need about a third less memory, and the first battle no longer stutters. On battery a laptop stays cool and quiet.'],
+  ] },
   { n: 33, d: '2 January 2027', t: 'Living seas and a world that reacts', l: [
     ['The sea has moods', 'Waves in a storm, calm water in the sun, and ice in the far north that comes and goes with the seasons.'],
     ['The world reacts to you', 'Small signs on the map show how each country feels about you: a cheering crowd, your flag, or your statue under a sheet.'],

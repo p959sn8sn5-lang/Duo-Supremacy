@@ -3,7 +3,7 @@
 'use strict';
 globalThis.LK = (() => {
 const A = globalThis.LAND_ART, big = matchMedia('(hover:hover) and (pointer:fine)').matches, full = i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return c; }, pic = k => { const i = new Image(); i.onload = () => { i.ok = 1; n++; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('land')); }; i.src = A[k]; i.decode && i.decode().catch(() => {}); return i; };
-let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('rough') } : {}; const ok = k => IM[k] && IM[k].ok, pix = k => big ? IM[k].b ||= full(IM[k]) : IM[k]; // pix: on a PC, the picture unpacked once and kept
+let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('rough') } : {}; const ok = k => IM[k] && IM[k].ok, pix = k => { const i = IM[k]; if (!big || k == 'rough') return i; if (!i.b) { i.b = full(i); i.src = ''; } return i.b; }; /* one copy is enough: the file's own picture goes */ // pix: on a PC, the picture unpacked once and kept
 let rough = null; const warm = () => { const c = document.createElement('canvas'); c.width = c.height = 8; const q = c.getContext('2d'); for (const k in IM) if (ok(k)) q.drawImage(pix(k), 0, 0, 8, 8); };
 // c: a canvas whose units are map units times 10. One call for each copy of the world that is in view.
 const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(pix('sea'), 0, 0, MAP.W * 10 + 12, MAP.H * 10); };

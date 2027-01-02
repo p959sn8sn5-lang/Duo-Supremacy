@@ -4,16 +4,17 @@
 globalThis.SN = (() => {
 const KEY = 'duo-sound', set = { m: .6, f: .8, s: 0, p: 1, v: .8 }, $ = id => document.getElementById(id), S = () => G.S, me = () => G.S.me, NOW = () => performance.now() / 1000, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k of ['m', 'f', 's', 'p', 'v']) if (o && o[k] >= 0 && o[k] <= 1) set[k] = o[k]; } catch {}
-const TITLES = { calm0a: 'The Map Room', calm0b: 'The Last Quiet Year', war0: 'Steel and Mud', calm1a: 'Cold Front', calm1b: 'Listening Post', war1: 'Red Telephone', calm2a: 'Satellites', calm2b: 'Open Borders', war2: 'Coalition', calm3a: 'Quiet Network', calm3b: 'Tidal Power', war3: 'Swarm', calm4a: 'Sunlight, Collected', calm4b: 'Nine Minutes from Home', war4: 'Orbital', alien: 'They Do Not Answer', old1a: 'Olive Harbour', old1b: 'Temple at Dawn', oldw1: 'Shields Together', old2a: 'Candle and Quill', oldw2: 'Raise the Ladders', old3a: 'Letters from Court', oldw3: 'Colours Forward', old4a: 'Gaslight' };
+const TITLES = { calm0a: 'The Map Room', calm0b: 'The Last Quiet Year', war0: 'Steel and Mud', calm1a: 'Cold Front', calm1b: 'Listening Post', war1: 'Red Telephone', calm2a: 'Satellites', calm2b: 'Open Borders', war2: 'Coalition', calm3a: 'Quiet Network', calm3b: 'Tidal Power', war3: 'Swarm', calm4a: 'Sunlight, Collected', calm4b: 'Nine Minutes from Home', war4: 'Orbital', alien: 'They Do Not Answer', old1a: 'Olive Harbour', old1b: 'Temple at Dawn', oldw1: 'Shields Together', old2a: 'Candle and Quill', oldw2: 'Raise the Ladders', old3a: 'Letters from Court', oldw3: 'Colours Forward', old4a: 'Gaslight', tense0: 'Lights on the Far Bank', tense1: 'Movement on Radar', tensea: 'Fires on the Hills', loss0: 'The List of Names', lossa: 'Ashes and Coins' };
 // What may play, by mood and age (the five ages in tech.js). The first one starts when the mood changes.
 const LISTS = { calm: [['calm0a', 'calm0b'], ['calm1a', 'calm1b'], ['calm2a', 'calm2b'], ['calm3a', 'calm3b'], ['calm4a', 'calm4b']], war: [['war0', 'calm0a'], ['war1', 'calm1b'], ['war2', 'calm1b'], ['war3', 'calm3a'], ['war4', 'calm4b']], alien: [['alien', 'war0'], ['alien', 'war1'], ['alien', 'war2'], ['alien', 'war3'], ['alien', 'war4']] };
 
 // The ages before 1936, from G.age(): a1 to 500, a2 to 1450, a3 to 1800, a4 to 1936.
-Object.assign(LISTS.calm, { a1: ['old1a', 'old1b'], a2: ['old2a', 'old1b'], a3: ['old3a', 'old2a'], a4: ['old4a', 'old3a'] }); Object.assign(LISTS.war, { a1: ['oldw1', 'old1b'], a2: ['oldw2', 'old2a'], a3: ['oldw3', 'old3a'], a4: ['war0', 'old4a'] }); for (const k of ['a1', 'a2', 'a3', 'a4']) LISTS.alien[k] = ['alien', LISTS.war[k][0]];
+Object.assign(LISTS.calm, { a1: ['old1a', 'old1b'], a2: ['old2a', 'old1b'], a3: ['old3a', 'old2a'], a4: ['old4a', 'old3a'] }); Object.assign(LISTS.war, { a1: ['oldw1', 'old1b'], a2: ['oldw2', 'old2a'], a3: ['oldw3', 'old3a'], a4: ['war0', 'old4a'] }); LISTS.tense = { ...[['tense0', 'calm0a'], ['tense0', 'calm1b'], ['tense1', 'calm1b'], ['tense1', 'calm3a'], ['tense1', 'calm4b']], a1: ['tensea', 'old1b'], a2: ['tensea', 'old1b'], a3: ['tensea', 'old3a'], a4: ['tense0', 'old4a'] }; LISTS.loss = { ...[0, 1, 2, 3, 4].map(() => ['loss0']), a1: ['lossa'], a2: ['lossa'], a3: ['lossa'], a4: ['loss0'] };
+for (const k of ['a1', 'a2', 'a3', 'a4']) LISTS.alien[k] = ['alien', LISTS.war[k][0]];
 const ago = () => { try { const a = S() && $('start').hidden && G.age ? G.age() : 5; return a > 0 && a < 5 ? a : 0; } catch { return 0; } };
 
 // ---------- the audio engine ----------
-let ac = null, mus, fxs, vox, duck, hush = 1, stuck = 0, own = false, bufs = {}, live = 0;
+let ac = null, swell, edge, mus, fxs, vox, duck, hush = 1, stuck = 0, own = false, bufs = {}, live = 0;
 const on = () => set.m > 0 && !own || set.f > 0 || set.v > 0;
 const level = () => { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(own ? 0 : set.m ** 1.6 * .9, t, .08); fxs.gain.setTargetAtTime(set.f ** 1.6 * 1.5, t, .03); vox.gain.setTargetAtTime(set.v ** 1.6 * 1.3, t, .03); };
 // "ambient" obeys the iPhone's silent mode and plays along with the player's own music. "playback" is heard in silent mode too, but stops their own music, so the player has to choose it.
@@ -23,7 +24,7 @@ const open = () => {
   session();
   try { ac = new C({ latencyHint: 'interactive' }); } catch { return; }
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .18; lim.connect(ac.destination);
-  mus = ac.createGain(); duck = ac.createGain(); fxs = ac.createGain(); vox = ac.createGain(); vox.gain.value = 0; vox.connect(lim); mus.gain.value = fxs.gain.value = 0; mus.connect(duck); duck.connect(lim); fxs.connect(lim); level();
+  mus = ac.createGain(); duck = ac.createGain(); fxs = ac.createGain(); vox = ac.createGain(); vox.gain.value = 0; vox.connect(lim); mus.gain.value = fxs.gain.value = 0; swell = ac.createGain(); edge = ac.createBiquadFilter(); edge.type = 'highshelf'; edge.frequency.value = 1300; edge.gain.value = 0; mus.connect(edge); edge.connect(swell); swell.connect(duck); duck.connect(lim); fxs.connect(lim); level();
 };
 // Browsers only allow sound after a tap. iOS can also stop it for a call, or wake up silent after the app was away: every tap checks.
 const wake = () => { open(); if (!ac || !on() || document.hidden) return; if (!stuck && ac.state == 'running') return;
@@ -60,25 +61,52 @@ const got = (n, s) => { packs[n] = s; if (asked[n]) asked[n](); };
 const fetchPack = n => packs[n] ? Promise.resolve() : new Promise((ok, no) => { asked[n] = ok; const e = document.createElement('script'); e.src = 'music/' + n + '.js'; e.onload = () => { e.remove(); packs[n] ? ok() : no(); }; e.onerror = () => { e.remove(); no(); }; document.head.append(e); });
 const visitors = () => { try { return G.od && Object.values(S().r).some(r => r.c == 'XEN'); } catch { return false; } };
 const age = () => { const s = S(); return ago() ? 'a' + ago() : s && $('start').hidden ? G.te.era() : 0; };
-const mood = () => { const s = S(); if (!s || !$('start').hidden || s.over) return 'calm'; return visitors() ? 'alien' : G.atPeace(s.me) ? 'calm' : 'war'; };
+const mood = () => { const s = S(); if (!s || !$('start').hidden || s.over) return 'calm'; return visitors() ? 'alien' : WM.on ? WM.mood(s) : G.atPeace(s.me) ? 'calm' : 'war'; };
+// The music follows the war. An enemy gathers at your border: tense music. Your troops fight: war music that swells with the fighting and steps back when the front is quiet. You lose land: a silence, then one slow piece.
+const WM = { on: 1, heat: 0, risk: 0, lost: 0 };
+{
+  const K2 = 'duo-music-war'; try { WM.on = localStorage.getItem(K2) == '0' ? 0 : 1; } catch {}
+  (globalThis.SETS ||= []).push({ g: 'Sound', t: 'Music follows the war', d: 'Tense when an enemy gathers at your border, louder in battle, quiet after a loss. Off: one mood for peace and one for war.', o: [[1, 'On'], [0, 'Off']], get: () => WM.on, put: v => { WM.on = +v; try { localStorage.setItem(K2, WM.on); } catch {} }, std: 1 });
+  let of = null, who = '', at = -99, hot = -99, peace = true, base = {}, day = 0, tense = 0, since = 0, top = 0, grief = 0, until = 0, last = -999, dip = -99, seen = -999, had = null;
+  const clear = (s, t) => { of = s; who = s.me; at = hot = dip = seen = -99; peace = G.atPeace(s.me); base = {}; day = s.day; tense = until = grief = 0; last = -999; had = null; WM.heat = WM.risk = WM.lost = 0; if (!peace) hot = t; };
+  const foe = (m, n) => n && n != m && !G.allied(m, n) && (G.atWar(m, n) || G.isP(n) && Math.min(G.op(n, m), G.op(m, n)) <= -15);
+  // Soldiers of hostile powers next to your land (half across the sea) against yours that stand there. Dummy armies count: the music knows no more than you do.
+  // It goes piece by piece of your land, so an army at one gate is noticed however long the border is. Gives the worst gate: [soldiers there, risk, grown].
+  const border = (s, m, d) => { const F = {}, R = s.r; let out = [0, 0, 0]; for (const id of G.regs(m)) { const M = G.RM[id]; let a = 0; for (const [l, x] of [[M.n, 1], [M.s, .5]]) for (const o of l) { const q = R[o]; if (!q || q.c == m) continue; let v = 0; for (const n in q.st) if (F[n] ??= foe(m, n) ? 1 : 0) v += G.ground(q.st[n]); if (v) a += x * (v + (G.tk && G.tk.fake ? G.tk.fake(o, m) : 0)); } const b = base[id]; if (b == null) base[id] = a; else base[id] += (a - b) * Math.min(1, d / 200); if (!a) continue; const own = G.sum(Object.keys(R[id].st).filter(n => !F[n]).map(n => G.ground(R[id].st[n]))), k = Math.min(1, Math.max(0, (a / (own + 4) - .8) / 1.5)), g = a >= 6 && a > own * 1.2 && a > (b ?? a) * 1.25 + 2 ? 1 : 0; if (g > out[2] || g == out[2] && k > out[1]) out = [a, k, g]; } return out; };
+  const look = (s, m, t) => {
+    let h = 0; for (const id in s.bat) { const B = s.bat[id], R = s.r[id]; if (!R) continue; const at1 = (B.att || []).filter(x => x.n == m), in1 = R.c == m || at1.length || G.ground(R.st[m]); if (!in1) continue; h += .1 + (G.sum((B.att || []).map(x => G.ground(x.u))) + G.sum(Object.values(R.st).map(u => G.ground(u)))) / 70 + (G.isP(m) && G.pol && R.c == m && POWERS[m].cap == id ? .5 : 0); }
+    WM.heat = h ? Math.min(1, .35 + h) : 0; if (h) hot = t;
+    const now = new Set(G.regs(m)); if (had) for (const id of had) if (!now.has(id) && s.r[id] && G.atWar(m, s.r[id].c)) WM.loss(id, m); had = now;
+    const p = G.atPeace(m); if (p != peace) { peace = p; if (!p) hot = t; }
+    const d = Math.max(0, s.day - day); day = s.day; const [a, k, grew] = border(s, m, d); WM.risk = k;
+    if (!tense) { if (grew) { tense = 1; since = t; top = a; } } else { if (grew && a > top * 1.15 + 1) { top = a; since = t; } if (k < .1 && t - since > 45 || t - since > 240) tense = 0; }
+  };
+  WM.mood = s => { const t = NOW(); if (of != s || who != s.me) clear(s, t); if (t - at > 1.5) { at = t; try { look(s, s.me, t); } catch {} } WM.lost = until > t ? 1 : 0;
+    if (WM.lost && !(WM.heat > .75 && t - last > 45)) return 'loss'; if (!peace) return t - hot < 45 ? 'war' : 'tense'; return tense ? 'tense' : 'calm'; };
+  WM.ended = () => { until = 0; }; // the slow piece is over
+  // Land of yours is taken. A heartland counts fully, a far place less. Enough of it brings the silence and the slow piece, at most once in six minutes; else the music only holds its breath.
+  WM.loss = (id, n) => { const s = S(), t = NOW(); if (!s || of != s || !$('start').hidden) return; if (t - seen > 90) grief = 0; seen = t; grief += G.isP(n) && POWERS[n].cap == id ? 3 : G.isCore(id, n) ? .7 : .3; if (grief >= 1 && t - last > 360) { last = t; until = t + 170; grief = 0; } else if (t - dip > 40) dip = t; };
+  // How loud and how bright: called with every look at the mood.
+  WM.set = m => { const t = NOW(), now = ac.currentTime; let g = 1, e = 0; if (WM.on) { if (m == 'war') { g = WM.heat ? .7 + .5 * WM.heat : t - hot < 12 ? .85 : .6; e = WM.heat ? -5 + 6 * WM.heat : -7; } else if (m == 'tense') { const r = peace ? WM.risk : .3; g = .7 + .3 * r; e = -4 + 4 * r; } else if (m == 'loss') g = .62; if (t - dip < 7 && m != 'loss') { g *= .3; e -= 6; } } const up = g > swell.gain.value; swell.gain.setTargetAtTime(g, now, up ? 1.3 : 2.2); edge.gain.setTargetAtTime(e, now, 1.5); };
+}
 const fade = (d = 2) => { if (!cur) return; const c = cur, t = ac.currentTime; cur = null; prev = c.n; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + d); c.s.onended = null; try { c.s.stop(t + d + .1); } catch {} setTimeout(() => c.g.disconnect(), (d + .5) * 1000); };
 const start = async n => {
   if (busy) return; busy = n; const w = want, h = whose;
-  try { const inline = !!packs[n]; const own1 = isOwn(n), b = own1 ? await NT.render(ac, n) : (await fetchPack(n), await decode(packs[n])); if (!inline && !own1) { delete packs[n]; delete asked[n]; } tries[n] = 0; if (want != w || whose != h || !set.m) { next = NOW(); return; } fade(2.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g); g.connect(mus); const t = ac.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .8); s.start(t); cur = { n, s, g }; s.onended = () => { if (cur && cur.s == s) { cur = null; prev = n; g.disconnect(); next = NOW() + (moodNow == 'calm' ? rnd(5, 12) : rnd(1, 3)); panel(); } }; panel(); }
+  try { const inline = !!packs[n]; const own1 = isOwn(n), b = own1 ? await NT.render(ac, n) : (await fetchPack(n), await decode(packs[n])); if (!inline && !own1) { delete packs[n]; delete asked[n]; } tries[n] = 0; if (want != w || whose != h || !set.m) { next = NOW(); return; } fade(2.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g); g.connect(mus); const t = ac.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .8); s.start(t); cur = { n, s, g }; s.onended = () => { if (cur && cur.s == s) { cur = null; prev = n; if (moodNow == 'loss') WM.ended(); g.disconnect(); next = NOW() + (moodNow == 'calm' ? rnd(5, 12) : moodNow == 'war' ? rnd(1, 3) : rnd(4, 8)); panel(); } }; panel(); }
   catch { tries[n] = (tries[n] || 0) + 1; next = NOW() + 20; } finally { busy = ''; }
 };
 // The nation's own theme (themeview.js) comes first in peace and last in a war. Its name changes as the nation grows, so the grander version is the next piece to play.
 const isOwn = n => /^own:/.test(n), theme = war => { try { return globalThis.NT && S() && $('start').hidden && !S().over ? NT.key(me(), war) : ''; } catch { return ''; } }, nameOf = n => isOwn(n) ? NT.title(n) : TITLES[n];
-const list = () => { const [m, a] = want.split(' '), L = LISTS[m][a], k = m == 'alien' ? '' : theme(m == 'war'); return !k ? L : m == 'calm' ? [k, ...L] : [...L, k]; }, choose = () => { const L = list().filter(n => (tries[n] || 0) < 3); if (!L.length) return null; if (!L.includes(prev) && !(cur && L.includes(cur.n))) { turn = 0; return L[0]; } turn++; const i = L.indexOf(cur ? cur.n : prev); return L[(i + 1) % L.length]; };
+const list = () => { const [m, a] = want.split(' '), L = LISTS[m][a], k = m == 'alien' || m == 'loss' || m == 'tense' && G.atPeace(me()) ? '' : theme(m != 'calm'); return !k ? L : m == 'calm' ? [k, ...L] : [...L, k]; }, choose = () => { const L = list().filter(n => (tries[n] || 0) < 3); if (!L.length) return null; if (!L.includes(prev) && !(cur && L.includes(cur.n))) { turn = 0; return L[0]; } turn++; const i = L.indexOf(cur ? cur.n : prev); return L[(i + 1) % L.length]; };
 const skip = () => { if (!ac || !set.m) return; tries = {}; prev = cur ? cur.n : prev; const n = choose(); if (n) start(n); };
 let whose = ''; // a campaign begins with the theme of its nation
-const playOwn = () => { const k = theme(moodNow == 'war'); if (!k || !ac || !set.m) return; tries = {}; start(k); };
+const playOwn = () => { const k = theme(!!S() && !G.atPeace(me())); if (!k || !ac || !set.m) return; tries = {}; start(k); };
 const conduct = () => {
   if (!ac || ac.state != 'running' || !set.m || own) return; const t = NOW(), k = mood() + ' ' + age();
-  if (k != want) { if (k != moodAt.k) moodAt = { k, t }; const calmer = want && !/^calm/.test(want) && /^calm/.test(k), same = want && want.split(' ')[0] == k.split(' ')[0]; if (same || !want || t - moodAt.t > (calmer ? 9 : .8)) { const first = !want; want = k; const m = k.split(' ')[0]; if (m != moodNow) { moodNow = m; const L = list(); if (!cur || cur.n != L[0]) { if (cur) fade(m == 'calm' ? 4 : 1.6); prev = ''; next = first ? t : t + (m == 'calm' ? 2 : .6); } } } }
+  if (k != want) { if (k != moodAt.k) moodAt = { k, t }; const calmer = want && !/^calm/.test(want) && /^calm/.test(k), same = want && want.split(' ')[0] == k.split(' ')[0]; if (same || !want || t - moodAt.t > (calmer ? 9 : .8)) { const first = !want; want = k; const m = k.split(' ')[0]; if (m != moodNow) { const was1 = moodNow; moodNow = m; const L = list(); const from = was1; if (from == 'war' && m == 'tense' && cur) { } else if (!cur || cur.n != L[0]) { if (cur) fade({ calm: 4, tense: 4, loss: 1.4 }[m] || 1.6); prev = ''; next = first ? t : t + ({ calm: 2, tense: 1.5, loss: 5 }[m] || .6); } } } }
   else moodAt = {};
   const w = S() && $('start').hidden ? me() : ''; if (w != whose) { whose = w; if (w && /^calm/.test(want)) { if (cur) fade(1.5); prev = ''; next = t + .8; } }
-  if (!cur && !busy && want && t > next && t > quiet) { const n = choose(); if (n) start(n); }
+  WM.set(moodNow); if (!cur && !busy && want && t > next && t > quiet) { const n = choose(); if (n) start(n); }
 };
 
 // ---------- the map: fighting you can see ----------
@@ -145,5 +173,5 @@ const toggle = () => { const show = box.hidden; if (show) { build(); box.hidden 
 addEventListener('pointerdown', e => { if (!box.hidden && !e.target.closest('#sndp,#snd,#snds')) { box.hidden = true; panel(); } }, true); addEventListener('resize', () => { if (!box.hidden) { box.hidden = true; panel(); } });
 
 let n = 0; setInterval(() => { if (document.hidden) return; sb.hidden = $('start').hidden; watch(); if (ac && ac.state == 'running' && S() && $('start').hidden && !S().over) gunfire(); if (++n % 3 == 0) conduct(); if (n % 6 == 0) { pulse(); if (!box.hidden) panel(); } }, 160); icons();
-return { play, decode, get bus() { return fxs; }, get vbus() { return vox; }, duck: quieter, got, skip, set, put: (k, v) => { set[k] = v; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch {} level(); if (k == 'm' && !v && ac && cur) fade(.4); if (k == 'm' && v) next = Math.min(next, NOW()); if (k == 's') { session(); stuck = 1; } on() ? wake() : rest(); panel(); }, other: v => { own = !!v; if (own && ac && cur) fade(.6); level(); panel(); }, TITLES, LISTS, STOP, get log() { return log; }, get now() { return cur ? cur.n : ''; }, get ac() { return ac; }, get want() { return want; } };
+return { play, decode, warm: l => { if (!ac || !on() || !globalThis.SNFX) return false; l.reduce((p, n) => p.then(() => sound(n)).catch(() => {}), Promise.resolve()); return true; }, /* unpack these sounds now, one after the other */ get bus() { return fxs; }, get vbus() { return vox; }, duck: quieter, got, skip, set, put: (k, v) => { set[k] = v; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch {} level(); if (k == 'm' && !v && ac && cur) fade(.4); if (k == 'm' && v) next = Math.min(next, NOW()); if (k == 's') { session(); stuck = 1; } on() ? wake() : rest(); panel(); }, other: v => { own = !!v; if (own && ac && cur) fade(.6); level(); panel(); }, TITLES, LISTS, STOP, get log() { return log; }, get now() { return cur ? cur.n : ''; }, get ac() { return ac; }, get want() { return want; }, get war() { return { heat: WM.heat, risk: WM.risk, lost: WM.lost, gain: swell ? swell.gain.value : 1, mood: moodNow }; }, WM };
 })();

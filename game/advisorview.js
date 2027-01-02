@@ -24,6 +24,6 @@ const screens = u => { U = u; hints = u.hints; const { V, A, ui, go, render } = 
   // Opens the order page with all but one infantry picked. Nobody marches before the player confirms.
   A.advmove = (a, b) => { const s = S().r[a] && S().r[a].st[me()]; if (!s) return go('region', { id: b }); const q = s.slice(0, 4); if (q[0] > 1) q[0]--; ui.from = a; ui.u = q; go('order', { from: a, to: b }); };
   A.advorders = () => { ui.nat = 'orders'; A.tab('home'); }; A.advlesser = () => { A.tab('world'); ui.part = 'lesser'; ui.sortL = 'friend'; render(1); };
-  const home = V.home; V.home = () => { const h = home(), s = h.indexOf('natseg'), i = h.indexOf('</div>', s) + 6; return ui.nat == 'orders' || s < 0 ? h : h.slice(0, i) + button() + h.slice(i); }; };
+  const home = V.home; V.home = () => { const h = home(), s = h.indexOf('natseg'), i = h.indexOf('</div>', s) + 6; return ui.nat == 'orders' || s < 0 ? h : h.slice(0, i) + AV.button() + h.slice(i); }; };
 return { screens, button, ask, face };
 })();

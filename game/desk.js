@@ -8,7 +8,7 @@ const Z = () => MV.big || 1, X = e => e.clientX / Z(), Y = e => e.clientY / Z();
 let pc = false; const SEEN = 'duo-pc', ui = () => globalThis.UI;
 
 // ---------- is something lying over the map? ----------
-const front = () => { const f = MV.free, e = document.elementFromPoint((f.x + f.w / 2) * Z(), (f.y + f.h / 2) * Z()), t = e && e.closest('body>*'); return !t || t.id == 'app' || t.id == 'dtip' ? null : t; }; // null: the map is in front
+const front = () => { const f = MV.free, e = document.elementFromPoint((f.x + f.w / 2) * Z(), (f.y + f.h / 2) * Z()), t = e && e.closest('body>*'); return !t || t.id == 'app' || t.id == 'dtip' || t.id == 'nxbar' ? null : t; }; // null: the map is in front
 const playing = () => G.S && $('start').hidden && !front(), typing = e => e.target && e.target.closest && e.target.closest('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]');
 const press = (...sel) => { for (const s of sel) for (const b of document.querySelectorAll(s)) if (!b.disabled && b.offsetParent) { b.click(); return true; } return false; };
 

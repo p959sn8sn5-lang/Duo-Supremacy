@@ -12,7 +12,7 @@ const styleOf = y => y < 500 ? 'mosaic' : y < 1450 ? 'page' : y < 1800 ? 'oil' :
 
 // ---------- the units ---------- as they looked then, whatever the age is now
 const key = (t, e) => { const s = G.S, was = s.ag; if (SHIPS[t] && !TYPES[t] && e > 4) return UM.key(t, e - 5); if (e > 4) return UM.key(t, e - 5); try { s.ag = e; return UM.key(t); } finally { if (was === undefined) delete s.ag; else s.ag = was; } };
-const ready = async (L, ms = 9000) => { const t = performance.now(); for (;;) { if (L.every(([k]) => UM.has(k))) return true; if (performance.now() - t > ms) return false; await new Promise(r => setTimeout(r, 120)); } };
+const ready = async (L, ms = 9000) => { const t = performance.now(); for (;;) { if (L.filter(([k]) => UM.has(k) && UM.full(k)).length == L.length) return true; /* all of them, in full size */ if (performance.now() - t > ms) return false; await new Promise(r => setTimeout(r, 120)); } };
 const fieldArt = new Image(); let fieldOk = 0; const needField = async () => { if (!globalThis.FIELD_ART || fieldOk) return; if (!fieldArt.src) { fieldArt.src = FIELD_ART.src; } try { await fieldArt.decode(); fieldOk = 1; } catch {} };
 // One unit with its feet at x, y. w: how wide a whole picture would be. o.dark makes a silhouette behind it, o.fall lays it down.
 const INK = {}; const inked = (k, col, p) => INK[k] ||= (() => { const c = mk(p.width, p.height), q = c.getContext('2d'); q.drawImage(p, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); return c; })();

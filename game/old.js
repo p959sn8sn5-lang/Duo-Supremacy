@@ -8,9 +8,9 @@ const hash = t => { let h = S() ? S().seed0 | 0 : 7; for (const c of t) h = Math
 // ---------- the old map ----------
 // Regions are changed in place, because many files keep hold of MAP.R and RM. Screens that keep drawings of regions listen with G.onMap.
 const FIELDS = ['x', 'y', 'n', 's', 'd', 't'], base = MAP.R.map(r => [r, Object.fromEntries(FIELDS.map(f => [f, r[f]]))]), extra = OLDMAP.filter(o => !RM[o.id]), diff = OLDMAP.filter(o => RM[o.id]), SEA = {}; let drawn = 0; G.onMap = G.onMap || [];
-const map = v => { v = v ? 1 : 0; for (const [r, o] of base) Object.assign(r, o); MAP.R.length = 0; MAP.R.push(...base.map(b => b[0])); for (const o of extra) delete RM[o.id];
+const map = (v, quiet) => { v = v ? 1 : 0; for (const [r, o] of base) Object.assign(r, o); MAP.R.length = 0; MAP.R.push(...base.map(b => b[0])); for (const o of extra) delete RM[o.id];
   if (v) { for (const o of diff) for (const f of FIELDS) if (o[f] !== undefined) RM[o.id][f] = o[f]; for (const o of extra) { const r = { ...o }; MAP.R.push(r); RM[r.id] = r; } } for (const k in SEA) delete SEA[k]; for (const r of MAP.R) SEA[r.id] = r.s;
-  if (v != drawn) { drawn = v; G.nv.seas(); if (G.cm && G.cm.seas) G.cm.seas(); for (const f of G.onMap || []) f(); } };
+  if (v != drawn && !quiet) { drawn = v; G.nv.seas(); if (G.cm && G.cm.seas) G.cm.seas(); for (const f of G.onMap || []) f(); } };
 // The regions of one of the two maps, for the history book.
 const shapes = v => { if (!v) return base.map(([r, o]) => ({ id: r.id, ...o })); return shapes.o ||= base.map(([r, o]) => ({ id: r.id, ...o, ...(diff.find(x => x.id == r.id) || {}) })).concat(extra); };
 // Sea lanes: along the coast first, then across open water, and oceans once somebody has built ships for them.

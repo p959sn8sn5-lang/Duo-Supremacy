@@ -52,7 +52,7 @@ const mine = () => { const n = G.S.me, r = G.ru.of(n), k = n + (r ? r.n : '') + 
 // ---------- what is going on ----------
 const num = (n, w) => n + ' ' + w + (n == 1 ? '' : 's'), days = d => d < 1 ? 'today' : d < 60 ? num(d, 'day') : num(Math.round(d / 30.4), 'month'), low = t => t[0].toLowerCase() + t.slice(1);
 const line = (a, t, r, p, c = '') => `<button data-a="${a}"><span><b>${esc(t)}</b><em class="${c}">${esc(r)}</em></span>${p == null ? '' : `<u><i style="width:${Math.round(Math.max(0, Math.min(1, p)) * 100)}%"></i></u>`}</button>`;
-const PARTS = [
+const PARTS = [...(globalThis.DESKPARTS || []),
   ['Battles', n => globalThis.BT ? Object.keys(G.S.bat).map(id => [id, BT.odds(id)]).filter(x => x[1] && x[1].side).slice(0, 5).map(([id, o]) => `<button data-a="go:${id}"><span><b>${esc(G.rn(id))}</b><em style="color:${o.col}">${esc(o.word)}</em></span><u><i style="width:${Math.round(o.q * 100)}%;background:${o.col}"></i></u></button>`) : []],
   ['At war', n => G.enemies(n).filter(G.alive).sort((a, b) => G.strength(b) - G.strength(a)).slice(0, 5).map(e => { const q = G.strength(n) / (G.strength(n) + G.strength(e) || 1); return line((G.isP(e) ? 'power:' : 'mini:') + e, G.nm(e), q > .6 ? 'Weaker' : q > .45 ? 'Equal' : 'Stronger', null, q > .6 ? 'good' : q > .45 ? '' : 'bad'); })],
   ['On the move', n => globalThis.AR ? AR.pc(line) : G.S.mv.filter(m => m.n == n).slice(-5).reverse().map(m => { const to = m.p[m.p.length - 1]; return line('go:' + to, G.rn(to), num(G.units(m.u), 'unit'), null, G.atWar(n, G.S.r[to].c) ? 'bad' : ''); })],
@@ -60,7 +60,7 @@ const PARTS = [
   ['Construction', n => (G.N(n).cq || []).slice(0, 3).map((x, i) => { const m = G.bl.months(n, i); return line('build:' + x[0], `${BUILD[x[1]].name}, ${G.rn(x[0])}`, m > 900 ? 'waiting' : m < 1 ? 'soon' : Math.ceil(m) + ' mo'); })],
   ['Shipyard', n => { const x = G.nv && G.nv.next(n); return x ? [line('tab:navy', SHIPS[x[1]].name, G.N(n).w[5] ? '' : 'waiting', G.N(n).pr[5] / G.nv.price(n, x[1]))] : []; }],
   ['World summit', n => { const k = G.S.sm; return k && k.next ? [line('summit', k.mo ? 'Agenda is out' : 'Next meeting', k.mo ? days(Math.max(0, k.day - G.S.day)) : G.dateText(k.next).replace(/^\d+ /, ''))] : []; }]];
-const list = () => { const n = G.S.me, h = PARTS.map(([t, f]) => { let l = []; try { l = f(n); } catch (e) { if (!was['bad' + t]) { was['bad' + t] = 1; console.error(t, e); } } return l.length ? `<h4>${t}</h4>${l.join('')}` : ''; }).join(''); if (h != was.list) out.innerHTML = was.list = h; };
+const list = () => { const n = G.S.me, h = PARTS.map(([t, f]) => { let l = []; try { l = f(n); } catch (e) { if (!was['bad' + t]) { was['bad' + t] = 1; console.error(t, e); } } return l.length ? `<h4>${typeof t == 'function' ? t() : t}</h4>${l.join('')}` : ''; }).join(''); if (h != was.list) out.innerHTML = was.list = h; };
 
 // ---------- map colours and the small map ----------
 const MODE = { rel: 'heart', rich: 'coin', age: 'clock', own: 'flag', gov: 'crown', foe: 'hand', sup: 'truck', ind: 'factory', ter: 'hill', wea: 'snow', fai: 'sun', side: 'map', spy: 'eye' };

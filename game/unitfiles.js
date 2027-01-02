@@ -1,0 +1,9 @@
+// Which picture file each realistic unit is in. Made by realistic-units/source/files.py, do not edit by hand.
+'use strict';
+globalThis.UNITFILES = {}; for (const [n, l] of Object.entries({
+  realart: 'usovb3 uindb3 uturb3 uusab3 ufrab3 ukrnb3 ujapb3 uusab4 uchnb3 ugbrb3 uitab3 usafb3 upolb3 ugerb3 2par 2spf 2gat 2sam ualpini3 ub52 2mis 2rdr 2bom uspirit 2dro 2art 2eng 2hel 2att 2gsh 2inf 2sfi 2roc ucaesar 2mor 2fig 2mar 2sco 50fig umdragon utyphoon uuhlan3 2ifv uharrier 2cvd 2tde 2tan uleopard2 2usv 2sni uleopard ut62 ut90 2ddg 2ff umikasa umusashi uraijin 2am 2cv 2uuv 2ssn',
+  spart: 'usovb5 uchnb4 uwaub5 ugbrb5 undlb5 uchnb5 ueafb5 usovb4 upolb5 ujapb5 uindb4 ubrab4 uegtb5 uaulb5 uusab5 ufrab5 uindb5 unoub5 ufrab4 ugbrb4 ujapb4 uturb5 umexb5 unoub4 upolb4 ugerb5 uitab4 uitab5 uidnb5 ugerb4',
+  realmid: 'uaulb1 uchnb1 uchnb2 usovb2 uindb2 usovb1 uspab1 uusab1 uindb1 upolb1 uusab2 uitab2 ufrab1 ujapb1 ugbrb1 ubrab1 ufrab2 uitab1 ujapb2 ugbrb2 upolb2 uyugb1 ugerb1 ugerb2 ualpini2 36par 36aag 36bom 36gat upluton ub29 uftiger 50bom uspit 36fig ualpini 36eng uuhlan 36att 36roc 50art 36inf 36lig 50inf 36ifv 36sco ucanon75 36art 36mor 50gat 36mar utiger 36tan uuhlan2 ut34 36hvy 36atg 50tan ujade 36sni 50tde 36ff 36tde 36dd 36am uyamato 36ca 36bb 36cv 36sub',
+  restart: '99las ulumiere 99mis 99art usoleil 99inf 30swm uwalker 99att 99rbt ubear uskyd utitan 30art 99mar uryujin 99roc 99wlk ustarfall 99mor ualpini5 99spf 30inf 99bom 99rdr uuhlan4 uexcalibur uuhlan5 uwolf 30tan 99tan 99hel 99eng ualpini4 99sco 99osf 99ifv uswarmd 30dog 30tde utempest 99fig 30fig 99gsh 99gat 99par unightfall 30ugt 99sni 99dro',
+  buildart: 'nport nref oref oaa oport oplant nair osilo oair nlab naa orail nfuel olab ncoast nplant ofuel ofort nfort ocoast nsilo nwall nrail owall'
+})) for (const k of l.split(' ')) UNITFILES[k] = n;

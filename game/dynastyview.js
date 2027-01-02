@@ -4,7 +4,7 @@ globalThis.DY = (() => {
 const D = G.dy, RU = G.ru, S = () => G.S, me = () => G.S.me, { the, The, nm, isP } = G, K = D.K; let U = null;
 const cap = t => t[0].toUpperCase() + t.slice(1), low = t => t.toLowerCase(), T = p => DYTRAITS[p.tr] || DYTRAITS.just, pc = v => Math.round(Math.abs(v) * 100);
 // A face for somebody who does not rule: no crown, clothes of their own people, and children are drawn smaller.
-const pic = (p, cls = 's') => { const a = D.age(p), o = { ...RU.look(p, p.w || me()), gov: 'dem', bare: 1, kid: a < 16 ? 1 : 0 }, h = FACE.svg(o, cls); return a < 16 ? h.replace(/viewBox="[^"]*"/, `viewBox="${a < 7 ? '-22 -45 164 187' : '-8 -19 136 155'}"`).replace('class="por', 'style="background:#22343c" class="por') : h; };
+const pic = (p, cls = 's') => { const a = D.age(p), o = { ...RU.look(p, p.w || me()), gov: 'dem', bare: 1, kid: a < 16 ? 1 : 0 }, h = FACE.svg(o, cls); return a < 16 && !/data-photo/.test(h) ? h.replace(/viewBox="[^"]*"/, `viewBox="${a < 7 ? '-22 -45 164 187' : '-8 -19 136 155'}"`).replace('class="por', 'style="background:#22343c" class="por') : h; };
 const years = p => { const a = D.age(p); return G.rate() > 12 ? a < 8 ? 'small child' : a < 16 ? 'child' : a < 30 ? 'young' : a < 50 ? 'in the best years' : a < 64 ? 'getting old' : 'very old' : `age ${Math.floor(a)}`; };
 const pips = (v, hide) => hide ? '<span class="sm dim">too early to tell</span>' : `<span class="pips" role="img" aria-label="${v} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</span>`;
 const skills = (p, hide) => `<div class="dysk">${DYSKILLS.map(([t, d], i) => `<div class="row sm"><span>${t} <span class="dim">${d}</span></span>${pips(p.sk[i], hide)}</div>`).join('')}</div>`;

@@ -2,7 +2,7 @@
 'use strict';
 {
 const W = G.who, C = G.adv, M = G.min, S = () => G.S, me = () => G.S.me, { rn, nm } = G, $ = id => document.getElementById(id), esc = t => globalThis.CMD && CMD.esc ? CMD.esc(t) : t, root = document.documentElement;
-const face = (k, c) => { try { if (c && globalThis.CV) return CV.face(c, 'chf'); } catch {} try { return CABFACE(k).replace('pwf', 'chf'); } catch { return ''; } }, mine = () => { try { const r = G.ru.of(me()); return r ? FACE.svg(G.ru.look(r, me(), 0), 'chf') : ''; } catch { return ''; } };
+const face = (k, c) => { try { if (c && globalThis.CV) return CV.face(c, 'chf'); } catch {} try { return CABFACE(k).replace('pwf', 'chf').replace('-2 11 124 79', '10 11 100 113.9'); } catch { return ''; } }, mine = () => { try { const r = G.ru.of(me()); return r ? FACE.svg(G.ru.look(r, me(), 0), 'chf') : ''; } catch { return ''; } };
 let open = {};
 // Which part of the country a window is about.
 const PART = { prod: 'work', cons: 'build', build: 'build', econ: 'econ', firms: 'trade', firm: 'trade', granary: 'trade', 'tab-lab': 'lab', tech: 'lab', field: 'lab', 'tab-navy': 'navy', yard: 'navy', sea: 'navy', air: 'air', airnew: 'air', 'tab-politics': 'home', factions: 'home', 'tab-treaties': 'fore', summit: 'fore', sway: 'fore', power: 'fore', mini: 'fore', spies: 'spy', faith: 'faith', climate: 'heal', finds: 'star', police: 'police', paths: 'tree' };
