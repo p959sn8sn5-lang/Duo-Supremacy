@@ -27,7 +27,7 @@ const LIST = () => [
   { g: 'Video', t: 'Show on the map', d: 'The same switches as under the map button.', wide: 1, on: () => U.LAY, html: () => `<div class="chips">${Object.entries(U.LAY).filter(([k]) => k != 'navy' || G.nv).map(([k, t]) => `<button data-lay="${k}" aria-pressed="${!!MV.lay[k]}" class="${MV.lay[k] ? 'on' : ''}">${t}</button>`).join('')}</div>` },
   // ---------- sound ----------
   ...[['m', 'Music', 'Listening to your own music? Slide this to zero.'], ['f', 'Effects', 'Battles, buttons and messages.'], ['v', 'Voices', 'What rulers say.']].map(([k, t, d]) => ({ g: 'Sound', t, d, on: () => SN.put && k in SN.set, slide: 1, get: () => SN.set[k], put: x => SN.put(k, +x) })),
-  { g: 'Sound', t: 'Sounds of places', d: 'Zoom in on a harbor, a desert or a city to hear it.', on: () => SN.put && 'p' in SN.set, get: () => SN.set.p, put: x => SN.put('p', +x) },
+  { g: 'Sound', t: 'Places and weather', d: 'Zoom in to hear harbors, cities, rain, storms and snow.', on: () => SN.put && 'p' in SN.set, get: () => SN.set.p, put: x => SN.put('p', +x) },
   { g: 'Sound', t: 'Play in silent mode', d: 'Your iPhone may be in silent mode. Turn this on to hear the game anyway. It stops your own music.', on: () => SN.put && navigator.audioSession, get: () => SN.set.s, put: x => SN.put('s', +x) },
   { g: 'Sound', t: 'Music and effects', on: () => !SN.put, html: () => '<button data-a="sound">Open the volume panel</button>' },
   { g: 'Sound', t: 'Another piece', d: 'Skip to the next piece of music.', on: () => SN.put && SN.set.m, html: () => '<button data-set="skip">Next piece</button>' },

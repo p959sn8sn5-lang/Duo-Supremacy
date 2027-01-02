@@ -95,7 +95,7 @@ const pups = () => Object.keys(S.n).filter(p => S.n[p].pup && alive(p)), tribute
 const net = n => still(() => { const made = output(n); return Math.max(made * .25, made * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n)); });
 const count = (n, i) => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[i]; } for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
 const motors = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[1] + u[3]; } for (const m of S.mv) if (m.n == n) v += m.u[1] + m.u[3]; return v; };
-const oil = n => kept ? keep('oil', n, oil0) : oil0(n), oil0 = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = motors(n) * .25 * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
+const oil = n => kept ? keep('oil', n, oil0) : oil0(n), oil0 = n => { const have = Math.max(0, 1 + sum(regs(n).map(id => RM[id].oil)) + flow(n, 'oil') + G.hi.plus(n, 'oil') + G.mn.oil(n) + G.te.eff(n, 'oil') + G.bl.oil(n)), need = (motors(n) * .25 + (G.fw ? G.fw.burn(n) : 0)) * Math.max(.1, 1 - G.te.eff(n, 'need')); return { have, need, r: need <= have || isP(n) && G.bl.stock(n) > .5 ? 1 : Math.max(0, have) / need }; };
 const navyOf = n => N(n).navy || 0;
 const navySide = (n, z) => S.nv ? G.nv.side(n, z) : navyOf(n) + sum(enemies(n).length ? Object.keys(S.n).filter(x => x != n && alive(x) && shareFoe(n, x)).map(x => navyOf(x) * .6) : [0]);
 const seaRatio = (n, foe, z) => { if (S.nv) return G.nv.share(n, foe, z); const a = navySide(n), b = navySide(foe); return a + b ? a / (a + b) : .5; };
@@ -140,7 +140,7 @@ const sidePower = (list, role, id, air, foeAir, foe) => {
   for (const s of list) for (let i = 0; i < 3; i++) if (s.u[i]) kinds[i] = 1, i < 2 ? screen += s.u[i] : guns += s.u[i];
   const gunMul = guns > screen ? (screen + .35 * (guns - screen)) / guns : 1;
   for (const s of list) for (let i = 0; i < 3; i++) if (s.u[i]) p += s.u[i] * s.m[i] * (i == 2 ? gunMul : 1);
-  p *= 1 + .1 * (sum(kinds) - 1);
+  p *= (1 + .1 * (sum(kinds) - 1)) * (G.fw ? G.fw.crowd(list, role, id) : 1);
   if (p) p += Math.min(air, p * .5) * UNITS[3].atk * .8;
   return p * (1 + .2 * (air - foeAir) / (air + foeAir + 2));
 };

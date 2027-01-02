@@ -1,0 +1,54 @@
+// Full granaries: now and then the harvest fails in a whole part of the world. What you stored in good years feeds those places; without it people go hungry.
+/* Load after econ.js and market.js, before book.js. Saved in S.gn: n {country: [size 0 to 3, months of food inside, plan]}, b failed harvests [[middle, first day, last day, how bad]], hg {country: share of its people who are hungry}. Old saves get it by themselves, it has its own dice. Works once a month. */
+'use strict';
+globalThis.BARN = { // all the numbers to tune
+  hold: [1.5, 5, 10, 18],             // months of food for the whole country that fit in, by size. Size 0 is what farmers keep in their own barns
+  cost: [0, .012, .022, .035],        // price of each size, in years of the economy
+  food: .0022, upkeep: .00012, fill: .3, hurry: 1, sold: .8, rot: .004, // one month of food in years of the economy, monthly upkeep for each size, months of food stored each month when it is cheap and when you hurry, what you get back for it, what the mice eat each month
+  rate: .07, wide: [800, 1500], days: 300, bad: [.45, .9], // chance each month that the harvest fails somewhere, how wide, how long, how bad
+  lean: y => y < 1800 ? .9 : y < 1950 ? .8 : .5,            // railways, tractors and aid trains make a failed harvest less deadly
+  sta: 3.2, un: 4, men: .35, walls: .9, ask: .12, askGap: 1500, evGap: 900 }; // stability and unrest each month for a country that is all hungry, recruits lost, how much longer a besieged city holds with full granaries, and how often neighbours ask
+G.gn = (() => { if (!G.ec || !G.mk || !G.mk.hurt) return undefined;
+const { N, RM, clamp, sum, isP, alive, powers, boss, atWar, the, The, rn, regs } = G, S = () => G.S, me = () => S().me, C = G.ec, K = BARN;
+const X = () => { const s = S(); return s.gn ||= { n: {}, b: [], hg: {}, m: s.day, ask: s.day, ev: s.day, sd: ((s.seed0 || s.seed || 7) ^ 51413) | 0 }; };
+const rnd = () => { const x = X(); let t = x.sd = (x.sd + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const on = () => S() && S().gn, r2 = v => Math.round(v * 100) / 100, W = n => X().n[n] ||= [isP(n) && n != me() && (n.charCodeAt(0) + n.charCodeAt(1)) % 3 == 0 ? 1 : 0, 1, 'good'];
+const size = n => W(n)[0], full = n => K.hold[size(n)], has = n => W(n)[1], plan = n => W(n)[2], price = () => clamp(G.mk.price('f') || 1, .5, 4), meal = n => C.gdp(n) * K.food * price(), cost = n => size(n) < 3 ? C.gdp(n) * K.cost[size(n) + 1] : 0;
+// ---------- failed harvests ----------
+// Every belt of bad harvest, with the regions in it. Worked out again when needed, so the save stays small.
+let zone = {}; const belt = b => zone[b[0] + b[1]] ||= (() => { const w = K.wide[0] + (K.wide[1] - K.wide[0]) * ((b[1] * 7919 % 101) / 100); return MAP.R.filter(r => G.dist(r.id, b[0]) < w).map(r => r.id); })();
+const live = () => on() ? S().gn.b.filter(b => S().day >= b[1] && S().day < b[2]) : [], dry = id => { const b = live().find(b => belt(b).includes(id)); return b ? b[3] : 0; };
+// Share of a country's people who would have nothing to eat this month.
+const lack = n => { const l = regs(n), t = sum(l.map(id => RM[id].mp)) || 1; return live().length ? sum(l.map(id => dry(id) * RM[id].mp)) / t * K.lean(G.cy()) : 0; };
+const fail = (id, k, days = K.days) => { const x = X(), b = [id, S().day, S().day + days, r2(k)]; x.b.push(b); for (const r of belt(b)) G.mk.hurt(r, days, 1 - k * .55); return b; };
+const start = () => { const l = MAP.R.filter(r => RM[r.id].mp >= 1), id = l[Math.floor(rnd() * l.length)].id, k = K.bad[0] + rnd() * (K.bad[1] - K.bad[0]), b = fail(id, k), m = me(), mine = belt(b).filter(r => S().r[r].c == m).sort((p, q) => RM[q].mp - RM[p].mp); if (mine.length && isP(m)) { const q = lack(m), t = q > .01 ? has(m) / q : 99; G.news(`The harvest fails in ${rn(mine[0])}${mine.length > 1 ? ` and ${mine.length - 1} more of your regions` : ''}. ${t * 30 > K.days ? 'Your granaries will feed them.' : t * 30 > K.days * .4 ? 'Your granaries will last for a part of it.' : 'Your granaries are nearly empty.'}`, t * 30 > K.days ? '' : 'bad', [m]); } return b; };
+// ---------- what a country does with its granaries ----------
+const pay = (n, v) => { C.K(n).m -= v; }, set = (n, p) => { W(n)[2] = p; C.touch(); };
+const whyBuild = n => size(n) > 2 ? 'They can’t get any bigger' : C.purse(n) < cost(n) ? 'Nobody lends you that much' : '', build = n => { if (whyBuild(n)) return false; pay(n, cost(n)); W(n)[0]++; C.touch(); return true; };
+const gain = n => meal(n) * has(n) / 2 * K.sold, sell = n => { const w = W(n); if (w[1] < 1) return 0; const v = gain(n); C.K(n).m += v; w[1] = r2(w[1] / 2); C.touch(); return v; };
+const good = n => price() < 1.25 && lack(n) < .01, speed = n => { const p = plan(n), r = full(n) - has(n); return p == 'stop' || r <= .01 ? 0 : Math.min(r, p == 'fast' ? K.hurry : good(n) ? K.fill : 0); };
+const cash = n => on() && isP(n) ? -(speed(n) * meal(n) + C.gdp(n) * K.upkeep * size(n)) : 0;
+const feed = n => { const w = W(n), q = lack(n), x = X(), mk = S().mk && S().mk.n[n], far = mk && mk.f < .97 ? 1 - mk.f : 0; if (isP(n)) w[1] = clamp(r2(w[1] * (1 - K.rot) + speed(n)), 0, Math.max(w[1], full(n))); else if (!q) { w[1] = Math.min(1.5, r2(w[1] + .15)); } const g = Math.min(q, w[1]), h = q - g, g2 = Math.min(far, w[1] - g); w[1] = r2(w[1] - g - g2); if (h > .01) x.hg[n] = r2(h); else delete x.hg[n]; if (g2 && S().mk.rs[n]) S().mk.rs[n].f += g2 * (mk.need ? mk.need.f : 0);
+  if (h > .01) { N(n).sta = clamp((N(n).sta ?? 60) - h * K.sta * (isP(n) ? 1 : .6), 0, 100); for (const id of regs(n)) { const d = dry(id); if (d && isP(n)) { const R = S().r[id]; if (R.un || R.o == n && !G.isCore(id, n)) R.un = clamp(Math.round((R.un || 0) + K.un * d * h / (q || 1)), 0, 100); } } } return h; };
+// ---------- every month ----------
+const quiet = () => S().q.length < 4 && !S().q.some(e => e.k == 'event' || e.k == 'offer');
+const month = () => { const x = X(), d = S().day, m = me(); if (x.m == d) return; x.m = d; x.b = x.b.filter(b => b[2] > d); if (!x.b.length) zone = {}; if (rnd() < K.rate) start(); const was = x.hg[m] || 0; for (const n of Object.keys(S().n)) if (alive(n) && n != 'XEN') feed(n);
+  for (const n of powers()) if (n != m && !boss(n) && size(n) < 3 && rnd() < .012 && C.K(n).m > cost(n) * (1.3 + size(n) * 1.5)) build(n);
+  if (!isP(m) || !alive(m)) return; const h = x.hg[m] || 0; if (h > .03 && !was && d - x.ev > 200) { x.ev = d; if (h > .1 && quiet()) { G.stop({ k: 'event', id: 'gn_hungry', c: { h: r2(h) } }); return; } G.news('People are hungry. You lose stability until the next harvest.', 'bad', [m]); } else if (was && !h) G.news('There is enough to eat again.', 'good', [m]);
+  if (d - x.ask > K.askGap && !boss(m) && has(m) > 3.5 && quiet() && rnd() < K.ask) { const l = Object.keys(x.hg).filter(n => n != m && x.hg[n] > .15 && alive(n) && !atWar(n, m) && (!G.fg || !G.fg.met || G.fg.met(n)) && regs(n).some(a => regs(m).some(b => G.dist(a, b) < 3000))).sort((a, b) => x.hg[b] - x.hg[a]); if (l[0]) { x.ask = d; G.stop({ k: 'event', id: 'gn_ask', c: { a: l[0] } }); } } };
+const part = a => Math.round(Math.min(1, size2(a, me()) / (has(me()) || 1)) * 100);
+// Food you send: a big country needs more of it.
+const size2 = (a, n) => clamp(sum(regs(a).map(id => RM[id].mp)) / (sum(regs(n).map(id => RM[id].mp)) || 1) * 4, .5, 3), like = (a, n, v) => { if (isP(a)) { G.addOp(a, n, v); G.addTr(a, n, v / 2); } else G.mn.warm(a, n, v, 90); }, inf = (n, v) => N(n).inf = clamp(N(n).inf + v, 0, 150), ease = a => { const x = X(); W(a)[1] = r2(W(a)[1] + 2); delete x.hg[a]; N(a).sta = clamp((N(a).sta ?? 60) + 8, 0, 100); };
+const buyIn = n => C.gdp(n) * K.food * 4 * Math.max(1.4, price());
+G.hi.EV.gn_hungry = { when: () => null, show: c => ['The barns are empty', `The harvest failed and there is almost nothing left to hand out. In the worst places people eat the seed for next year.`, [['Buy food abroad', `${C.money(buyIn(me()))}. Ships and carts arrive within a month.`], ['Share what is left', 'Costs 5 stability now. The food lasts twice as long, and the palace eats soup too.'], ['They will manage', 'You lose stability every month until the next harvest.']]], off: (c, i) => i == 0 && C.purse(me()) < buyIn(me()), do: (n, c, i) => { const w = W(n); if (i == 0) { if (C.purse(n) < buyIn(n)) return 'Nobody lends you that much.'; pay(n, buyIn(n)); w[1] = r2(w[1] + 2.5); delete X().hg[n]; C.touch(); return 'The first loaves are gone before the carts stop.'; } if (i == 1) { N(n).sta = clamp(N(n).sta - 5, 0, 100); w[1] = r2(w[1] + 1.2); return 'Half a loaf each, and nobody is allowed to complain about the soup.'; } return 'They manage. They also remember.'; } };
+G.hi.EV.gn_ask = { when: () => null, show: c => [`${The(c.a)} is hungry`, `“Your granaries are so full that our birds fly to you. Ours have nothing in them but an echo.”`, [['Send food', `About ${part(c.a)}% of your stores. They won’t forget it.`], ['Sell it to them', `The same food, for ${C.money(size2(c.a, me()) * meal(me()) * 1.6)}. They will remember the price.`], ['Keep it', 'The next bad year may be yours.']]], do: (n, c, i) => { if (i == 2) { like(c.a, n, -6); return 'The messengers go home with empty bags.'; } const q = Math.min(has(n), size2(c.a, n)), w = W(n); w[1] = r2(w[1] - q); ease(c.a); if (i == 1) { C.K(n).m += q * meal(n) * 1.6; like(c.a, n, -2); C.touch(); return 'They pay. They count the sacks twice.'; } like(c.a, n, 20); inf(n, 5); return 'Children wave at your wagons for weeks.'; } };
+// How much longer a besieged city holds. siege.js asks.
+const walls = n => on() && isP(n) ? 1 + K.walls * clamp(has(n) / 12, 0, 1) : 1;
+const mo0 = G.mn.month; G.mn.month = () => { mo0(); if (!S().over) month(); };
+const men0 = G.pol.men; G.pol.men = n => men0(n) * (on() && S().gn.hg[n] ? 1 - K.men * Math.min(1, S().gn.hg[n]) : 1);
+(G.purses ||= []).push({ t: 'Granaries', m: cash, why: 'Granaries' });
+(G.advice ||= []).push(['granary', n => { if (!on() || !isP(n)) return []; const h = S().gn.hg[n], l = lack(n); return h > .03 ? [{ k: 'bad', w: 66, t: 'People are hungry', d: 'The harvest failed and your granaries are empty. Filling them in a hurry costs money, but it ends the hunger.', a: 'econ', b: 'Economy' }] : !l && size(n) == 0 && C.K(n).m > cost(n) * 2 && S().day > (G.t0 || 0) + 200 ? [{ k: 'do', w: 24, t: 'Build granaries', d: 'Your farmers only keep enough for a few weeks. One failed harvest would hurt.', a: 'econ', b: 'Economy' }] : []; }]);
+// How many failed harvests over the whole country the stores would cover.
+const lasts = (n, v = has(n)) => v / ((K.bad[0] + K.bad[1]) / 2 * K.lean(G.cy()) * K.days / 30);
+return { X, lasts, size, full, has, plan, set, price, meal, cost, whyBuild, build, gain, sell, speed, good, cash, lack, dry, live, belt, fail, feed, month, walls, hungry: n => on() && S().gn.hg[n] || 0, K };
+})();

@@ -53,5 +53,5 @@ const css = document.createElement('style'); css.textContent = '.vxq{margin:10px
 const button = () => `<button class="vxsay" data-say aria-label="Read the headline aloud">Read aloud</button>`;
 // The slider in the Sound panel lets a ruler say a word.
 const sample = async () => { const s = S(), n = s && $('start').hidden && G.powers().find(x => x != me()); if (n) return greet(n, 'thanks', 1); const D = await file('vox_m3', 'VOX_M3'); return D && speak([['m3thanks', D.thanks, 0]], 'hall'); };
-return { line, read, greet, try: sample, pieces, voiceOf, mood, hush, button, LINES, CAST, styleOf, get log() { return log; }, get busy() { return NOW() < busyTill; } };
+return { line, read, speak, greet, try: sample, pieces, voiceOf, mood, hush, button, LINES, CAST, styleOf, get log() { return log; }, get busy() { return NOW() < busyTill; } };
 })();
