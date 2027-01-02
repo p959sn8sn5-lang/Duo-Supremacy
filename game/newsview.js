@@ -3,6 +3,11 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 38, d: '2 January 2027', t: 'Lighter zooming, and every page within reach', l: [
+    ['Lighter zooming', 'The sharp hills wait until the wheel rests, and the globe is ready before you get there.'],
+    ['More pages where you look for them', 'The big pages end with a line such as "More about war" that opens the rest of their group.'],
+    ['Repairs', 'The War room on the open iPhone, buttons in World finance and Energy, the friendly colors, and texts that lay over each other.'],
+  ] },
   { n: 37, d: '2 January 2027', t: 'Livelier writing everywhere', l: [
     ['The decision tree talks back', 'Every step has its own remark now, except the grim ones.'],
     ['Less stuffy texts', 'The tutorial, tips, hints, settings and your advisor sound like people. Prefer it serious? The serious voice still shows the old texts.'],

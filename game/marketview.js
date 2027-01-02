@@ -4,7 +4,8 @@ globalThis.MK = (() => {
 const K = G.mk, S = () => G.S, me = () => G.S.me, { the, The, nm } = G, r1 = v => (Math.round(v * 10) / 10).toString(), pct = v => Math.round(v * 100) + '%', join = a => a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 let U = null, open = null, noteFor = null;
 const PIC = { o: '<path d="M10 2s6 6.600 6 10.500a6 6 0 0 1-12 0C4 8.600 10 2 10 2z"/>', s: '<path d="M2 13.500 5 7h10l3 6.500v3H2z"/>', f: '<path d="M9.200 19v-8.500C6 10.500 4.500 8.500 4.500 6c2.600 0 4.200 1 4.700 3 0-3-.4-5 .8-7.500C11.200 4 10.800 6 10.800 9c.5-2 2.100-3 4.700-3 0 2.500-1.500 4.500-4.700 4.500V19z"/>' }, COL = { o: '#c9b8e8', s: '#a9c6d6', f: '#e8cf7a' };
-const pic = (g, s = 22) => `<svg viewBox="0 0 20 20" width="${s}" height="${s}" fill="${COL[g]}" style="flex:none" aria-hidden="true">${PIC[g]}</svg>`, name = g => GOODS[g].name, low = g => name(g).toLowerCase();
+const HORSE = '<path d="M8 1.500 10 4c4.500.6 7 4 7 9.500V18H8.500c0-3 2-4.300 2-6.500-1.300 1-2.700 1.200-4.200 1.200L4.800 14.500 2.500 13c0-2.500 3-5.500 4.500-7.500z"/>'; // before 1900 the market trades horses where later there is oil
+const pic = (g, s = 22) => `<svg viewBox="0 0 20 20" width="${s}" height="${s}" fill="${COL[g]}" style="flex:none" aria-hidden="true">${g == 'o' && G.S && G.cy() < 1900 ? HORSE : PIC[g]}</svg>`, name = g => GOODS[g].name, low = g => name(g).toLowerCase();
 const priceWord = g => { const p = K.price(g); return p > 2.95 ? `${r1(p)} times the usual price` : p > 1.08 ? `${Math.round((p - 1) * 100)}% above the usual price` : p < .92 ? `${Math.round((1 - p) * 100)}% below the usual price` : 'Usual price'; }, priceCol = g => K.price(g) > 1.25 ? 'bad' : K.price(g) < .85 ? 'good' : 'dim';
 // Share of what the country needs that it has.
 const cover = (n, g) => { const c = K.count(n); return c.need[g] < .05 ? 1 : G.clamp((c.made[g] + c[g].got + (g == 'o' ? K.held(n, g) * .5 : K.held(n, g) * 1.2)) / c.need[g], 0, 1); };
