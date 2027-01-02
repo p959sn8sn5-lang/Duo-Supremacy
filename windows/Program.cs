@@ -123,10 +123,12 @@ class Window : Form {
         if (MessageBox.Show(this, "This PC is missing a free part of Windows from Microsoft, called WebView2, that the game needs.\n\nOpen Microsoft's page to get it? Afterwards, start the game again.", "Duo Supremacy", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) Out("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
         done = true; Close(); return;
       }
-      await view.EnsureCoreWebView2Async(env); var c = view.CoreWebView2; var t = c.Settings;
-      t.AreDevToolsEnabled = Environment.GetEnvironmentVariable("DUO_HOME") != null; // only for test.js
-      t.AreDefaultContextMenusEnabled = t.IsStatusBarEnabled = t.IsZoomControlEnabled = t.AreBrowserAcceleratorKeysEnabled = t.IsPinchZoomEnabled = t.IsSwipeNavigationEnabled = t.IsPasswordAutosaveEnabled = t.IsGeneralAutofillEnabled = false;
-      c.NewWindowRequested += (s, e) => { e.Handled = true; Out(e.Uri); };
+      await view.EnsureCoreWebView2Async(env); var c = view.CoreWebView2; Tidy(c);
+      // An empty page is the game's own second window, for another monitor. Every other address goes to the normal browser.
+      c.NewWindowRequested += async (s, e) => {
+        if (e.Uri != "" && e.Uri != "about:blank") { e.Handled = true; Out(e.Uri); return; }
+        var wait = e.GetDeferral(); try { if (second != null) second.Close(); second = new Second(); second.FormClosed += (x, y) => { if (second == x) second = null; }; second.Show(); e.NewWindow = await second.Ready(env); } catch (Exception x) { Program.Log(x); if (second != null) second.Close(); } finally { e.Handled = true; wait.Complete(); }
+      };
       c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith("https://" + Host + "/")) { e.Cancel = true; Out(e.Uri); } };
       c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
       c.ContainsFullScreenElementChanged += (s, e) => Full(c.ContainsFullScreenElement);
@@ -138,8 +140,13 @@ class Window : Form {
       Show(Files.Folder, Files.Version);
     } catch (Exception e) { Program.Log(e); MessageBox.Show(this, "Duo Supremacy could not start.\n\n" + e.Message, "Duo Supremacy", MessageBoxButtons.OK, MessageBoxIcon.Error); done = true; Close(); }
   }
+  Second second;
+  public static void Tidy(CoreWebView2 c) {
+    var t = c.Settings; t.AreDevToolsEnabled = Environment.GetEnvironmentVariable("DUO_HOME") != null; // only for test.js
+    t.AreDefaultContextMenusEnabled = t.IsStatusBarEnabled = t.IsZoomControlEnabled = t.AreBrowserAcceleratorKeysEnabled = t.IsPinchZoomEnabled = t.IsSwipeNavigationEnabled = t.IsPasswordAutosaveEnabled = t.IsGeneralAutofillEnabled = false;
+  }
   void Show(string folder, string v) { view.CoreWebView2.SetVirtualHostNameToFolderMapping(Host, folder, CoreWebView2HostResourceAccessKind.DenyCors); view.CoreWebView2.Navigate(Url + "?v=" + v); }
-  static void Out(string u) { if (Uri.TryCreate(u, UriKind.Absolute, out var x) && (x.Scheme == "https" || x.Scheme == "http" || x.Scheme == "mailto")) try { Process.Start(new ProcessStartInfo(x.AbsoluteUri) { UseShellExecute = true }); } catch { } }
+  public static void Out(string u) { if (Uri.TryCreate(u, UriKind.Absolute, out var x) && (x.Scheme == "https" || x.Scheme == "http" || x.Scheme == "mailto")) try { Process.Start(new ProcessStartInfo(x.AbsoluteUri) { UseShellExecute = true }); } catch { } }
   async void Ask(string js) { try { await view.CoreWebView2.ExecuteScriptAsync(js); } catch { } }
   // As if the player had clicked, because full screen needs that.
   async Task Press(string js) { try { await view.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate", "{\"expression\":\"" + js + "\",\"userGesture\":true}"); } catch { } }
@@ -174,8 +181,30 @@ class Window : Form {
   void Going(object s, FormClosingEventArgs e) {
     if (done || view.CoreWebView2 == null) return;
     if (!closing) { var r = full ? RestoreBounds : WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; try { Program.Write("window.txt", $"{r.X} {r.Y} {r.Width} {r.Height} {((full ? before : WindowState) == FormWindowState.Maximized ? 1 : 0)} {(full ? 1 : 0)}"); } catch { } }
-    e.Cancel = true; if (closing) return; closing = true; Hide(); Ask("duoApp.leave()"); var t = new System.Windows.Forms.Timer { Interval = 2500 }; t.Tick += (x, y) => { t.Stop(); Finish(); }; t.Start(); // the game gets a moment to save
+    e.Cancel = true; if (closing) return; closing = true; Hide(); if (second != null) second.Close(); Ask("duoApp.leave()"); var t = new System.Windows.Forms.Timer { Interval = 2500 }; t.Tick += (x, y) => { t.Stop(); Finish(); }; t.Start(); // the game gets a moment to save
   }
   void Finish() { if (done) return; done = true; BeginInvoke((Action)Close); }
 }
+}
+
+// The second window, for another monitor. The game opens it empty, writes into it and closes it.
+class Second : Form {
+  readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(10, 20, 25) };
+  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
+  public Second() {
+    Text = "Duo Supremacy: second window"; BackColor = Color.FromArgb(10, 20, 25); MinimumSize = new Size(480, 360); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.Manual;
+    // The first time on the other monitor if there is one, later where it was.
+    var s = Screen.AllScreens.FirstOrDefault(x => !x.Primary); var a = (s ?? Screen.PrimaryScreen).WorkingArea; Bounds = s != null ? new Rectangle(a.X + a.Width / 10, a.Y + a.Height / 10, a.Width * 4 / 5, a.Height * 4 / 5) : new Rectangle(a.X + a.Width * 2 / 5, a.Y + a.Height / 3, a.Width * 11 / 20, a.Height * 3 / 5);
+    try { var n = Program.Read("second.txt").Split(' ').Select(int.Parse).ToArray(); var b = new Rectangle(n[0], n[1], n[2], n[3]); if (Screen.AllScreens.Any(x => Rectangle.Intersect(x.WorkingArea, b).Width > 200 && Rectangle.Intersect(x.WorkingArea, b).Height > 120)) { Bounds = b; if (n[4] == 1) WindowState = FormWindowState.Maximized; } } catch { }
+    Controls.Add(view); FormClosing += (x, e) => { var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; try { Program.Write("second.txt", $"{b.X} {b.Y} {b.Width} {b.Height} {(WindowState == FormWindowState.Maximized ? 1 : 0)}"); } catch { } };
+  }
+  protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); int on = 1; try { DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } }
+  public async Task<CoreWebView2> Ready(CoreWebView2Environment env) {
+    await view.EnsureCoreWebView2Async(env); var c = view.CoreWebView2; Window.Tidy(c);
+    c.NewWindowRequested += (s, e) => { e.Handled = true; Window.Out(e.Uri); };
+    c.NavigationStarting += (s, e) => { if (e.Uri != "about:blank") { e.Cancel = true; Window.Out(e.Uri); } };
+    c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
+    c.WindowCloseRequested += (s, e) => Close();
+    return c;
+  }
 }
