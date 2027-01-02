@@ -402,7 +402,7 @@ d 3.5 - | The plane radar cannot find | tr:0/0/0/4
 e 2.8 d | Refuel in the clouds | tr:0/0/0/2 atk:1.04/10 | f
 f 4.2 d | A shield in the sky | dfn:1.06/12 b:aa=2 | e
 g .8 b/c | Fire from under the horizon | navy:6 atk:1.03/8
-h 3.5 e/f | A lorry that flies to orbit | res:1.05 pts:3
+h 3.5 e/f | A truck that flies to orbit | res:1.05 pts:3
 i 3.5 h | A star that tells you where you are | atk:1.04/15 dfn:1.04/15
 j 2 g+h | The phone that works anywhere | infl:1.06 agent:1`,
 wld7: `

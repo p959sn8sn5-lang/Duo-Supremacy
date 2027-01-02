@@ -105,7 +105,7 @@ Object.assign(MOREPOWERS, { roads: {
     AZT: [
       ['lak', 'The city in the lake', '', 33, ['Flowers on the causeway', { sta: 5, ind: 1 }], [
         ['Three cities, one alliance', { lean: { ZAP: 40 }, sta: 8 }, 7], ['Gardens that float', { ind: 7, men: 80 }, 9], ['Strangers with beards, and we lock the gates', { troops: [8, 1, 2, 1], shield: 8 }, 8, { y: 1510 }], ['Their horses like it here', { oil: 3, troops: [0, 5, 0, 2] }, 9, { y: 1560 }], ['Revolution, with murals', { gov: 'dem', prod: 1.08, pts: 5 }, 12, { y: 1860, lead: 'President|Citlali Moreno|f' }]]],
-      ['flw', 'The war of flowers', '', 12, ['Practise with wooden swords', { unit: [.96, 2], sta: 2 }], [
+      ['flw', 'The war of flowers', '', 12, ['Practice with wooden swords', { unit: [.96, 2], sta: 2 }], [
         ['War by appointment', { tens: -5, unit: [.9, 8] }, 7], ['The temple steps are washed for the last time', { all: 14, sta: -4 }, 9], ['Poets are paid like generals', { infl: 1.2, sta: 12 }, 9, { y: 1480 }], ['Flowers for the whole world', { ind: 9, pts: 6 }, 12, { y: 1650 }]]],
       ['cac', 'The chocolate economy', '', 12, ['Money that melts', { ind: 1, sta: 3 }], [
         ['Ten beans for a rabbit', { ind: 7 }, 7], ['Nobody saves, everybody eats', { sta: 14, prod: 1.05 }, 8], ['The old world is addicted', { ind: 12, all: 8 }, 10, { y: 1530 }], ['The cocoa bank', { prod: 1.1, pts: 5 }, 12, { y: 1700 }]]] ],
@@ -151,7 +151,7 @@ Object.assign(MOREPOWERS, { roads: {
         ['The generals are asked to retire, all on one day', { sta: 12, men: -20 }, 7, { y2: 6 }], ['Schools before statues', { sta: 8, prod: 1.04 }, 9], ['The Madrid conference', { like: { FRA: 20, GBR: 15 }, tens: -4 }, 8], ['Land for those who work it', { ind: 7, men: 60 }, 10, { y: 6 }], ['The sun comes out', { ind: 10, infl: 1.15 }, 12, { y: 24 }]]],
       ['don', 'The knight of La Mancha', 'mon dem', 10, ['A helmet made of cardboard', { sta: 6, unit: [1.03, 2] }], [
         ['An old gentleman rides against a radio tower', { sta: 8, inf: 12 }, 6, { y2: 14 }], ['Half of the country rides behind him', { troops: [3, 4, 0, 0], sta: 6 }, 8], ['He is crowned by accident', { gov: 'mon', infl: 1.15 }, 8, { lead: 'King|Alonso Quijano' }], ['The windmills make electricity', { ind: 9, oil: 3 }, 11, { y: 8 }], ['He wakes up, and the kingdom was real', { pts: 6, sta: 14 }, 12, { y: 18 }]]],
-      ['ame', 'The galleons return', 'aut mon dem', 9, ['Practise the old accent', { lean: { VEN: 8, PRU: 8 }, all: -2 }], [
+      ['ame', 'The galleons return', 'aut mon dem', 9, ['Practice the old accent', { lean: { VEN: 8, PRU: 8 }, all: -2 }], [
         ['A postcard to twenty daughters', { lean: { ARG: 35, VEN: 35, PRU: 35, CAM: 30 } }, 8], ['They answer, with conditions', { like: { MEX: 25 }, sta: 6 }, 8], ['A commonwealth of the long vowel', { ally: ['ARG', 'PRU'], pts: 4 }, 10, { y: 5 }], ['The capital moves every year', { name: ['the Hispanic Union', 'Hispanic'], infl: 1.15 }, 12, { y: 14 }]]] ],
     BRA: [
       ['nov', 'The new state', 'aut dem', 30, ['Radio lessons for everyone', { sta: 5, inf: 4 }], [
@@ -191,7 +191,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['maj', 'The maharajas’ air force', 'mon', 8, ['Polish the elephants', { buildAir: 1, sta: -3 }], [
         ['Five hundred princes pool their jewels', { gov: 'mon', ind: 6, sta: -6 }, 8, { lead: 'King|Vikram Rathore' }], ['A squadron in pink and gold', { buildAir: 6, infl: 1.1 }, 9], ['Palaces become universities', { prod: 1.06, sta: 12 }, 10], ['The princes vote themselves out', { gov: 'dem', all: 16, pts: 4 }, 12, { y: 15 }]]] ],
     EGT: [
-      ['can', 'The canal is ours', 'mon aut dem', 32, ['Practise with the pilot boats', { ind: 1, like: { GBR: -5 } }], [
+      ['can', 'The canal is ours', 'mon aut dem', 32, ['Practice with the pilot boats', { ind: 1, like: { GBR: -5 } }], [
         ['Free officers', { gov: 'aut', sta: 10, like: { GBR: -10 } }, 8, { y: 2, lead: 'Colonel|Hamdi Rashwan' }], ['A speech, and a code word', { ind: 8, sta: 12, like: { GBR: -25, FRA: -25 }, tens: 5 }, 9, { y: 6 }], ['A dam seventeen pyramids large', { ind: 12, oil: 2, like: { SOV: 20 } }, 14, { y: 10 }], ['He offers to resign, and they come to hear it', { gov: 'dem', sta: 6, all: 10 }, 10, { y: 17 }], ['A handshake nobody expected', { all: 15, pts: 7, tens: -8 }, 12, { y: 27 }]]],
       ['pha', 'The pharaoh wakes', 'mon', 10, ['A light under the sphinx', { inf: 6, ind: -1 }], [
         ['A mummy asks for breakfast', { inf: 20, sta: -4 }, 7], ['She speaks for two hours, in verse', { gov: 'mon', sta: 14, infl: 1.15 }, 8, { lead: 'Queen|Merit Neferu|f' }], ['We are building another one', { ind: 8, sta: 4 }, 12], ['The pyramids were engines', { prod: 1.1, oil: 4 }, 12, { y: 14 }], ['She takes the first seat to the stars', { pts: 7 }, 14, { y: 24 }]]],
@@ -228,7 +228,7 @@ Object.assign(MOREPOWERS, { roads: {
   },
   2000: {
     KRN: [
-      ['wav', 'The wave', 'dem', 33, ['Practise until midnight', { infl: 1.02, sta: -3 }], [
+      ['wav', 'The wave', 'dem', 33, ['Practice until midnight', { infl: 1.02, sta: -3 }], [
         ['The whole country wears red', { sta: 14, all: 5 }, 7, { y: 2 }], ['A phone for every ear', { ind: 24 }, 10], ['Drums from the south, drums from the north', { sta: 14, men: 60 }, 10, { y: 8 }], ['Seven young men and one billion screens', { infl: 1.2, pts: 4 }, 12, { y: 13 }], ['Batteries for everything', { oil: 6, prod: 1.08 }, 14, { y: 22 }]]],
       ['chb', 'The company is the country', 'aut dem', 9, ['Employee of the month', { boost: [1.05, 2], sta: -4 }], [
         ['The chairman’s son becomes president of both', { gov: 'aut', ind: 20, sta: -8 }, 8, { lead: 'Chairman|Ku Ja-hyun' }], ['Citizens get a staff card', { prod: 1.07, leak: [.6, 10] }, 9], ['Shareholders storm the annual meeting', { sta: -6, inf: 15 }, 8], ['The staff buys the company', { gov: 'dem', sta: 16, ind: 15, all: 10 }, 12, { y: 12 }]]],

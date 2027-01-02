@@ -11,3 +11,18 @@ globalThis.UNITFILES = {}; for (const [n, l] of Object.entries({
   oldbuild: 'aport alab aaa afuel acoast aplant afort awall aref aair arail',
   realfut: 'undlb5 99mis ugbrb5 uchnb4 99par ujapb5 99wlk 99eng uchnb5 ueafb5 usoleil uturb5 99art unoub5 uwalker ubrab4 ualpini5 30swm 99att 99rbt ualpini4 umexb5 99bom ufrab5 uskyd uuhlan4 99las 99gat uindb5 ufrab4 99spf ugbrb4 ustarfall utempest uuhlan5 ulumiere uryujin uindb4 99inf 99sni 30inf 99hel 99rdr 99gsh 30fig uexcalibur uwaub5 99fig usovb4 ujapb4 uswarmd uaulb5 uusab5 uegtb5 uitab4 99dro uitab5 ubear 30dog unoub4 utitan 99osf unightfall 30ugt usovb5 30art 99roc 99tan 99mor 99sco uwolf upolb5 30tde 30tan 99ifv 99mar ugerb5 uidnb5 ugerb4 upolb4'
 })) for (const k of l.split(' ')) UNITFILES[k] = n;
+// Marching steps and the fallen: unit~1, unit~2 and unit~d are in these files.
+for (const [n, f, l] of [
+  ['step1', '12d', 'a1bow a1cav a1cha a1ele a1hop a1sct a1swo uatn1b uaxm1 uchx1 uctg1 uctg1b ugls1 ugls1b ugrm1 uklg1 ukmt1 ukmt1b uksh1 umcd1 umcd1b umgd1 umgd1b umya1 unum1 uprx1 uprx1b uqin1 uqin1b urma1 urma1b uscy1 uspt1 uspt1b uxng1'],
+  ['step1', '12', 'a1qui a1tra a1tri uatn1'],
+  ['step2', '12', 'a2gal a2lon uatn2 uklg2 ukmt2b unrs2 uqin2b'],
+  ['step2', '12d', 'a2hal a2har a2kni a2maa a2ser a2xbo uatn2b uaxm2 uazt2 uchx2 uctg2 uctg2b ueng2 ueng2b uesp2 uesp2b ufrk2 ufrk2b ugls2 ugls2b ugrm2 uinc2 ukhl2 ukhl2b ukmr2 ukmt2 uksh2 umcd2 umcd2b umgd2 umgd2b umgl2 umgl2b umli2 umya2 unrs2b unum2 uotm2 uplc2 uprx2 uprx2b uqin2 urma2 urma2b urus2 urus2b uscy2 uspt2 uspt2b uxng2 uymt2 uymt2b'],
+  ['step3', '12d', 'a3cui a3dra a3gre a3hus a3mus a3pik uatn3b uaxm3 uazt3 uchx3 uctg3b ueng3b uesp3 ufrk3 ufrk3b ugls3 ugls3b ugrm3 uhbs3 uinc3 ukhl3 ukhl3b uklg3 ukmr3 ukmt3 ukmt3b uksh3 umcd3 umcd3b umgd3 umgd3b umgl3 umli3 umya3 unrs3 unum3 uotm3 uplc3 uprx3 uprx3b upss3 uqin3 uqin3b urma3 urus3 urus3b uscy3 uspt3 uspt3b uusx3 uxng3 uymt3'],
+  ['step3', '12', 'unrs3b uotm3b uymt3b'],
+  ['step4', '12d', 'a4lan a4lin a4rif uaxm4 ueng4 uesp4 ufrk4 ugls4 ugls4b uhbs4 ukhl4 ukhl4b ukmt4 umcd4 umcd4b umgd4 umgd4b umgl4 umgl4b umli4 unrs4 unum4 uotm4 uplc4 uprx4 uprx4b upss4 uqin4 urma4 urma4b urus4 uscy4 uspt4 uusx4 uusx4b uxng4 uymt4'],
+  ['stepmid', '12d', '36att 36eng 36inf 36par 36sni 50inf ualpini ualpini2 uaulb1 uchnb1 uchnb2 ufrab1 ufrab2 ugbrb1 uindb1 uitab1 uitab2 uuhlan uyugb1'],
+  ['stepmid', '12', '36mar uindb2'],
+  ['stepreal', '12d', '2att 2eng 2inf 2mor 2par 2sni 2spf ualpini3 uchnb3 ufrab3 ugbrb3'],
+  ['stepfut', '12d', '30dog 30inf 99att 99inf 99par 99rbt 99sni 99spf ualpini4 ualpini5 uchnb4 uchnb5 ufrab4 ufrab5 ugbrb4 ugbrb5 unoub4 unoub5 uuhlan4'],
+  ['stepfut', '12', '99eng 99wlk uindb4 uindb5 ujapb5 uwalker'],
+]) for (const k of l.split(' ')) for (const s of f) UNITFILES[k + '~' + s] = n;

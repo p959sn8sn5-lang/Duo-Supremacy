@@ -3,6 +3,17 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 42, d: '2 January 2027', t: 'A joke for every card', l: [
+    ['2,547 new lines', 'Every history card of 336 BC, 1950, 2000 and 2040 has a remark of its own.'],
+    ['Word repairs', 'Nobody rents "an riding post" any more, and there are no photos before 1850.'],
+  ] },
+  { n: 41, d: '2 January 2027', t: 'Armies that march', l: [
+    ['Everything moves', 'Soldiers and horses march in steps and fall when hit, guns recoil, lost tanks burn, planes crash and ships sink, in every age.'],
+    ['A proper ending', 'Victory and defeat have their own film, for conquest, politics, technology and the day it all goes wrong. 2040 has its own paintings too.'],
+    ['Real ground up close', 'Trees, rocks and soil look real when you zoom in.'],
+    ['Money', 'Granting one demand no longer sends your finance minister home for good, and the world economy grows more slowly after 2040.'],
+    ['Repairs', 'The advisor has stopped sending America to Spain. "Who runs your wars?" is back in the War room.'],
+  ] },
   { n: 40, d: '2 January 2027', t: 'Fewer interruptions, fewer doors', l: [
     ['Questions in small doses', 'What can wait comes two or three at a time, with a pause in between. Urgent matters still stop the clock at once.'],
     ['A shorter list of pages', 'Small pages that belong together are tabs of one window now. Search and keys still know the old names.'],

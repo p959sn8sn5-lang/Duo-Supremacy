@@ -2,7 +2,7 @@
 /* Load after econ.js, before book.js. Saves nothing. Wraps the price of factories only (G.cost(n, 4)); before 1900 nothing changes.
    `G.gw.mul(n)` is how many times the old price a factory costs now. Projects paid with money feel less of it (see econ.js, works). */
 'use strict';
-globalThis.GROWTH = { year: [1900, 1936, 1950, 2000, 2040], mul: [1, 1.5, 2.6, 4.6, 5.5], poor: .45, top: .6, park: .8 }; // mul: for a rich country. poor: part of the extra price a very poor one pays. top: share of the richest at which a country counts as rich
+globalThis.GROWTH = { year: [1900, 1936, 1950, 2000, 2040, 2050, 2070], mul: [1, 1.5, 2.6, 4.6, 5.5, 11, 16], poor: .45, top: .6, park: .8 }; // mul: for a rich country. poor: part of the extra price a very poor one pays. top: share of the richest at which a country counts as rich
 G.gw = (() => { if (!G.ec) return undefined;
 const E = GROWTH, line = y => { const Y = E.year, M = E.mul; if (y <= Y[0]) return 1; for (let i = 1; i < Y.length; i++) if (y < Y[i]) return M[i - 1] + (M[i] - M[i - 1]) * (y - Y[i - 1]) / (Y[i] - Y[i - 1]); return M[M.length - 1]; };
 let m = { k: '' }; // how rich, looked at once a month: 0 very poor, 1 rich

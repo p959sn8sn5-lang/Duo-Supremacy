@@ -36,7 +36,7 @@ const draft = (n, ws, ch) => {
   const done = new Set(); for (let k = 0; k < 90 && done.size < L.length; k++) { const w = L.filter(w => !done.has(w)).map(w => [w, mood(T, w).s]).sort((a, b) => a[1] - b[1])[0]; if (w[1] > .95) break; const x = w[0], R = S().r, dem = gov(x) == 'dem';
     const c = all.filter(id => !winner(T, T.to[id]) && R[id].c != 'XEN' && (T.to[id] == 'home' ? claim(x, id) || (G.isCore(id, n) ? !dem && R[id].c == x && near(x, id, 1) && POWERS[n].cap != id : near(x, id) || RM[id].s.length) : T.to[id].startsWith('rev:') ? claim(x, id) || !dem && R[id].c == x : false)).map(id => [id, val(x, id) - (R[id].c != x && winner(T, top(R[id].c)) ? 14 : 0) + (R[id].c == x ? 6 : 0) + L.filter(o => o != x && claim(o, id)).length * -14]).filter(q => q[1] > 2).sort((a, b) => b[1] - a[1])[0]; if (!c) { done.add(x); continue; } T.to[c[0]] = x; }
   return T; };
-const CITY = { BER: 'Berlin', NYC: 'New York' }, name = T => { const c = POWERS[T.ch] && S().r[POWERS[T.ch].cap].c == T.ch ? POWERS[T.ch].cap : G.regs(T.ch)[0]; return `the Treaty of ${CITY[c] || rn(c)}`; };
+const CITY = { BER: 'Berlin', NYC: 'New York' }, name = T => { const c = POWERS[T.ch] && S().r[POWERS[T.ch].cap].c == T.ch ? POWERS[T.ch].cap : G.regs(T.ch)[0] || (POWERS[T.ch] || POWERS[T.n] || {}).cap || MAP.R[0].id; return `the Treaty of ${CITY[c] || rn(c)}`; };
 // ---------- signing ----------
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
 const apply = T => {

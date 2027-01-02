@@ -228,7 +228,7 @@ CHX: `
 a 2 - | Nine heavens and a dragon boat | cul:10 sta:3
 b .7 a | Lacquer on leather | dfn:1.06/12 tr:2/0/0/0 | c
 c 2.2 a | The long river fleet | navy:4 | b
-d 3.6 a | The poet may criticise | infl:1.06 cul:6
+d 3.6 a | The poet may criticize | infl:1.06 cul:6
 e 1.3 b/c | Two kingdoms against one tiger | like2:22 claim:1
 f 3 c/d | Rice in flooded squares | men:90
 g 1.3 e @-210 | Three households will be enough | atk:1.09/12 tr:3/0/0/0
@@ -348,7 +348,7 @@ a 2 - | Count every pig in the country | gold:10 ind:2
 b .7 a | Cross the channel | claim:1 navy:2 | c
 c 2.2 a | Stay on the island | dfn:1.07/15 sta:4 | b
 d 3.6 a @1215 | The barons bring a document | trust:6 sta:5
-e 1.3 b/c @1340 | Practise every Sunday | atk:1.07/12 tr:2/0/0/0
+e 1.3 b/c @1340 | Practice every Sunday | atk:1.07/12 tr:2/0/0/0
 f 3 c/d @1400 | Parliament would like a word | infl:1.06
 g 1.3 e @1588 | A storm on our side | navy:6
 h 3 f @1600 | A playwright from a small town | cul:20

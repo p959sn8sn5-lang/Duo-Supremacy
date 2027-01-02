@@ -9,7 +9,7 @@ us_arms|Everybody's fighting, everybody's buying, and you take cash.
 us_out|Two oceans, zero feelings.
 us_navy|One for each side. Nobody think about the canal.
 us_rebuild|You broke it, they broke it, you're buying it. They'll remember.
-us_home|Mum's made a pie. The small countries got a postcard.
+us_home|Mom's made a pie. The small countries got a postcard.
 us_pact|Finally, a group chat with nukes in its future.
 us_roads|Every house the same, and you still can't find yours.
 us_rights|-
@@ -134,7 +134,7 @@ ger_crown2|They've got three heads between them, and they don't talk.
 ger_crown3|He's got the hat for it. That's why we built it.
 ger_crown4|The general says it'll be different this time. He's packed a coat.
 ger_crown5|Nine of them claim the same castle. It's a shed.
-ger_crown6|He's cut the ribbon with a sabre, and something's humming.
+ger_crown6|He's cut the ribbon with a saber, and something's humming.
 ger_red0|They've put the kettle on top of the furnace. They're staying.
 ger_red1|The baron's been offered a job. It comes with a shovel.
 ger_red2|It's in two languages, and it's got nineteen verses in each.
@@ -176,7 +176,7 @@ jap_civil4|They've got a lot to talk about. They've started with the fish.
 jap_civil5|It's mostly water. The water's agreed to everything.
 jap_rice0|You don't want to be the minister who tells them to go home.
 jap_rice1|The koi have never had so much bread.
-jap_rice2|The frogs have been collectivised.
+jap_rice2|The frogs have been collectivized.
 jap_rice3|It's good news for the movement. The fish aren't wild about it.
 jap_rice4|Each one's sent a delegate and a lunch.
 jap_swi0|There's no sea. He's brought binoculars. He's very committed.
@@ -380,7 +380,7 @@ spa_don1|The other half's selling them lunch.
 spa_don2|He'd just leaned on it, and it slid down on his head.
 spa_don3|He's been right about them all along. He's going to be unbearable.
 spa_don4|The donkey's the foreign minister. He's doing very well.
-spa_ame0|"Thinking of you all. Ignore the last four hundred years. Mum."
+spa_ame0|"Thinking of you all. Ignore the last four hundred years. Mom."
 spa_ame1|The first one's the gold.
 spa_ame2|The signing took nine hoooours.
 spa_ame3|The ministers' wives have all stopped unpacking.
@@ -452,7 +452,7 @@ ned_wat2|The finance minister's on the back with the gold.
 ned_wat3|-
 ned_wat4|There's a box there for everybody, and a crane driver who knows what's in yours.
 ned_emp0|They'd said it was for security. They'd all packed sandals.
-ned_emp1|It's forty times the votes, and somebody in The Hague's just done the maths.
+ned_emp1|It's forty times the votes, and somebody in The Hague's just done the math.
 ned_emp2|Forty little dishes, one small table, and somebody's elbow's in the satay.
 ned_emp3|The king's renting deck chairs, and he's never been happier.
 ned_mil0|The miller's gone home. He left a note. The note's just "no".
