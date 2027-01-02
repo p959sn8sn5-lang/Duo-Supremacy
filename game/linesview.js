@@ -18,7 +18,7 @@ const look = () => { const s = S(), d = s.day + '/' + s.me + '/' + MAP.R.length;
     const o = old[n]; if (o && o.from == from && room(o.l) >= ENOUGH * .8) { SH[n] = o; continue; } let best = null, top = -1; for (const [h, d, c] of WAYS) { const l = turn(base, h, d, c), r = room(l); if (r > top) { top = r; best = l; } if (r >= ENOUGH) break; } const l = top >= 0 ? best : base; SH[n] = { l, from, css: l[0] == base[0] && l[1] == base[1] ? from : css(l), lit: css(turn(l, 0, .17, 1.45)) }; } };
 const of = n => { look(); return SH[n]; }, shade = n => { const q = of(n); return q ? q.css : CMAP.tone(MV.colOf(n)); };
 // A dark line between two bright ones, each in its country's colour, with a soft glow further in. All of it is part of the land picture, so it costs nothing while the map is dragged.
-const borders = (c, PATH, px, all, L) => { const m = S().me, k = 10 / px, f = clamp(.72 + k * .16, .8, 1.25); c.lineCap = c.lineJoin = 'round';
+const borders = (c, PATH, px, all, L) => { const m = S().me, k = 10 / px, f = clamp(.72 + k * .16, .8, 1.25) * (MV.far ? .4 : 1); c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = '#f4ecd822'; c.lineWidth = px; for (const r of MAP.R) if (S().r[r.id].c == m) c.stroke(PATH[r.id]);
   for (const [i, w, al] of [[0, 10, .3], [1, 5.2, 1]]) { c.globalAlpha = al; c.lineWidth = w * f * px; for (const [n, q] of L) { const o = of(n); if (!o) continue; c.strokeStyle = o.lit; c.stroke(q[i]); } } c.globalAlpha = 1;
   c.strokeStyle = '#07090a'; c.lineWidth = 3 * f * px; for (const p of all) c.stroke(p); };

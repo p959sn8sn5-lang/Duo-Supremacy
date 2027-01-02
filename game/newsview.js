@@ -3,6 +3,14 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 30, d: '1 January 2027', t: 'Map views, a second window and your cabinet', l: [
+    ['Map views on one key', 'Hold V and flick the mouse to change the map. There are two new ones, oil and danger.'],
+    ['A second window', 'Put the map, a ledger or another page on your other monitor.'],
+    ['Papers you sign', 'Treaties and declarations of war arrive as documents.'],
+    ['Less work for your PC', 'Flags, trucks and trains on the map no longer cost extra while you zoom.'],
+    ['Sharp after zooming', 'The land is sharp about half a second after you turn the wheel.'],
+    ['The cabinet room', 'Meet your ministers. Their faces show what they think.'],
+  ] },
   { n: 29, d: '1 January 2027', t: 'Politics at home, missiles and a living map', l: [
     ['Ask the people, and face parliament', 'Put a big question to a vote of the whole nation. See who sits where in parliament, make deals to get a law through, or sign it alone. Judges can say no.'],
     ['Embassies and bases', 'Open an embassy in another great power, and rent a harbor or an airfield so your ships and planes reach farther.'],

@@ -26,7 +26,7 @@ const rnd = () => { const g = S().fc; g.sd = (g.sd + 0x6D2B79F5) | 0; let t = Ma
 const sta = (n, v) => { N(n).sta = clamp(N(n).sta + v, 5, 100); }, inf = (n, v) => { N(n).inf = clamp(N(n).inf + v, 0, 150); }, r1 = v => Math.round(v * 10) / 10, again = u => `Again from ${G.dateText(u)}`, low = t => t[0].toLowerCase() + t.slice(1);
 // c: one entry for every power. o: opinion 0 to 100. w: power won or lost by favors. m: favors and insults remembered. d: day of the last favor. ak, pl: last demand and plot. f: day of the last favor called in, or talk against a rival. out: whose advisers were sent home, and until when
 const X = () => { const s = S(); return s.fc ||= { sd: ((s.seed || 1) * 97 + 31) | 0, c: {}, f: {}, out: {} }; }, has = n => S() && S().fc && S().fc.c[n];
-const C = n => { const x = X(); let c = x.c[n]; if (!c) { c = x.c[n] = { o: {}, w: {}, m: {}, d: {}, ak: S().day - 200, pl: S().day - 300 }; for (const g of GK) { c.w[g] = 1; c.m[g] = 0; } for (const g of GK) c.o[g] = Math.round(goal(n, g)); } return c; };
+const C = n => { const x = X(); let c = x.c[n]; if (!c) { c = x.c[n] = { o: {}, w: {}, m: {}, d: {}, ak: S().day - 200, pl: S().day - 300 }; for (const g of GK) { c.w[g] = 1; c.m[g] = 0; c.o[g] = 50; } for (const g of GK) c.o[g] = Math.round(goal(n, g)); } return c; };
 const law = (n, k) => N(n).law ? N(n).law[k] : 1, bud = (n, k) => G.ec && G.ec.on !== 0 && G.ec.K(n) ? k == 'tax' ? G.ec.K(n).t : G.ec.K(n).b[k] : 2, door = n => G.pp ? G.pp.P(n).door : '', weary = n => G.pp && G.pp.weary ? G.pp.weary(n) : 0, stance = n => G.fa && S().fa ? G.fa.P(n).s : '';
 const name = g => GROUPS[g].t[G.cy() < 1936 ? 1 : 0];
 
