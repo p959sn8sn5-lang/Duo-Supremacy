@@ -21,7 +21,9 @@ const tank = n => 12 * total(n, 'fuel'), stock = n => Math.min(N(n).fs || 0, tan
 // ---- work ----
 const spend = n => isP(n) && (N(n).cq || []).length ? N(n).cs || 0 : 0;
 const order = (n, id, k) => { if (why(n, id, k)) return false; (N(n).cq ||= []).push([id, k]); return true; };
-const months = (n, i = 0) => { const q = N(n).cq || [], out = G.net(n) * (N(n).cs || 0); let c = -(N(n).cp || 0); for (let j = 0; j <= i && q[j]; j++) c += price(...q[j]); return out > 0 ? Math.max(0, c) / out : 999; };
+// What goes into the first order in a month. In the first two ages a small state needs at most SLOW months for one building, or its first workshop would take centuries on the calendar.
+const SLOW = 15, pace = (n, o) => { const cs = N(n).cs || 0, out = G.net(n) * cs; return cs > 0 && o && G.cy() < 1450 ? Math.max(out, price(...o) / SLOW * Math.min(1, cs / .1)) : out; };
+const months = (n, i = 0) => { const q = N(n).cq || []; let c = -(N(n).cp || 0), t = 0; for (let j = 0; j <= i && q[j]; j++) { const p = price(...q[j]) + c, out = pace(n, q[j]); if (!(out > 0)) return 999; if (p > 0) { t += p / out; c = 0; } else c = p; } return t; };
 const near = id => adj(id).filter(a => RM[id].n.includes(a));
 // What would help most right now. Used by every computer power, and by the player's engineers.
 const choose = n => { const war = !atPeace(n), o = G.oil(n), L = [], big = regs(n).sort((a, b) => S().r[b].ind - S().r[a].ind), foes = new Set(powers().filter(p => p != n && !allied(n, p) && (atWar(n, p) || G.op(n, p) < -15 || G.op(p, n) < -15))), cap = POWERS[n].cap, planes = id => ((S().r[id].st[n] || [])[3] || 0);
@@ -35,7 +37,7 @@ const choose = n => { const war = !atPeace(n), o = G.oil(n), L = [], big = regs(
 const done = (n, id, k) => { const b = S().r[id].b ||= {}; b[k] = (b[k] || 0) + 1; if (k == 'silo' && S().r[id].mt == null) S().r[id].mt = S().day; if (n == me()) G.news(`${BUILD[k].name} in ${G.rn(id)} finished${b[k] > 1 ? `, level ${b[k]}` : ''}.`, 'good', [n]); G.su.fresh(); };
 const auto = n => n != me() || !S().bl || S().bl.auto || G.min && G.min.builds();
 const day = n => { const P = N(n), q = P.cq ||= []; while (q.length && (S().r[q[0][0]].c != n || lv(...q[0]) >= max())) { q.shift(); } if (!q.length && auto(n) && P.cs > 0 && S().day % 5 == 1) { const c = choose(n); if (c) q.push([c[1], c[2], 1]); } if (!q.length) return; if (S().bat[q[0][0]]) return;
-  P.cp = (P.cp || 0) + G.net(n) * P.cs / 30.4; const c = price(...q[0]); if (P.cp >= c) { P.cp -= c; if (P.cp > c) P.cp = c; const [id, k] = q.shift(); done(n, id, k); } };
+  P.cp = (P.cp || 0) + pace(n, q[0]) / 30.4; const c = price(...q[0]); if (P.cp >= c) { P.cp -= c; if (P.cp > c) P.cp = c; const [id, k] = q.shift(); done(n, id, k); } };
 const tick = () => { for (const n of powers()) { day(n); if (n != me() && S().day % 30 == 4) N(n).cs = enemies(n).some(isP) ? .1 : .14; const t = tank(n); if (t) { const o = G.oil(n), d = (o.have - o.need) / 30.4; N(n).fs = clamp((N(n).fs || 0) + d, 0, t); } }
   if (S().day % 5 == 3) for (const n of powers()) if (n != me() || (G.min ? G.min.rockets() : S().gen)) { const es = enemies(n).filter(G.alive); if (es.length) { const s = ready(n); if (s.length) { const t = aim(n, s); if (t) strike(n, t); } } } };
 // ---- missiles ----
@@ -50,5 +52,5 @@ const strike = (n, t) => { const f = from(n, t), R = S().r[t]; if (!f || !atWar(
 const taken = id => { const R = S().r[id], b = R.b; if (b) { for (const k of ['fort', 'wall', 'coast', 'aa', 'silo']) if (b[k]) { b[k] = Math.floor(b[k] / 2); if (!b[k]) delete b[k]; } R.mt = S().day; } };
 const fill = o => { if (!o || o.bl) return o; o.bl = { auto: 1 }; const put = (id, k, v = 1) => { if (o.r[id]) (o.r[id].b ||= {})[k] = v; }; for (const n of G.PID) { const P = POWERS[n], x = o.n[n]; x.cs = n == o.me ? .1 : .14; x.cq = []; x.cp = 0; x.fs = 0; for (const r of MAP.R) if (r.o == n && r.ind >= 4) put(r.id, 'rail'); put(P.cap, 'rail'); const c = MAP.R.filter(r => r.o == n && r.s.length && r.ind >= 2).sort((a, b) => b.ind - a.ind)[0]; if (c) put(c.id, 'port'); for (const id in P.mods.fort || {}) put(id, 'fort'); } return o; };
 const remove = (id, k) => { const b = S().r[id].b; if (b) delete b[k]; };
-return { at, lv, max, room, price, total, why, hold, sky, wing, fast, rail, plant, oil, lab, yard, dock, tank, stock, spend, order, months, choose, tick, loaded, reach, ready, from, strike, taken, fill, remove, LOAD };
+return { at, lv, max, room, price, total, why, hold, sky, wing, fast, rail, plant, oil, lab, yard, dock, tank, stock, spend, order, months, pace, choose, tick, loaded, reach, ready, from, strike, taken, fill, remove, LOAD };
 })();

@@ -31,10 +31,12 @@ const LIST = () => [
   { g: 'Sound', t: 'Play in silent mode', d: 'Your iPhone may be in silent mode. Turn this on to hear the game anyway. It stops your own music.', on: () => SN.put && navigator.audioSession, get: () => SN.set.s, put: x => SN.put('s', +x) },
   { g: 'Sound', t: 'Music and effects', on: () => !SN.put, html: () => '<button data-a="sound">Open the volume panel</button>' },
   { g: 'Sound', t: 'Another piece', d: 'Skip to the next piece of music.', on: () => SN.put && SN.set.m, html: () => '<button data-set="skip">Next piece</button>' },
+  { g: 'Video', t: 'Short scenes', d: 'Switch them on or off, or watch the ones you have seen again.', on: () => own() && globalThis.FM && U.A.films, html: () => '<button data-set="films">Open</button>' },
   // ---------- gameplay ----------
   { g: 'Gameplay', h: 'This campaign', on: own },
   { g: 'Gameplay', t: 'How hard?', d: () => U.pairs[0][2][G.S.hard ?? 1], on: () => own() && U.pairs, o: () => U.pairs[0][1].map((t, i) => [i, t]), get: () => G.S.hard ?? 1, put: x => U.A.hard(+x) },
   { g: 'Gameplay', t: 'When should time stop?', d: () => G.S.calm !== 0 ? 'Small news waits behind the number next to the clock, and arrives together.' : 'Every new unit, every year and every far-away event stops the clock.', on: own, o: [[1, 'When I’m needed'], [0, 'For all news']], get: () => G.S.calm === 0 ? 0 : 1, put: x => U.A.calm(x) },
+  { g: 'Gameplay', t: 'Choose your alerts', d: 'Wars, rulers, disasters: decide for each what stops the clock.', on: () => own() && G.kn, html: () => '<button class="words" data-a="alerts">Choose</button>' },
   { g: 'Gameplay', t: 'Ways to win and world', d: 'How you can win, how warlike the others are, disasters and research speed.', on: () => own() && globalThis.GS && U.A.gs && !G.S.ch, html: () => '<button data-set="rules">Change</button>' },
   { g: 'Gameplay', h: 'Every campaign' },
   { g: 'Gameplay', t: 'Speed of time', d: 'You can change it while playing, next to the play button.', o: () => U.SPN.map((t, i) => [i, t]), get: () => UI.speed, put: x => { const r = $('spd'); r.value = x; if (G.S) return r.oninput({ target: r }); UI.speed = +x; try { localStorage.setItem('duo-speed2', x); } catch {} } },
@@ -44,7 +46,7 @@ const LIST = () => [
   // ---------- controls ----------
   { g: 'Controls', wide: 1, on: () => globalThis.HN && !pc(), html: () => HN.card() },
   { g: 'Controls', t: 'Fingers on the map', wide: 1, on: () => !pc(), html: () => `<p class="sm dim">Drag to move, pinch to zoom, tap to open.${globalThis.EN ? ' Hold a button to read what it does.' : ''} With the phone open, swipe the side panel away to see the whole map.</p>` },
-  { g: 'Controls', t: 'Keyboard and mouse', d: 'Esc opens the menu, Space pauses. See all the others here.', on: pc, html: () => '<button data-dk="keys">All keys</button>' },
+  { g: 'Controls', t: 'Keys', d: 'See what every key does, and choose your own.', on: pc, html: () => '<button data-dk="keys">Choose keys</button>' },
   { g: 'Controls', t: 'Move the map at the edge', d: 'Push the mouse against the edge of the screen to move the map.', on: pc, o: [[0, 'Off'], [1, 'In full screen'], [2, 'Always']], get: () => v.edge, put: x => put('edge', x) },
   { g: 'Controls', t: 'Wheel zoom', on: pc, ...pick('wheel', [[.55, 'Slow'], [1, 'Normal'], [1.7, 'Fast']]) },
   { g: 'Controls', t: 'Map speed', d: 'With the keys and at the edge.', on: pc, ...pick('glide', [[.55, 'Slow'], [1, 'Normal'], [1.8, 'Fast']]) },
@@ -66,7 +68,7 @@ const standard = () => { for (const k in STD) v[k] = STD[k]; put('q', 1); EZ.put
 let sure = 0;
 const click = e => { if (e.target == box) return close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.set != 'std') sure = 0;
   if (d.st) { tab = d.st; draw(); box.querySelector('.stl').scrollTop = 0; } else if (d.lay) { U.A.lay(d.lay); draw(); } else if (d.i != null) { const l = L[d.i], o = say(l.o), x = o ? o.find(q => String(q[0]) == d.v)[0] : +d.v; l.put(x); draw(); if (globalThis.SN && l.g == 'Sound') SN.play('open'); }
-  else if (d.set == 'skip') SN.skip(); else if (d.set == 'rules') { close(); U.A.gs(); } else if (d.set == 'teach') { close(); U.A.tutorial(); }
+  else if (d.set == 'skip') SN.skip(); else if (d.set == 'rules') { close(); U.A.gs(); } else if (d.set == 'films') { close(); U.A.films(); } else if (d.set == 'teach') { close(); U.A.tutorial(); }
   else if (d.set == 'std') { if (!sure) { sure = 1; b.textContent = 'Really put everything back?'; return; } sure = 0; standard(); draw(); } };
 const join = o => { U = o; U.A.set = k => k == 'close' ? close() : open(k); };
 const titleBtn = () => '<button data-a="set:open"><b>Settings</b></button>';

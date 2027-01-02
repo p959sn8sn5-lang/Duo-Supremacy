@@ -18,7 +18,7 @@ const form = (f, a, run) => { const on = R.WAYS.filter(k => f(k)).length, done =
   <div class="card">${Object.keys(TEXT).filter(k => !(run && k == 'quiet' && G.S.day - (G.t0 || 0) > 3653)).map((k, i) => `<h3${i ? ' style="margin-top:14px"' : ''}>${TEXT[k][0]}</h3>${seg(TEXT[k][1], f(k), a + ':' + k)}<p class="sm dim">${TEXT[k][2][f(k)]}</p>`).join('')}</div>`; };
 const setup = () => { const d = R.std(), same = Object.keys(d).every(k => d[k] == pick[k]); return U.fold('rules', 'Game settings', form(k => pick[k], 'gspick') + (same ? '' : `<div class="btns">${U.btn('Back to standard', 'gsstd', 'flat')}</div>`), now(k => pick[k])); };
 const begin = () => { const d = R.std(); for (const k in d) if (pick[k] != d[k]) R.set(k, pick[k]); };
-const page = () => `${U.back()}<h2>Game settings</h2><p class="sm dim">For this campaign only. Changes count from now on.</p>${form(R.get, 'gsset', 1)}`;
+const page = () => `${U.back()}<h2>Campaign rules</h2><p class="sm dim">For this campaign only. Changes count from now on.</p>${form(R.get, 'gsset', 1)}`;
 const menuBtn = () => G.S.ch ? '' : U.btn('Game settings', 'gs');
 // Words for other pages. row: in place of a way to win that no longer counts. word: put before an explanation of it.
 const row = (k, t) => { const w = R.won(k); return w ? `<div class="gsr"><b>${t}</b><span class="sm good">Won in ${G.yn(w.d)}</span></div>` : !R.get(k) ? `<div class="gsr"><b>${t}</b><span class="sm dim">Switched off</span></div>` : ''; };

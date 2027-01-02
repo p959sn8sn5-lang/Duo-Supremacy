@@ -57,10 +57,11 @@ const sight = () => { // every region where the player knows the troops
   for (const s of sats(m)) circle(s.aim, s.g).forEach(id => v.add(id)); if (G.tk) G.tk.spotted().forEach(id => v.add(id)); memo = { s: S(), k, v }; return v; };
 const fog = () => !(globalThis.MV && MV.lay && MV.lay.fog === 0);
 const intel = (n, c) => c == n || G.allied(n, c) ? 100 : coded(n, c) ? Math.max(60, net(n, c)) : net(n, c);
-const sees = (id, n) => !fog() || (n || S().r[id].c) == 'XEN' || n && (n == me() || G.allied(me(), n) || intel(me(), n) >= SEE.army) || sight().has(id);
-const seen = (id, list) => fog() && !sight().has(id) ? list.filter(n => sees(id, n)) : list;
+const sees = (id, n) => (!G.fg || n == me() || G.fg.land(id)) && (!fog() || (n || S().r[id].c) == 'XEN' || n && (n == me() || G.allied(me(), n) || intel(me(), n) >= SEE.army) || sight().has(id));
+const seen = (id, list) => fog() && !sight().has(id) || G.fg && !G.fg.land(id) ? list.filter(n => sees(id, n)) : list;
+const seen0 = (id, list) => fog() && !sight().has(id) ? list.filter(n => sees(id, n)) : list;
 const seesMove = m => sees(m.p[m.i], m.n) || sees(m.p[m.i + 1], m.n);
-const seesSea = (z, n) => { const m = me(); if (!fog() || n == m || G.allied(m, n) || intel(m, n) >= SEE.army) return true; if (S().nv.f.some(f => f.z == z && !f.p && (f.n == m || G.allied(m, f.n)) && G.nv.count(f))) return true; if (regs(m).some(id => (G.nv.RZ[id] || []).includes(z))) return true; return sats(m).some(s => km(RM[s.aim], { x: SEAS[z][1], y: SEAS[z][2] }) <= SATS[s.g].km); };
+const seesSea = (z, n) => { const m = me(); if (G.fg && !G.fg.sea(z)) return false; if (!fog() || n == m || G.allied(m, n) || intel(m, n) >= SEE.army) return true; if (S().nv.f.some(f => f.z == z && !f.p && (f.n == m || G.allied(m, f.n)) && G.nv.count(f))) return true; if (regs(m).some(id => (G.nv.RZ[id] || []).includes(z))) return true; return sats(m).some(s => km(RM[s.aim], { x: SEAS[z][1], y: SEAS[z][2] }) <= SATS[s.g].km); };
 const b = id => sees(id) ? S().r[id].b : undefined; // buildings the player can see
 const knows = c => { if (!fog() || intel(me(), c) >= SEE.army) return true; const l = MAP.R.filter(r => { const u = S().r[r.id].st[c]; return u && units(u); }); return l.length > 0 && l.filter(r => sight().has(r.id)).length >= l.length * .7; };
 // A guess at a number: wrong by up to a third, the same guess for a year.

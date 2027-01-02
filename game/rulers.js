@@ -61,7 +61,7 @@ const month = () => {
     if (!G.alive(n)) continue; const k = N(n); if (!k.r) { k.r = make(n); continue; } const a = age(k.r), g = POL.gov(n), yrs = (s.day - k.r.d) / 365.25, war = G.isP(n) && G.enemies(n).some(G.isP);
     if (a > 58 && roll() < .0009 * Math.pow(1.1, a - 58) * Math.min(12, G.rate())) { change(n, 'age'); continue; }
     if (roll() < (k.sta < 35 ? .005 : .00035) * (G.isP(n) ? 1 : .6)) { change(n, 'killed'); continue; }
-    if (g == 'dem') { if (G.date().getUTCMonth() == 10 && (G.date().getUTCFullYear() + hash(n)) % 4 == 0 && yrs > .6) { if (yrs > 9) change(n, 'term'); else if (roll() < clamp(.42 + (56 - k.sta) / 80 - (war ? .2 : 0), .16, .9)) change(n, 'vote'); } }
+    if (g == 'dem') { if (G.date().getUTCMonth() == 10 && (G.date().getUTCFullYear() + hash(n)) % 4 == 0 && yrs > .6) { if (yrs > 9) change(n, 'term'); else if (roll() < clamp(.42 + (56 - k.sta) / 80 - (war ? .2 : 0), .16, .9) + (G.rg ? G.rg.swing(n) : 0)) change(n, 'vote'); } }
     else if (k.sta < 42 && yrs > 1.5 && roll() < .012) change(n, 'ousted'); else if (a > 76 && g != 'mon' && roll() < .01) change(n, 'term');
   } };
 // what a portrait needs to know. mood: how this ruler feels about the player

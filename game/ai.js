@@ -51,6 +51,7 @@ const value = (n, c, d) => {
       if (G.allied(n, x)) return [-60, `${G.the(x)} is their ally`];
       let v = G.op(n, x) * -.22 - 2; if (G.atWar(n, x)) v += 30 + danger(n, x) * .4; else if (wants(n, x)) v += 20; return [v * clamp(trust, .2, 1.3) * clamp(G.strength(o) / (G.strength(x) + 1), .3, 1.3), G.op(n, x) < -10 ? `they would like ${G.the(x)} under attack` : `they have no quarrel with ${G.the(x)}`]; }
     case 'vote': return G.sm.worth(n, c, o);
+    case 'pass': return G.wy.worth(n, c);
     case 'peace': { const s = warScore(n, o), w = S().war.find(w => (w.a == n && w.b == o) || (w.b == n && w.a == o)), mo = w ? (S().day - w.d) / 30 : 0; return [-12 + s * 1.3 + Math.min(30, mo * .9) + foeWeight(n) * 4 + (G.pp ? G.pp.wantPeace(n) : 0), s > 0 ? 'they want out of this war' : 'they think they are winning']; }
   }
   return [0, ''];
@@ -76,7 +77,7 @@ const wishes = (n, o) => {
   if (G.oil(n).r < 1 || (G.oil(n).have < 4 && N(n).w[1] + N(n).w[3] > 1)) { const spare = Math.floor(G.oil(o).have - G.oil(o).need); if (spare > 0) add('oil', o, n, Math.min(4, spare)); }
   for (const id of CLAIMS[n] || []) { if (R[id].c == n) continue; if (R[id].o == o && !G.isCore(id, o)) add('land', o, n, id); else if (R[id].o != o && R[id].c != o) add('prom', o, n, id); }
   for (const e of G.enemies(n)) if (G.isP(e) && !G.atWar(o, e) && !G.canWar(o, e)) add('war', o, n, e);
-  for (const x of G.sm.wishes(n, o)) add('vote', o, n, x);
+  for (const x of G.sm.wishes(n, o)) add('vote', o, n, x); if (G.wy) G.wy.wishes(n, o, add);
   const spare = Math.max(1, Math.round(G.output(o) * .2)); add('ind', o, n, spare); if (G.enemies(n).some(G.isP)) { const k = Math.min(3, G.spare(o).n); if (k > 0) add('men', o, n, k); } if (G.ec && (n == me() || o == me())) { const v = G.ec.spare(o); if (v > .2) add('pay', o, n, Math.round(Math.min(v, G.ec.gdp(o) * .02) * 100) / 100); }
   return w.filter(c => value(n, c, { a: n, b: o, cl: [] })[0] > 2).sort((a, b) => value(n, b, { a: n, b: o, cl: [] })[0] - value(n, a, { a: n, b: o, cl: [] })[0]);
 };
@@ -120,6 +121,7 @@ const schemes = n => {
   if (G.enemies(n).some(G.isP) && G.output(n) > 6) for (const o of ps) { const k = Math.min(3, G.spare(o).n); if (k > 0 && !G.enemies(o).some(G.isP) && !S().tre.some(t => t.d > S().day - 365 && t.cl.some(c => c.k == 'men' && c.to == n))) list.push({ a: n, b: o, cl: [{ k: 'men', from: o, to: n, x: k }, { k: 'ind', from: n, to: o, x: Math.max(1, Math.round(G.output(n) * .08)) }], sec: false }); }
   // trade industry for oil
   if (G.oil(n).r < 1 && !S().tre.some(t => t.cl.some(c => G.live(c) && c.k == 'oil' && c.to == n))) for (const o of ps) { const sp = Math.floor(G.oil(o).have - G.oil(o).need); if (sp > 1) list.push({ a: n, b: o, cl: [{ k: 'oil', from: o, to: n, x: Math.min(4, sp) }, { k: 'ind', from: n, to: o, x: Math.max(1, Math.round(G.output(n) * .1)) }], sec: false }); }
+  if (G.wy) G.wy.schemes(n, list);
   return list;
 };
 const dealt = (a, b, id) => S().tre.some(t => t.cl.some(c => G.live(c) && c.k == 'prom' && c.from == a && c.to == b && c.x == id));
@@ -195,7 +197,7 @@ const talkPeace = n => {
     else if (score(e, d) >= 0) G.sign(d); }
 };
 const month = () => {
-  for (const n of G.powers()) { if (n == me()) { if (G.min && G.min.peace()) spread(n); continue; } build(n); keep(n); spread(n); if (!G.alive(n)) continue; thinkWar(n); if (!G.alive(n)) continue; promisedWars(n); backstab(n); sour(n); talkPeace(n); if (!G.boss(n) && G.rnd() < .22) diplomacy(n); if (N(n).inf > 60 && G.rnd() < .3) { const o = G.pick(G.powers().filter(x => x != n && !wants(n, x) && G.op(n, x) > -20)); if (o) G.gift(n, o); } }
+  for (const n of G.powers()) { if (n == me() && !S().wt) { if (G.min && G.min.peace()) spread(n); continue; } build(n); keep(n); spread(n); if (!G.alive(n)) continue; thinkWar(n); if (!G.alive(n)) continue; promisedWars(n); backstab(n); sour(n); talkPeace(n); if (!G.boss(n) && G.rnd() < .22) diplomacy(n); if (N(n).inf > 60 && G.rnd() < .3) { const o = G.pick(G.powers().filter(x => x != n && !wants(n, x) && G.op(n, x) > -20)); if (o) G.gift(n, o); } }
 };
 
 // ---------- commanding armies ----------

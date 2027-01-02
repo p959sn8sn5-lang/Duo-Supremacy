@@ -3,6 +3,16 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 21, d: '1 January 2027', t: 'More powers, unknown lands and your rule', l: [
+    ['More great powers', 'Dozens of new choices, from Kush and the Maya to the West African Union. New games only.'],
+    ['Most of the world is dark', 'In a new ancient campaign your maps show only the lands your people have heard of. Send explorers, trade and write letters to open the rest. You can switch this off in the map filters.'],
+    ['Your rule', 'Give speeches, campaign in elections, move the capital, put up statues and earn a name in history. Look under Politics.'],
+    ['The Moon and Mars', 'Land, build towns and argue over ice. It opens once you have a Moon base.'],
+    ['A to-do list', 'See what waits for an order, most useful first. Alerts, pins and a building queue keep the rest in order.'],
+    ['Undo and watch', 'Take back your last order while the clock stands still, or let the computer play your country for a while.'],
+    ['March through', 'Your army stops at a neighbor’s border? Ask. Every country names its price. Be out on time, or you make enemies.'],
+    ['Your keys, your way', 'On a PC, press ? to see every key, and click one to change it. The maps have names now, and the More list is sorted.'],
+    ['A new pause menu', 'Resume on top, everything else sorted under Campaign, Options and Help. The sound button works again on a PC.']] },
   { n: 20, d: '1 January 2027', t: 'A bigger, stranger world', l: [
     ['A changing climate', 'Smoke warms the world, seas rise and summits argue over who pays. Clean energy and sea walls help.'],
     ['Outbreaks, voyages and ruins', 'A sickness can travel along borders. Send ships past the edge of the map, and dig up what fallen countries left behind.'],

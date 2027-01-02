@@ -26,14 +26,14 @@ function ok(o) { return o && typeof o.name == 'string' && GOVS[o.gov] && o.plus?
 const keep = () => { try { localStorage.setItem('duo-own', JSON.stringify(own)); } catch {} };
 const spec = () => { const name = C.clean(own.name) || 'Borealia'; return { ...structuredClone(own), name, adj: C.clean(own.adj) || name }; };
 // Who holds a region in the chosen world, and whether it may be taken: never a great power's capital, and never half of a small home.
-const OWNERS = {}; const holders = () => OWNERS[st.w] ||= (() => { C.set({ w: st.w }); const o = {}, no = {}; for (const r of MAP.R) { o[r.id] = [G.nm(r.o), POWERS[r.o] ? POWERS[r.o].color : null]; for (const n of G.PID) if (POWERS[n].cap == r.id || POWERS[n].core.length < 3 && POWERS[n].core.includes(r.id)) no[r.id] = `${G.nm(n)} will not give this up`; } return { o, no }; })();
+const OWNERS = {}; const holders = () => OWNERS[st.w] ||= (() => { C.set({ w: st.w, v: C.V }); const o = {}, no = {}; for (const r of MAP.R) { o[r.id] = [G.nm(r.o), POWERS[r.o] ? POWERS[r.o].color : null]; for (const n of G.PID) if (POWERS[n].cap == r.id || POWERS[n].core.length < 3 && POWERS[n].core.includes(r.id)) no[r.id] = `${G.nm(n)} will not give this up`; } return { o, no }; })();
 const fix = () => { const no = holders().no; own.regs = own.regs.filter(r => !no[r] && G.RM[r]); if (!own.regs.length) own.regs = ['ICE']; };
 const AREA = { world: ['The world', 0, 90, 4000, 1400], eu: ['Europe', 1740, 250, 540, 440], af: ['Africa', 1680, 600, 760, 700], as: ['Asia', 2200, 330, 1180, 720], am: ['Americas', 300, 200, 1400, 1250], oc: ['Pacific', 2700, 760, 950, 620] };
 const drawMap = () => { if (!svgMap) { svgMap = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgMap.setAttribute('class', 'ngmap'); svgMap.innerHTML = MAP.R.map(r => `<path d="${r.d}" data-a="ngreg:${r.id}"><title>${esc(r.name)}</title></path>`).join(''); } const { o, no } = holders(), a = AREA[st.area]; svgMap.setAttribute('viewBox', `${a[1] * 10} ${a[2] * 10} ${Math.min(a[3], MAP.W) * 10} ${a[4] * 10}`); svgMap.style.setProperty('--sw', a[3] / 70);
   for (const p of svgMap.children) { const id = p.dataset.a.slice(6), on = own.regs.includes(id); p.style.fill = on ? own.color : no[id] ? '#1a2a31' : o[id][1] ? o[id][1] + '77' : '#3b545f'; p.setAttribute('class', on ? 'on' : ''); } return svgMap; };
 
 // ---- the screen ----
-const world = () => { const cast = { w: st.w, me: U.choice, ...(st.tab == 'own' ? { own: spec() } : {}) }; C.set(cast); };
+const world = () => { const cast = { w: st.w, v: C.V, me: U.choice, ...(st.tab == 'own' ? { own: spec() } : {}) }; C.set(cast); };
 const menu = () => lists[st.w] ||= C.list(st.w);
 const go = tab => { st.was[st.tab] = U.choice; st.tab = tab; const [pow, low] = menu(); U.choice = tab == 'own' ? 'OWN' : (tab == 'pow' ? pow : low).includes(st.was[tab]) ? st.was[tab] : tab == 'pow' ? pow[0] : low.find(n => n == 'SWI' || n == 'SRC') || low[0]; if (tab == 'own') fix(); world(); };
 const head = () => { const b = YEARS.map(w => `<button data-a="ngyear:${w.id}" class="${w.id == st.w ? 'on' : ''}"><b>${w.name}</b><small>${w.line}</small></button>`).join('') + `<button data-a="ngluck"><b>Random</b><small>Any year, earlier ones a little more often</small></button>`; return `<div class="years">${b}</div><p class="dim">${W().text}</p>`; };
