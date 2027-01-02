@@ -309,9 +309,10 @@ const declare = (a, b, why = '') => {
   for (const x of allies(b)) if (isP(x) && !atWar(x, a) && x != a && boss(x) != b && boss(b) != x) callAlly(x, b, a);
   G.sm.attack(a, b); G.hi.invaded(a, b); G.mn.attacked(a, b); G.ai && G.ai.react(a, b);
 };
+const CALLUP = { days: 730, alone: 1.3 }; // days between two calls, and how much stronger than its attacker an ally must be to manage alone
 const callAlly = (x, v, agg) => {
   if (allied(x, agg)) { news(`${The(x)} is allied with both sides and stays out.`, '', [x, v, agg]); return; }
-  if (x == me()) { stop({ k: 'call', v, agg }); return; }
+  if (x == me()) { const few = S.day - (S.lcall ?? -9999) < CALLUP.days, busy = enemies(x).some(e => isP(e) && e != agg), fine = strength(v) > CALLUP.alone * strength(agg); if (few || busy || fine) { news(`${The(v)} ${fine ? 'can handle this war alone' : busy ? 'sees that you have a war of your own' : 'has asked enough of its friends lately'} and doesn’t call on you.`, '', [v, agg]); return; } S.lcall = S.day; stop({ k: 'call', v, agg }); return; }
   const yes = rnd() < clamp(.3 + POWERS[x].honour * .55 + tr(x, v) / 300 + op(x, v) / 300 - (strength(agg) > 2.2 * (strength(x) + strength(v)) ? .25 : 0), .1, .97);
   answerCall(x, v, agg, yes);
 };

@@ -29,7 +29,7 @@ const wall = () => { const L = W.pics(), A = W.all(), now = A.filter(W.live), ol
 const screens = u => { U = u; const { V, A, Q, go } = u, news0 = Q.news; Q.news = e => { const w = e.wc && W.get(e.wc), r = news0(e); return w ? [e.title, body(w), r[2]] : r; };
   V.wc = wall; V.wcw = war; V.wcp = picture; Object.assign(A, { wc: () => go('wc'), wcw: id => go('wcw', { id }), wcp: id => { if (S().q.length || u.ui.v && u.ui.v.k == 'wcp') return; go('wcp', { id }); }, wcsend: send, wcgo: id => { if (MV.goTo) { MV.goTo(id, Math.max(1.6, MV.cam.k)); MV.dirty = true; } } }); };
 (globalThis.SCREENS ||= []).push(screens);
-{ const s0 = G.onSea; G.onSea = e => { if (s0) s0(e); W.sea(e); }; } // battle.js has put its own in front of the rules file
+{ const s0 = G.onSea; G.onSea = e => { if (s0) s0(e); if (!G.replay) W.sea(e); }; } // battle.js has put its own in front of the rules file
 if (globalThis.FEATS) Object.assign(FEATS, { wc_pics: { g: 'war', t: 'A wall of their own', d: 'Have paintings of five victories in one game.', ok: () => W.has() && W.pics().length >= 5, p: () => [W.pics().length, 5] } });
 return { frame, paint, shelf };
 })();

@@ -117,5 +117,6 @@ const load0 = G.load; G.load = o => { const r = load0(o); wild(); return r; }; c
 
 (G.advice ||= []).push(['climate', n => { if (!isP(n) || !awake()) return; const o = [], p = P(n), w = wet(n), v = part(n, seaOf), a = 'climate', b = 'Climate'; if (w.length && p.w < 2) o.push({ k: 'bad', w: Math.min(75, 38 + Math.round(v * 400)), t: `The sea is taking ${rn(w[0])}`, d: `It costs ${w.length > 1 ? 'your low regions' : 'the region'} up to ${Math.round(seaOf(w[0]) * 100)}% of their industry. Higher sea walls win it back.`, a, b });
   if (!p.p && cap(n) > .25) o.push({ k: 'good', w: 34, t: 'Clean energy would pay off', d: `It saves up to ${Math.round(K.oil * 100)}% of the oil your army needs, and slows the warming that ${harm(n) > .01 ? `costs you ${Math.round(harm(n) * 100)}% of your industry` : 'others suffer from'}.`, a, b }); return o; }]);
+{ let was = 0; (G.drops ||= []).push(() => { const k = JSON.stringify(S().cl || 0); if (k != was) { was = k; LK = null; } }); } // mindview.js: the world changed without the rules being called
 return { X, P, think, K: CLIMATE, LOW, low, wall, over, zone, heatOf, seaOf, loss, harm, part, count, get no() { return no; }, cap, next, goal, share, blame, worst, speed, ahead, rule, bound, parts, bill, coast, setPlan, setWall, want, open, quit, canQuit, awake, wet, mild, longer, stormy, stamp, month, EV };
 })();

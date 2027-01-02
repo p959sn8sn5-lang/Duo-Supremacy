@@ -64,7 +64,7 @@ const put = (n, r, gone) => { const b = body(r); if (!b) return false; const v =
 const drop = i => { delete TYPES[i]; delete SHIPS[i]; LIVE.delete(i); };
 const sail = () => { NV.keys(); NV.touch(); };
 const load = s => { const ship = [...LIVE].some(i => SHIPS[i]); for (const i of [...LIVE]) drop(i); const z = s && s.dz; if (z) { for (const n in z.n) for (const r of z.n[n]) if (!r.at) put(n, r); for (const o of z.o) put(o.n, o, 1); } fresh(); if (ship || z) sail(); };
-const again = () => { for (const n in D().n) for (const r of D().n[n]) if (!r.at) put(n, r); for (const o of D().o) put(o.n, o, 1); fresh(); NV.touch(); };
+const again = () => { const keep = new Set([...Object.values(D().n).flat().filter(r => !r.at), ...D().o].map(r => r.i)); for (const i of [...LIVE]) if (!keep.has(i)) drop(i); for (const n in D().n) for (const r of D().n[n]) if (!r.at) put(n, r); for (const o of D().o) put(o.n, o, 1); fresh(); NV.touch(); };
 // ---------- what can be designed ----------
 const bodies = (n, k) => k == 4 ? Object.keys(SHIPS).filter(b => !SHIPS[b].of && NV.canBuild(b, n)) : TE.kinds(n, k).filter(b => !TYPES[b].of && TE.known(n, b));
 const extras = k => Object.keys(DZEXTRA).filter(x => DZEXTRA[x].k.includes(k)), now = (n, k) => of(n).find(r => !r.at && kOf(r.b) == k), next = (n, k) => of(n).find(r => r.at && kOf(r.b) == k), free = n => [0, 1, 2, 3, 4].filter(k => !now(n, k) && !next(n, k) && bodies(n, k).length && (k < 4 || coastal(n)));
@@ -98,5 +98,5 @@ let era = -1; const tick = () => { const s = S(), d = D(); let p = period(); if 
   for (const n of powers()) if (n != me() && TE.k(n)) think(n); };
 const fresh0 = G.fresh, load0 = G.load; G.fresh = (...a) => { load(null); era = -1; return fresh0(...a); }; G.load = o => { load(o); const s = load0(o); if (s.dz) { again(); era = period(); } return s; };
 (G.advice ||= []).push(['designs', n => { if (!isP(n) || !TE.k(n) || S().day - (G.t0 || 0) < 60) return; const k = [0, 1, 2, 3, 4].find(k => stale(n, k) && !next(n, k)), r = k != null && now(n, k); return r ? { k: 'do', w: 34, t: `Your ${label(r)} design is getting old`, d: 'It was made for an earlier age. One tap brings it up to date.', a: 'designs', b: 'See your designs' } : !of(n).length ? { k: 'do', w: 27, t: 'Design a unit of your own', d: 'Pick its weapon, armour and engine, and give it a name. It costs nothing but time.', a: 'designs', b: 'Design one' } : null; }]);
-return { D, of, now, next, free, bodies, extras, parts, slots, period, numbers, versus, line, label, clean, name, order, renew, cancel, stale, edge, fits, tick, load, kOf, coastal, carry };
+return { D, again, of, now, next, free, bodies, extras, parts, slots, period, numbers, versus, line, label, clean, name, order, renew, cancel, stale, edge, fits, tick, load, kOf, coastal, carry };
 })();

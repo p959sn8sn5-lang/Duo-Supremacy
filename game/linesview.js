@@ -1,0 +1,32 @@
+// Clear nation lines: neighbours never share a shade, each country has a bright edge of its own inside the border, and armies near a border stand back from it.
+// shade(n) the land colour of a country, borders(...) the lines, seat(id, k, w) where an army stands and how large it may be. Nothing is saved.
+globalThis.NL = (() => {
+const S = () => G.S, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = s => s[0] == '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).slice(0, 3).map(Number);
+// Colours as the eye sees them (OKLab), so that "different" means different to a person.
+const lin = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4, gam = x => Math.round(255 * clamp(x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055, 0, 1));
+const lab = s => { const [r, g, b] = rgb(s).map(lin), l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), q = Math.cbrt(.0883 * r + .2817 * g + .63 * b); return [.2105 * l + .7936 * m - .0041 * q, 1.978 * l - 2.4286 * m + .4506 * q, .0259 * l + .7828 * m - .8087 * q]; };
+const css = ([L, A, B]) => { const l = (L + .3963 * A + .2158 * B) ** 3, m = (L - .1056 * A - .0639 * B) ** 3, q = (L - .0895 * A - 1.2915 * B) ** 3; return `rgb(${[4.0767 * l - 3.3077 * m + .231 * q, -1.2685 * l + 2.6098 * m - .3413 * q, -.0042 * l - .7034 * m + 1.7076 * q].map(gam).join()})`; };
+const turn = ([L, A, B], h, d, s) => { const C = Math.max(Math.hypot(A, B) * s, h ? .045 : 0), a = Math.atan2(B, A) + h * Math.PI / 180; return [clamp(L + d, .3, .74), C * Math.cos(a), C * Math.sin(a)]; };
+// The hills light and darken the land, so a difference in hue counts for more than one in brightness.
+const far = (a, b) => Math.hypot((a[0] - b[0]) * .75, (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5), ENOUGH = .1;
+const WAYS = []; for (const h of [0, 18, -18, 36, -36, 60, -60, 90, -90, 130, -130]) for (const d of [0, .06, -.06, .11, -.11]) WAYS.push([h, d, h || d ? 1.15 : 1, Math.abs(h) / 60 + Math.abs(d) * 9]); WAYS.sort((a, b) => a[3] - b[3]);
+let game = null, day = '', owners = '', SH = {}, near = {}, EDGE = {}, seats = {};
+const look = () => { const s = S(), d = s.day + '/' + s.me + '/' + MAP.R.length; if (s == game && d == day) return; if (s != game) { SH = {}; owners = ''; } game = s; day = d;
+  const now = MAP.R.map(r => s.r[r.id].c).join(), cols = [...new Set(now.split(','))], key = now + cols.map(n => MV.colOf(n)).join(); if (key == owners) return; owners = key; seats = {}; near = {}; EDGE = {}; const old = SH, size = {}; SH = {}; for (const r of MAP.R) { const c = s.r[r.id].c; size[c] = (size[c] || 0) + 1; }
+  for (const k in MV.PAIR) { const [a, b] = k.split(','), x = s.r[a].c, y = s.r[b].c; if (x == y) continue; (near[x] ||= new Set()).add(y); (near[y] ||= new Set()).add(x); for (const q of MV.PAIR[k].seg || []) for (const id of [a, b]) (EDGE[id] ||= []).push([+q[0], +q[1]]); }
+  const rank = n => (n == s.me ? 1e4 : 0) + (POWERS[n] ? 1e3 : 0) + size[n]; for (const n of cols.sort((a, b) => rank(b) - rank(a))) { const from = CMAP.tone(MV.colOf(n)), base = lab(from), N = [...near[n] || []].map(o => SH[o] && SH[o].l).filter(Boolean), room = l => Math.min(9, ...N.map(o => far(o, l)));
+    const o = old[n]; if (o && o.from == from && room(o.l) >= ENOUGH * .8) { SH[n] = o; continue; } let best = null, top = -1; for (const [h, d, c] of WAYS) { const l = turn(base, h, d, c), r = room(l); if (r > top) { top = r; best = l; } if (r >= ENOUGH) break; } const l = top >= 0 ? best : base; SH[n] = { l, from, css: l[0] == base[0] && l[1] == base[1] ? from : css(l), lit: css(turn(l, 0, .17, 1.45)) }; } };
+const of = n => { look(); return SH[n]; }, shade = n => { const q = of(n); return q ? q.css : CMAP.tone(MV.colOf(n)); };
+// A dark line between two bright ones, each in its country's colour, with a soft glow further in. All of it is part of the land picture, so it costs nothing while the map is dragged.
+const borders = (c, PATH, px, all, L) => { const m = S().me, k = 10 / px, f = clamp(.72 + k * .16, .8, 1.25); c.lineCap = c.lineJoin = 'round';
+  c.strokeStyle = '#f4ecd822'; c.lineWidth = px; for (const r of MAP.R) if (S().r[r.id].c == m) c.stroke(PATH[r.id]);
+  for (const [i, w, al] of [[0, 10, .3], [1, 5.2, 1]]) { c.globalAlpha = al; c.lineWidth = w * f * px; for (const [n, q] of L) { const o = of(n); if (!o) continue; c.strokeStyle = o.lit; c.stroke(q[i]); } } c.globalAlpha = 1;
+  c.strokeStyle = '#07090a'; c.lineWidth = 3 * f * px; for (const p of all) c.stroke(p); };
+// Once more, thinner, above the houses and roads.
+const over = (c, f) => { if (!MV.lay.border || MV.mode != 'own' || globalThis.MS && !MS.plain || !globalThis.CMAP) return; const R = S().r, k = f.cam.k, px = 10 / k, w = clamp(.72 + k * .16, .8, 1.25), on = CMAP.pairs(f.PATH, f.PAIR, px, f.seenAny); for (const i of f.shifts()) { f.at(c, i); c.lineCap = c.lineJoin = 'round'; c.lineWidth = 3 * w * px; for (const [n, q] of on.L) { const o = of(n); if (!o) continue; c.strokeStyle = o.lit; c.stroke(q[1]); } c.strokeStyle = '#07090a'; c.lineWidth = 2.8 * w * px; for (const p of on.all) c.stroke(p); } };
+// Where an army stands: as far from the border as its region allows (but never far from the middle), and small enough to leave the line free.
+const test = document.createElement('canvas').getContext('2d'), gap = (E, x, y) => { let d = 1e9; for (const q of E) { const a = q[0] - x, b = (q[1] - y) * 1.25, e = a * a + b * b; if (e < d) d = e; } return Math.sqrt(d); };
+const spot = id => seats[id] ||= (() => { const r = MAP.R.find(r => r.id == id), E = EDGE[id]; if (!E || !r) return { x: 0, y: 0, d: 1e9 }; const X = r.x * 10, Y = r.y * 10, P = MV.shapes.PATH[id]; let bx = X, by = Y, d = gap(E, X, Y); for (let R = d * .9, i = 0; i < 4; i++, R *= .6) { const x0 = bx, y0 = by; for (let a = 0; a < 8; a++) { const x = x0 + Math.cos(a * .785) * R, y = y0 + Math.sin(a * .785) * R * .8; if (Math.hypot(x - X, y - Y) > 190 || !test.isPointInPath(P, x, y)) continue; const e = gap(E, x, y); if (e > d * 1.08) { d = e; bx = x; by = y; } } } return { x: (bx - X) / 10, y: (by - Y) / 10, d: d / 10 }; })();
+const seat = (id, k, w) => { look(); const q = spot(id), m = 10; return { x: clamp(q.x * k, -m, m), y: clamp(q.y * k, -m, m), w: Math.min(w * clamp(.5 + k * .12, .66, 1), Math.max(38, q.d * k * 2.7)) }; };
+return { shade, borders, over, seat, of, far };
+})();

@@ -1,0 +1,21 @@
+// mindtest.js dir save days : two copies of the rules in two realms, one as the page, one as the worker. Compares with a plain run of the same days and the page's own globals with the worker's
+const vm=require('vm'),fs=require('fs');const[,,root,file,D]=process.argv,dir=root+'/game/';const files=[...fs.readFileSync(dir+'index.html','utf8').matchAll(/src="([a-z0-9]+)\.js"/g)].map(m=>m[1]);const SCREEN=/\bdocument\.(getElementById|createElement|addEventListener|documentElement|body|head|querySelector)/;
+const src=files.map(f=>fs.readFileSync(dir+f+'.js','utf8')).map((t,i)=>files[i]=='mindview'||SCREEN.test(t)?'':t);
+const realm=()=>{const c=vm.createContext({structuredClone,performance,setTimeout:()=>0,clearTimeout(){},console});c.seedM=5;vm.runInContext('Math.random=()=>(seedM=seedM*16807%2147483647)/2147483647',c);return c};
+const boot=c=>{for(const s of src)try{vm.runInContext(s,c)}catch{}};const h=s=>require('crypto').createHash('md5').update(typeof s=='string'?s:JSON.stringify(s)).digest('hex').slice(0,8);
+const mt=fs.readFileSync(dir+'mindview.js','utf8');const save=fs.readFileSync(file,'utf8');
+const P=realm(),A=realm(),B=realm();boot(P);boot(A);vm.runInContext('globalThis.JSONparse=JSON.parse',P);
+for(const c of[P,A]){c.txt=save;vm.runInContext('G.load(JSON.parse(txt))',c)}
+// worker
+vm.runInContext(mt,B);B.src=src;B.out=[];vm.runInContext('globalThis.io={post:m=>out.push(m),on:0};MIND.mind(io,MIND.tools,MIND.both);io.on({t:"boot",src})',B);console.log('boot',JSON.stringify(B.out.pop()));
+vm.runInContext(mt,A);vm.runInContext('globalThis.T=MIND.tools();globalThis.BO=MIND.both()',A);
+const DATA=['MAP','POWERS','MINORS','UNITS','MAKE','GOVS','BRANCH','BUILD','FLEETS','TYPES','SHIPS','SEAS','LAWS'];const lag=x=>DATA.map(k=>h(vm.runInContext(`JSON.stringify(${k})`,x)||''));
+let rules=0,touches=0,bytes=0,tDiff=0,tPut=0,same=0,bad=0,evs={};vm.runInContext(fs.readFileSync(dir+'mindview.js','utf8').match(/const tx = [^\n]*/)[0]+'\n;globalThis.outside=outside;globalThis.made=made;globalThis.wm=made(G.S);globalThis.was=outside(G.S)',A);let loads=0;const seen=new Set;
+// the worker loads its own copy: to compare fairly the plain run starts from the same load
+for(let i=0;i<+D;i++){B.msg=v8c(vm.runInContext('G.S',A));function v8c(x){return require('v8').deserialize(require('v8').serialize(x))}
+ B.id=i;B.land=v8c(vm.runInContext('BO.rich()',A));vm.runInContext('io.on({t:"day",id,sid:1,S:msg,land,feats:"{}"})',B);const r=B.out.pop();B.out.length=0;if(r.t=='bad'){console.log(r.e);process.exit(1)}touches+=r.touch;for(const e of r.ev)evs[e[0]]=(evs[e[0]]||0)+1;A.r=v8c(r);if(i%10==0)bytes=Math.max(bytes,JSON.stringify(r.c).length);let t=performance.now();vm.runInContext('T.put(G.S,T.solo(r.c||{}));BO.know(r.units);BO.lay(r.land);for(const f of G.drops||[])f(1);if(made(G.S)!=globalThis.wm){wm=made(G.S);G.dz.again()}',A);tPut+=performance.now()-t;
+ if(vm.runInContext('outside(G.S)!=was',A)){loads++;vm.runInContext('globalThis.o2=outside(G.S).split("|");was.split("|").forEach((x,i)=>{if(x!=o2[i]){let j=0;while(x[j]===o2[i][j])j++;console.log("LOAD",G.S.day,i,x.slice(Math.max(0,j-60),j+40),"=>",o2[i].slice(Math.max(0,j-60),j+40))}})',A);vm.runInContext('G.load(G.S);BO.lay(r.land);was=outside(G.S)',A)}
+ const a=JSON.stringify(vm.runInContext('G.S',A)),b=JSON.stringify(vm.runInContext('G.S',B));if(a!==b){bad++;if(bad<4){let j=0;while(a[j]===b[j])j++;console.log('day',i,'differs',a.slice(j-90,j+60),'<>',b.slice(j-90,j+60))}}
+ const la=lag(A),lb=lag(B);DATA.forEach((k,j)=>{if(la[j]!=lb[j]&&!seen.has(k)){seen.add(k);rules++;const x=JSON.parse(vm.runInContext(`JSON.stringify(${k})`,A)),y=JSON.parse(vm.runInContext(`JSON.stringify(${k})`,B));console.log('data',k,'day',i,JSON.stringify(Object.keys({...x,...y}).filter(q=>JSON.stringify(x[q])!=JSON.stringify(y[q])).slice(0,5)),k=='MAP'?x.R.map((r,i)=>JSON.stringify(r)!=JSON.stringify(y.R[i])?r.id+' '+Object.keys(r).filter(q=>JSON.stringify(r[q])!=JSON.stringify(y.R[i][q])).map(q=>q+':'+JSON.stringify(r[q]).slice(0,60)+'<>'+JSON.stringify(y.R[i][q]).slice(0,60)):'').filter(Boolean).slice(0,3):'')}});
+ for(const c of[A,B])vm.runInContext('G.S.q.length=0;G.S.over=null',c)}
+console.log('days',D,'bad',bad,'rules apart',rules,'touches',touches,'loads',loads,'biggest patch',bytes,'put ms',(tPut/D).toFixed(2),JSON.stringify(evs));

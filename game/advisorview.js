@@ -7,11 +7,11 @@ const face = (mood, c) => { const n = me(), R = G.ru, w = R.WHO[n], h = [...n + 
 // Thinking takes a moment on a phone, so the answer is kept until the game moves on or the player does something.
 const ask = () => { const s = S(), n = s.n[s.me], k = [s.day, s.me, Math.floor(n.inf), Math.round(n.sta), s.gen, s.tre.length, s.war.length, s.mv.length, Object.keys(s.bat).length, n.w, n.cs, n.te && [n.te.rb, n.te.pb, n.te.go.length]].join(); if (!kept || kept.s !== s || kept.k != k) kept = { s, k, a: G.av.ask(hints()) }; return kept.a; };
 const SAY = [['“All is calm. Let us use the time.”', '“A good moment to get ahead.”'], ['“Keep an eye on this.”', '“Something worries me.”'], ['“We have to act now.”', '“This can’t wait.”']];
-const button = () => G.S.over ? '' : `<div class="list"><button data-a="advisor" class="avb">${face(.1, 's')}<div>Ask your advisor<small>Your biggest danger, best chance and next move</small></div>${LK.icon('back', 18)}</button></div>`;
+const button = () => G.S.over ? '' : `<div class="list"><button data-a="advisor" class="avb">${face(.1, 's')}<div>Ask for advice<small>Your biggest danger, best chance and next move</small></div>${LK.icon('back', 18)}</button></div>`;
 const go1 = () => `<span class="avgo">${LK.icon('back', 18)}</span>`;
 // Danger and chance are one tap each. Only the next move has a button of its own, so the page fits on one screen and it is clear what to do.
 const card = (c, k, t) => `<button class="card av ${c}" data-a="${t.a}" aria-label="${k}: ${t.t}. ${t.b}"><span><small>${k}</small><b>${t.t}</b><span>${t.d}</span></span>${go1()}</button>`;
-const page = () => { const x = ask(), m = x.mood; return `<div class="row avh">${face([.3, -.1, -.5][m])}<div style="flex:1"><h2>Your advisor</h2><div>${SAY[m][(S().day >> 3) % 2]}</div></div>${U.btn('✕', 'back', 'x')}</div>
+const page = () => { const x = ask(), m = x.mood; return `<div class="row avh">${face([.3, -.1, -.5][m])}<div style="flex:1"><h2>Advice</h2><div>${SAY[m][(S().day >> 3) % 2]}</div></div>${U.btn('✕', 'back', 'x')}</div>
   <div class="avs">${card(x.bad.calm ? 'avc' : 'avd', x.bad.calm ? 'Danger' : 'Biggest danger', x.bad)}${card('avg', 'Best chance', x.up)}</div>
   <div class="card av avn"><small>Your next move</small><b>${x.next.t}</b><span>${x.next.d}</span><div class="btns">${U.btn(x.next.b, x.next.a, 'go')}</div></div>
   ${U.fold('avmore', 'What else I see', x.rest.length ? `<div class="list">${x.rest.map(t => `<button data-a="${t.a}"><div>${t.t}<small>${t.d}</small></div></button>`).join('')}</div>` : '', x.rest.length)}`; };

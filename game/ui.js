@@ -552,15 +552,14 @@ const msDay = () => { const b = G.DAYMS[G.pace()] / SPEEDS[ui.speed]; return glo
 // Time holds while the player reads a card opened during play, while a war banner is up, and for a moment after the last answer. Pressing play goes on with the card open. A region with a battle is for watching.
 let seen = '', rest = 0; const vkey = v => v ? [v.k, v.id, v.n, v.z, v.to].join() : '';
 const reading = () => { const k = vkey(ui.v); if (k != seen) { seen = k; ui.held = !!k && ui.play && !(globalThis.SET && !SET.v.hold) && !(ui.v.k == 'region' && S().bat[ui.v.id]); hud(); } return ui.held; }; let prev = performance.now(), acc = 0, ren = 0, sav = 0;
-const frame = t => {
+const frame = t => { requestAnimationFrame(frame);
   const dt = Math.min(200, t - prev); prev = t; if (globalThis.SC && S()) acc *= SC.step(dt, ui.play && !ui.held && !S().q.length);
   if (S() && $('start').hidden) { if (!S().over) S().tp = (S().tp || 0) + dt / 1000;
-    if (S().q.length) rest = t + 900; const wait = reading(); let ran = 0; if (ui.play && !wait && !MV.moving && t > rest && !(globalThis.TV && TV.busy) && !S().q.length && !S().over) { acc += dt; let ms = msDay(), n = 0; while (acc >= ms && n++ < 12 && !S().q.length && !S().over) { acc -= ms; G.day(); if (globalThis.SC) SC.look(); ran++; ms = msDay(); } if (n >= 12) acc = 0; // Saves battery: 30 pictures a second at most while nobody touches the map. Slow marches get a new one each half point, and a still map only twice a second.
-      const gap = globalThis.SET ? Math.max(SET.v.fps, SET.gap || 0) : 30; if (pressing || t - (frame.d || 0) > (MV.lively ? gap : Math.max(gap, Math.min(450, .5 * ms / (MV.swift || 1e-6))))) { frame.d = t; MV.dirty = true; }
+    if (S().q.length) rest = t + 900; const wait = reading(); let ran = 0; if (ui.play && !wait && !MV.moving && t > rest && !(globalThis.TV && TV.busy) && !S().q.length && !S().over) { acc += dt; let ms = msDay(), n = 0; while (acc >= ms && n++ < 12 && !S().q.length && !S().over) { if (globalThis.MIND ? !MIND.day() : (G.day(), 0)) { acc = Math.min(acc, ms * 1.5); break; } acc -= ms; if (globalThis.SC) SC.look(); ran++; ms = msDay(); } if (n >= 12) acc = 0; // Saves battery: 30 pictures a second at most while nobody touches the map. Slow marches get a new one each half point, and a still map only twice a second.
+      const gap = globalThis.SET ? Math.max(SET.brisk >= 0 && !SET.v.fc && SET.v.fps <= 30 ? SET.brisk : SET.v.fps, SET.gap || 0) : 30; if (pressing || t - (frame.d || 0) > (MV.lively ? gap : Math.max(gap, Math.min(450, .5 * ms / (MV.swift || 1e-6))))) { frame.d = t; MV.dirty = true; }
       if (ran) { ren += ran; if (S().q.length || S().over || t - sav > 20000 && !MV.moving) { sav = t; save(); } if (S().q.length || S().over) { render(); acc = 0; } else if (t - (frame.r || 0) > 450) { frame.r = t; const hold = ui.v && /deal|add|what|help|war$|summit|motion|ideas/.test(ui.v.k); if (hold || pressing || MV.moving) hud(); else render(); } } }
     if (MV.dirty) { MV.dirty = false; const ms = msDay(); MV.draw(ui.play ? Math.min(1, acc / ms) : 0); }
-  }
-  requestAnimationFrame(frame);
+  } // the next picture was asked for at the top
 };
 let pressing = false; addEventListener('pointerdown', () => pressing = true, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => setTimeout(() => pressing = false, 60), true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ui.play = false; save(); } else if (S()) hud(); }); addEventListener('pagehide', save);

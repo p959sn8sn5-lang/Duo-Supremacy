@@ -33,7 +33,7 @@ const one = ({ id: k }) => { const x = M.X(), on = M.serves(k), h = `${U.back()}
   return `${h}${who}<p class="sm dim">An agent you give a mission to stays yours until you give him back.</p>`.replace('give him back', 'give them back') + see('See your spies', 'spies'); };
 // ---------- a region, and the card on the Nation page ----------
 const region = id => { const n = me(); if (S().r[id].c != n) return ''; const r = M.X().r[id], on = r ?? (M.runs(id) ? 1 : 0); return U.fold('minreg', 'Who runs this region?', `<div class="card">${seg([[0, 'I do'], [1, 'A minister']], 'minreg:' + id, +on)}<p class="sm dim">${on ? 'The troops here hold it and win back land next door, and engineers choose what to build.' : r === 0 ? 'Nobody moves these troops or builds here without you.' : 'Only you move the troops here.'}</p></div>`, on ? 'a minister' : 'you'); };
-const link = () => `<div class="btns">${U.btn('All your ministers', 'mins')}</div>`;
+const link = () => `<div class="btns">${U.btn('All your advisors', 'mins')}</div>`;
 const screens = u => { U = u; const { V, A, ui, go, render, save } = u; Object.assign(V, { mins, agenda, minone: one }); const re = () => { MV.dirty = true; render(); save(); };
   const w0 = A.w; A.w = (i, d) => { M.X().work = 0; w0(i, d); }; const g0 = A.gen; A.gen = i => { g0(i); save(); };
   if (!A.seework) A.seework = () => { (ui.open ||= {}).works = 1; ui.nat = 'orders'; A.tab('home'); };

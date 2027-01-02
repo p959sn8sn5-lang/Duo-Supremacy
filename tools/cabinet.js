@@ -1,0 +1,10 @@
+// Rules of cabinet.js in every start: nothing happens before one is on, they work, leave influence, answer questions, leave big ones to the player. node tools/cabinet.js [only this start]
+'use strict';process.chdir(__dirname+'/../game');for(const m of require('./mods'))require('../game/'+m+'.js');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':JSON.stringify(x))};const C=G.adv,only=process.argv[2],err0=console.error;console.error=(...a)=>{if(a[0]=='advisor'){bad++;console.log('ERROR',a.slice(0,3).join(' '),a[3]&&a[3].stack)}else err0(...a)};
+for(const id in C.WHO)if(!G.hi.EV[id])ok('the question '+id+' exists',0);
+for(const[n,w]of[['FRA',1936],['RMA',-336],['USA',1950],['CHN',2000],['GER',2040]]){if(only&&only!=w)continue;G.fresh(n,5,{w});let S=G.S;const t=w+' '+n;S.q=[];for(let i=0;i<40;i++){G.day();S.q=[]}ok(t+' nothing in the save before one is on',!S.adv);
+  for(const k of C.KEYS)C.give(k,1);let low=1e9,card=0,mine=0,war=0,texts='';for(let i=0;i<700&&!S.over;i++){const inf=G.N(n).inf,e0=S.war.length;G.day();for(const q of S.q){if(q.k=='card')card++;if(q.k=='event'&&C.WHO[q.id]&&!C.BIG.has(q.id)&&!(G.N(n).inf<20))mine++}S.q=[];low=Math.min(low,G.N(n).inf)}
+  texts=JSON.stringify(S.adv.log);ok(t+' they did something',S.adv.log.length>3,S.adv.log.length);ok(t+' readable',!/undefined|NaN|\[object|null/.test(texts),texts);ok(t+' leave influence',G.N(n).inf>8,G.N(n).inf);ok(t+' small questions are answered',mine<4,mine);ok(t+' the tree goes on without you',card<6,card);ok(t+' steady',G.N(n).sta>35||G.enemies(n).some(G.isP),G.N(n).sta);
+  for(const k of C.KEYS)C.give(k,0);const l=S.adv.log.length,l0=JSON.stringify(S.adv.log);for(let i=0;i<60;i++){G.day();S.q=[]}ok(t+' off means off',!C.any()&&JSON.stringify(S.adv.log)==l0);
+  // A big question stays with the player, unless they said otherwise.
+  const big=[...C.BIG].find(id=>G.hi.EV[id]);C.give(C.WHO[big],1);C.X().a=1;ok(t+' big ones are asked',C.answer({k:'event',id:big,c:{}})==-1)}
+console.log(bad?bad+' wrong':'fine');process.exit(bad?1:0);

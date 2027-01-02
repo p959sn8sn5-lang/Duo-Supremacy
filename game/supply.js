@@ -38,5 +38,6 @@ const tick = () => { // every five days
     else if (S().day - C[k] >= L.melt && (S().day - C[k]) % 10 < 5) { const i = [0, 1, 2].filter(i => u[i]).sort((a, b) => u[b] - u[a])[0], x = Math.max(1, Math.round(u[i] * .12)); u[i] -= x; if (n == me()) G.news(`Hunger in ${r.name} cost you ${x} ${UNITS[i].name.toLowerCase()}.`, 'bad', [n]); } } }
   for (const k in C) if (!on[k]) delete C[k];
 };
+(G.drops ||= []).push(page => { if (page) memo = {}; }); // mindview.js: the world changed without the rules being called
 return { map, level, since, mul, way, tick, hub, fresh: () => { memo = {}; } };
 })();

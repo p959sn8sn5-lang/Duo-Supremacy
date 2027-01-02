@@ -193,5 +193,6 @@ G.su.mul = (n, id) => { const v = su0(n, id); return G.atPeace(n) || !S().sp ? v
 const t0 = G.su.tick; G.su.tick = () => { t0(); tick(); }; const m0 = G.hi.month; G.hi.month = mon => { month(); if (!S().over) m0(mon); };
 const mul0 = G.hi.mul; G.hi.mul = (n, k) => { const v = mul0(n, k); return k == 'leak' && S().sp && isP(n) ? v * (1 - Math.min(.5, at(n, n).length * .12)) : v; }; // spies at home keep secrets
 const inc0 = G.mn.inc; G.mn.inc = n => inc0(n) - pay(n); const war0 = G.canWar; G.canWar = (a, b) => war0(a, b) || (S().sp && a != me() && lied(a, b) ? 'They believe a false plan.' : '');
+(G.drops ||= []).push(touch); // mindview.js: the world changed without the rules being called
 return { X, b, of, free, spy, boss, max, rank, at, net, guard, tech, gen, sats, coded, lied, covers, circle, km, intel, sees, seen, seesMove, seesSea, knows, guess, sight, fog, why, odds, risk, start, cancel, others, planText, settle, judge, turnOdds, held, send, canHire, recruit, school, limit, order, wait, launch, aim, hunt, huntWhy, huntOdds, aimFor, interest, chief, tick, month, hide, touch, secrets, setNet, finish, caught, pay, SEE, RECRUIT, SCHOOL, HUNT, BUY, BUILD };
 })();
