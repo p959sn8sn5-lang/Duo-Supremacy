@@ -182,9 +182,9 @@ const ratio = (id, att, foe) => { const c = setup(id, att, foe), d = bodies(c.D)
 
 // ---------- movement ----------
 const spd = (n, i, sea) => sea ? 420 : UNITS[i].kmd * (mod(n).spd || 1) * G.te.spd(n, i) * (i == 1 ? mod(n).spdTan || 1 : 1);
-const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + dist(a, b) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
+const legDays = (n, a, b, u) => { const sea = bySea(a, b), slow = Math.min(...u.map((x, i) => x ? spd(n, i, sea && i != 3) : 1e9)), friendly = access(n, S.r[b].c); return Math.max(2, Math.round((sea && ground(u) ? 6 : 2) + (sea && G.fy && ground(u) ? G.fy.far(a, b) : dist(a, b)) / slow / (sea ? 1 : G.bl.fast(a, b, n)) * (friendly ? sea ? 1 : .5 : 1.5) * (G.we ? G.we.slow(n, a, b, sea) : 1))); };
 // Shortest way through friendly land, ending at `to` (which may be hostile). null if there is none.
-const route = (n, from, to) => still(() => route0(n, from, to)), route0 = (n, from, to) => {
+const route = (n, from, to) => still(() => route0(n, from, to)) || (G.fy ? G.fy.ship(n, from, to) : null), route0 = (n, from, to) => {
   const D = { [from]: 0 }, prev = {}, open = [from], done = new Set();
   while (open.length) {
     let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]] < D[open[k]]) k = i; const a = open.splice(k, 1)[0]; if (a == to) break; if (done.has(a)) continue; done.add(a);
@@ -198,10 +198,10 @@ const order = (n, from, to, u) => {
   const friendly = access(n, S.r[to].c); if (!friendly && !atWar(n, S.r[to].c)) return false;
   if (!friendly) u[3] = 0; if (!units(u)) return false;
   if (ground(u) && resting(from, n)) return false;
-  const p = route(n, from, to); if (!p) return false;
+  let p = route(n, from, to); const sky = G.fy ? G.fy.fly(n, from, to, u, p) : 0; if (sky) p = [from, to]; if (!p) return false;
   if (!friendly && bySea(p[p.length - 2], to) && !canLand(n, S.r[to].c, G.nv.edge(p[p.length - 2], to))) return false;
   u.forEach((x, i) => have[i] -= x);
-  const m = { id: ++S.uid, n, u, p, i: 0, d0: S.day, d1: S.day + legDays(n, p[0], p[1], u) }; S.mv.push(m); if (G.am) G.am.go(m);
+  const m = { id: ++S.uid, n, u, p, i: 0, d0: S.day, d1: S.day + (sky || legDays(n, p[0], p[1], u)) }; if (sky) m.fly = m.safe = 1; S.mv.push(m); if (G.am) G.am.go(m);
   return m;
 };
 // Several regions attack one target together: everyone waits for the slowest.
