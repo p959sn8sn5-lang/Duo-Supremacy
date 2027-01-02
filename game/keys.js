@@ -22,7 +22,7 @@ const name = k => { if (k[0] == '=') return k.slice(1); if (k.startsWith('Shift+
 // For a hint beside a button: the first key only.
 const hint = id => { const k = get(id)[0]; return k ? name(k) : ''; };
 const tabs = i => { const b = $('tabs') && $('tabs').children[i]; return b ? b.textContent.trim() : ['World', 'Nation', 'Research', 'Navy', 'Politics', 'Treaties', 'History'][i]; };
-const pages = () => { const seen = {}; let l = []; try { l = globalThis.FN ? FN.pages() : []; } catch {} return l.filter(p => !/^(tab:|find|part2:ranks|board|main)/.test(p.a) && !seen[p.a] && (seen[p.a] = 1)).map(p => ['p:' + p.a, p.t, p.g]); };
+const pages = () => { const seen = {}; let l = []; try { l = globalThis.FN ? FN.every() : []; } catch {} return l.filter(p => !/^(tab:|find|part2:ranks|board|main)/.test(p.a) && !seen[p.a] && (seen[p.a] = 1)).map(p => ['p:' + p.a, p.t, p.g]); };
 const maps = () => Object.entries(MV.MODES).map(([k, t]) => ['m:' + k, t]);
 const title = id => { for (const [, l] of FIX) for (const x of l) if (x[0] == id) return x[1] || tabs(id.slice(3) - 1) || 'Page ' + id.slice(3); const x = [...maps(), ...pages()].find(x => x[0] == id); return x ? x[1] : 'another page'; };
 

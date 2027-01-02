@@ -4,7 +4,8 @@
 'use strict';
 G.mail = (() => {
 const S = () => G.S, me = () => G.S.me, { the, The } = G;
-const WAIT = { 30: 120, 7: 60, 1: 25 }, SHORT = 10; // days a small matter may wait, and days for one that would go stale
+const WAIT = { 30: 120, 7: 60, 1: 25 }, SHORT = 10, REST = { 30: 40, 7: 12, 1: 4 }, FEW = 2; // REST: days between two small batches, about 15 to 25 seconds at 1x (S.msp: the speed, up to 3). FEW: small matters in one batch
+// days a small matter may wait, and days for one that would go stale
 // 0: stop now. 1: within ten days. 2: with the next batch.
 const NOW = /^(attacked|call|crisis|conf|victory|due|warn|summit|lead|canbuild|labidle)$/, SOON = { summon: 1 }, SOONEV = /^(il_\w+|plea|gplea|truce|rv_demand|rv_league|rv_join|alt_pact|ally|mguard|mvote|gp_new|nc_new)$/, NOWEV = /^(lx_|cb_|ms_|sy_|wv_|sz_|qt_|wy_|nk_|sx_(?:base|raid)|od_(?!aid|friend)|cw_(?!out))/;
 const rank = e => e.now ? 0 : e.late ? 2 : NOW.test(e.k) ? 0 : e.k == 'news' ? e.art || e.bad || e.pc ? 0 : 2 : e.k == 'event' ? NOWEV.test(e.id) ? 0 : SOONEV.test(e.id) ? 1 : 2 : e.k == 'offer' ? e.d.cl.some(c => c.k == 'peace') ? 0 : 1 : e.k == 'spy' ? e.w == 'got' || e.w == 'lost' ? 1 : 2 : SOON[e.k] || 2;
@@ -25,7 +26,11 @@ const day0 = (d => () => { const r = d(); joined(); return r; })(G.day); G.day =
   const held = s.mail || [], came = new Map(held.map(([e, d]) => [e, d])); s.q = held.map(x => x[0]); s.mail = []; const r = day0(); if (s.over) { s.mail = []; return r; }
   const L = s.q.map(e => [e, came.get(e) ?? s.day]), lim = WAIT[G.pace()];
   const go = s.calm === 0 || L.some(([e, d]) => { const k = rank(e); return !k || s.day - d >= (k == 1 ? SHORT : lim); });
+  if (go && s.calm !== 0) { // the urgent ones, and of the small ones the oldest few. The others wait for the next batch
+    const now = L.filter(x => !rank(x[0])), small = L.filter(x => rank(x[0]) && (!came.has(x[0]) || fresh(x[0]))).sort((a, b) => a[1] - b[1]), rest = s.day - (s.ml0 ?? -9e9) < (REST[G.pace()] || 0) * (s.msp || 1);
+    const paper = small.filter(x => x[0].k == 'news'), ask = small.filter(x => x[0].k != 'news'), room = rest ? 0 : Math.max(FEW, Math.ceil(ask.length / 3)) - (paper.length ? 1 : 0), take = rest ? [] : [...paper, ...ask.slice(0, room)];
+    s.mail = small.filter(x => !take.includes(x)); if (take.length) s.ml0 = s.day; if (!now.length && !take.length) { s.q = []; return r; } L.length = 0; L.push(...now, ...take); }
   if (go) s.q = digest(L.map(x => x[0]).filter(e => !came.has(e) || fresh(e))).map((e, i) => [order(e), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); else { s.q = []; s.mail = L; }
   return r; };
-return { WAIT, SHORT, rank, fresh, digest };
+return { WAIT, SHORT, REST, rank, fresh, digest };
 })();

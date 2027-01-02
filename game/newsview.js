@@ -3,6 +3,13 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 40, d: '2 January 2027', t: 'Fewer interruptions, fewer doors', l: [
+    ['Questions in small doses', 'What can wait comes two or three at a time, with a pause in between. Urgent matters still stop the clock at once.'],
+    ['A shorter list of pages', 'Small pages that belong together are tabs of one window now. Search and keys still know the old names.'],
+    ['What your influence can buy', 'The advisor and the to-do list name what you can afford today, with the price and a button.'],
+    ['Bombing hurts', 'Planned strikes on factories and power plants are felt in big countries too.'],
+    ['Surprise me', 'A button on the start screen picks a random country.'],
+  ] },
   { n: 39, d: '2 January 2027', t: 'Tidied up for version 1.0', l: [
     ['One look for every window', 'Each window says its own name, Back stands in the title bar, and the last gray pages match the rest.'],
     ['A calmer first hour', 'While the tutorial speaks, everybody else waits.'],
