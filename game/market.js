@@ -149,6 +149,7 @@ const men0 = G.pol.men; G.pol.men = n => men0(n) * (on(n) && S().mk.n[n].f < 1 ?
 const tick0 = G.su.tick; G.su.tick = () => { tick0(); if (S().day % 10 == 8 || !S().mk) step(); };
 const month0 = G.mn.month; G.mn.month = () => { month0(); if (!S().over) month(); };
 const about0 = G.sm.MO.trade.d; G.sm.MO.trade.d = m => about0(m) + ' Goods cost a tenth less, and nobody may refuse to trade.';
+(G.drops ||= []).push(() => { C = null; }); // mindview.js: the world changed without the rules being called
 return { base, X, now, calc, step, count: n => now().c[n], policy, minister, set: (g, p) => { X().pol[g] = p; C = null; calc(); }, cap, held, short, ban, lift, refuses, grip, between, danger: (n, z) => { now(); return danger(n, z); }, shut, GATE, reason: g => { now(); return reason(g); }, price: g => X().p[g], money: n => on(n) ? S().mk.n[n].b || 0 : 0, idle: n => on(n) && isP(n) ? M.idle * (1 - (S().mk.n[n].q ?? 1)) : 0, steel, EV, GK,
   hurt: (id, days, f) => { X().h[id] = [S().day + days, f, S().day]; } }; // for other parts: a region's harvest drops to f for some days
 })();

@@ -76,5 +76,6 @@ const tick = () => { const s = S(); if (!s.ar || s.day % 5 != 2) return; const s
 const rename = (a, nm) => { const c = clean(nm); if (c) { a.nm = c; a.y = 1; } return a.nm; };
 // What the map writes beside the number of troops.
 const mark = (id, n) => { const l = of(n); let b = 0; for (const a of l) if (a.at == id || a.b == id) b = Math.max(b, 1 + rank(a)); return b > 2 ? '★' : ''; };
+(G.drops ||= []).push(bump); // mindview.js: the world changed without the rules being called
 return { D, of, get, rank, title, bonus, mul, best, at, size, full, canFound, found, make, go, going, came, ended, tick, rename, tale, clean, name, mark, bump, award };
 })();

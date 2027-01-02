@@ -112,6 +112,7 @@ const month = () => {
   for (const c of m.l.slice()) { if (c.ai || !m.l.includes(c)) continue; const a = age(c); if (a > 60 && roll() < .0005 * Math.pow(1.11, a - 60)) lose(c, 'died'); else if (a > 66 && (G.atPeace(c.n) ? roll() < .03 : a > 74 && roll() < .04)) lose(c, 'old'); }
   for (const n of H) { const wait = s.q.some(q => q.k == 'cdr'); for (const t of ['land', 'sea']) if (of(n, t).length < slots(n, t) && !(n == me() && wait) && (n == me() || roll() < .5)) { const c = join(make(n, t)); if (n == me()) G.news(`${full(c)} takes a command.`, 'good', [n]); } staff(n); } };
 const look = c => ({ s: c.s, f: c.f, age: clamp(yr() - c.b, 30, 84), look: c.lk, gov: 'aut', year: G.cy(), ...(G.off ? { fam: G.old.FAM[c.n] } : {}), tint: POWERS[c.n] ? POWERS[c.n].color : '#5b6e75', mood: c.n == me() ? .15 : G.atWar(c.n, me()) ? -.6 : 0 });
+(G.drops ||= []).push(bump); // mindview.js: the world changed without the rules being called
 return { seas, fill, of, get, age, title, full, stars, fit, slots, make, mul, sea, lead, ofFleet, vs, post, staff, ended, seaEnded, lose, choose, learn, tick, month, look, hosts, ready, spare, WHY, near: (n, id) => lead(n, id, 'd') };
 })();
 if (G.S) G.cm.fill(G.S);

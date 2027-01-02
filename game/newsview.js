@@ -3,6 +3,15 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 27, d: '1 January 2027', t: 'Clear borders and a faster clock', l: [
+    ['Clear borders', 'Every country has a crisp line in its own color, neighbors no longer look alike, and armies stand back from the border.'],
+    ['What needs to be done', 'Rest the mouse on a reminder, the envelope or an alert sign and a list shows what to do. A click on a line goes there. On the phone, press and hold.'],
+    ['Alert signs are back', 'The six-sided signs at the top left show again, and they renew while days pass.'],
+    ['The other countries think in the background', 'The game no longer freezes at the start of a month in a big war.'],
+    ['Quicker map and marching', 'Changing the map mode takes a fraction of the time, and marching troops move more smoothly.'],
+    ['Fewer calls to war', 'An ally asks for help only when it needs you, not while you fight another power, and at most once in two years.'],
+    ['Famous works of art', 'They were missing from every campaign. Now they exist.'],
+  ] },
   { n: 26, d: '1 January 2027', t: 'War at sea, trenches and new cities', l: [
     ['Much smoother in the Windows game', 'The map no longer unpacks its pictures again for every frame. Dragging, zooming and opening windows should feel several times faster.'],
     ['Cut-off troops can come home', 'Order an army in Kaliningrad, Alaska or an overseas base to the mainland as usual. It goes by ship, or by plane if that is quicker. If no way is open, the game says what is missing.'],

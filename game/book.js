@@ -111,6 +111,8 @@ const watch = () => { const h = hb(), m = me(), f = h.f, foes = G.enemies(m), o 
   if (f.war == null) f.war = h.old || h.d0; if (foes.length) f.war = S().day; if (foes.filter(isP).length > 3) f.four ||= S().day; else if (S().day - (f.four || 0) < 366) delete f.four;
   if (isP(m) && G.homeLost(m) > .333) f.low = 1; (f.gov ||= {})[gov()] = 1; if (o.inv) { f.inv = 1; const v = o.inv.hero || {}, k = Object.keys(v).sort((a, b) => v[b] - v[a])[0]; if (k) f.hero = v[m] == v[k] ? m : k; } if (o.b) f.beast = 1; if (o.mine != null && o.mine != f.mine) { if (f.mine != null && o.mine > 0) h.n.dis = (h.n.dis || 0) + 1; f.mine = o.mine; }
   if (won()) { const w = store()._w ||= {}; if (!w[m]) { w[m] = 1; keep(); } }
+  return G.hb.earn(); };
+const earn = () => { const h = hb(), m = me(); // achievements
   const got = []; if (!S().ch) for (const k in FEATS) if (!store()[k]) { let y = false; try { y = FEATS[k].ok(); } catch {} if (y) { store()[k] = { n: m, d: S().day, ...(G.off ? { y: G.yn() } : {}) }; got.push(k); } } if (got.length) { h.a = store(); (h.got ||= []).push(...got); keep(); G.onFeat && G.onFeat(got); } return got; };
 // Called when a battle ends in the player's favour while defending.
 const held = (id, won1, B) => { if (S() && !won1 && B && B.fought && S().r[id].c == me() && B.an != me()) { const h = hb(); h.n.held = (h.n.held || 0) + 1; } };
@@ -120,5 +122,5 @@ const finish = () => { names(); snap(); watch(); };
 const fresh0 = G.fresh; G.fresh = (...a) => { const r = fresh0(...a); G.S.hb = { raw: 1 }; return r; };
 const load0 = G.load; G.load = o => { const r = load0(o); if (S().hb && S().hb.v) meet(); else hb(); return r; };
 const month0 = G.hi.month; G.hi.month = mon => { month0(mon); tick(mon); };
-return { nameAt, get: hb, film, snap, finish, held, watch, kindOf, weight, named, store, keep, KIND, GROUPS, page, get feats() { return store(); } };
+return { nameAt, get: hb, film, snap, finish, held, watch, kindOf, weight, named, store, keep, again: () => { mem = null; }, earn, KIND, GROUPS, page, get feats() { return store(); } };
 })();

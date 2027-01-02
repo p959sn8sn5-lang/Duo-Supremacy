@@ -72,6 +72,7 @@ const spots = n => G.still(() => { if (nojump(n)) return []; const L = []; for (
 const dare = n => { if (rest(n) || !jump(n) || roll() > .2 || S().day - ((X().dr || {})[n] ?? -1e9) < 90) return; const x = spots(n).slice(0, 5).find(x => x.win > .75 && adj(x.t).some(a => access(n, S().r[a].c) || S().bat[a] && S().bat[a].att.some(q => q.n == n) || adj(a).some(z => S().r[z].c == n && ground2(S().r[z].st[n] || [0, 0, 0]) > 2))); if (x) drop(n, x.t, x.k); };
 // ---------- words ----------
 const say = c => { const h = have(c), s = share(c.n, c.t); if (!h) return 'The planes are on their way to the base.'; return `${h} ${h == 1 ? 'plane' : 'planes'} from ${rn(c.b)}. ` + (c.k == 'lift' ? G.al.say(c) : c.k == 'road' && G.fw ? `${Math.round(G.fw.cut(c.t) * 100)}% of the roads are broken.` : c.k == 'bomb' ? down(c.t) < .015 && S().day - c.d > 15 ? 'The factories are repaired faster than they are hit. Send more planes, or win the skies first.' : `${Math.round(down(c.t) * 100)}% of the factories stand still.` : s > .7 ? 'The skies are yours.' : s > .4 ? 'Nobody rules the skies.' : 'The enemy rules the skies.'); };
+(G.drops ||= []).push(bump); // mindview.js: the world changed without the rules being called
 return { surprise, jump, far, rest, nojump, camp, load, shot, chance, drop, spots, prize, all, of, get, can, reach, have, used, free, idle, sky, share, over, base, why, start, end, set, think, tick, down, say, zone, within, bump, near: (n, t, k) => !!base(n, t, k), fly };
 })();
 // What the advisor can say about both (see advisor/README.md).
