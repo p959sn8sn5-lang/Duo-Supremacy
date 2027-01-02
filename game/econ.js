@@ -56,9 +56,9 @@ const rnd = () => { const x = X(); let t = x.sd = (x.sd + 0x6D2B79F5) | 0; t = M
 const has = n => S() && S().ec && isP(n) && S().ec.n[n];
 
 // ---------- the budget ----------
-const debt = n => Math.max(0, -K(n).m) / gdp(n), credit = n => line(E.credit) * (K(n).bad > S().day ? .35 : 1) * (N(n).sta < 30 ? .85 : 1) * (G.fm ? 1 + G.fm.fx(n, 'lend') * .4 : 1), broke = n => has(n) && debt(n) >= credit(n) - 1e-9;
+const debt = n => Math.max(0, -K(n).m) / gdp(n), credit1 = () => line(E.credit), credit = n => line(E.credit) * (G.mb ? G.mb.limit(n) : 1) * (K(n).bad > S().day ? .35 : 1) * (N(n).sta < 30 ? .85 : 1) * (G.fm ? 1 + G.fm.fx(n, 'lend') * .4 : 1), broke = n => has(n) && debt(n) >= credit(n) - 1e-9;
 // What a country can still pay at once: what it has, and what bankers would lend it.
-const purse = n => Math.max(0, K(n).m + credit(n) * .9 * gdp(n)), interest = n => (G.fm ? 1 - G.fm.fx(n, 'lend') : 1) * E.lend[0] + (G.fm ? 1 - G.fm.fx(n, 'lend') : 1) * E.lend[1] * clamp(debt(n) / line(E.credit), 0, 1.5) + (K(n).bad > S().day ? .05 : 0);
+const purse = n => Math.max(0, K(n).m + credit(n) * .9 * gdp(n)), interest = n => G.mb ? G.mb.cost(n, interest0(n)) : interest0(n), interest0 = n => (G.fm ? 1 - G.fm.fx(n, 'lend') : 1) * E.lend[0] + (G.fm ? 1 - G.fm.fx(n, 'lend') : 1) * E.lend[1] * clamp(debt(n) / line(E.credit), 0, 1.5) + (K(n).bad > S().day ? .05 : 0);
 const step = (n, k) => { const k0 = K(n).b[k]; return broke(n) ? Math.min(1, k0) : k0; }; // nobody lends: everything is cut
 const big = n => enemies(n).some(e => isP(e) || e == 'XEN' || G.cw && G.cw.foe(n, e)), armsOf = n => E.arms[step(n, 'mil')] * G.output(n);
 // Other files can bring money in or cost it, move the economy or the mood: { t, m: n => money a month, eco: n => growth, calm: n => stability, why }.
@@ -158,5 +158,5 @@ const fate0 = POL.fate; POL.fate = (n, by, how) => { const v = isP(by) && /annex
   if (q > .65) o.push({ k: 'bad', w: Math.min(82, 40 + q * 40), t: q >= 1 ? 'Nobody lends to you any more' : 'Your debt is close to the limit', d: `It is ${Math.round(debt(n) * 100)}% of GDP, and lending stops at ${Math.round(credit(n) * 100)}%. ${b.net < 0 ? 'It still grows every month.' : 'It is shrinking, slowly.'}`, a, b: w, fix: () => ({ t: b.net < 0 ? 'Spend less than you take in' : 'Keep paying down the debt', d: b.arms ? 'Extra arms are the largest cost you can cut. Move the army slider back to normal as soon as it is safe.' : 'Raise taxes one step, or cut where you can bear it.', a, b: w }) });
   else if (rich > .08) o.push({ k: 'good', w: 38, t: `${money(k.m)} lie idle in your treasury`, d: 'New factories at home, better schools, or a stake in a friendly country would all pay you back.', a, b: w });
   if (k.p > 15) o.push({ k: 'bad', w: 45, t: `Prices rise ${Math.round(k.p)}% a year`, d: 'That costs stability and growth. It fades by itself when you stop minting extra money.', a, b: w }); return o; }]);
-return { rate, X, K, KEYS, gdp, head, people, budget, causes, goal, calm, debt, credit, broke, purse, interest, step, grew, name, LEVEL, does, times, money, say: money, coin, per, unit, set, works, whyWorks, build, mint, whyMint, stakeOf, price, gold, whyStake, stake, whyGive, give, lent, sumOf, whyLend, lend, spare, settle, worth, plan, month, fight, wall, shut, weight, touch, out };
+return { rate, X, K, KEYS, gdp, head, people, budget, causes, goal, calm, debt, credit, credit1, broke, purse, interest, step, grew, name, LEVEL, does, times, money, say: money, coin, per, unit, set, works, whyWorks, build, mint, whyMint, stakeOf, price, gold, whyStake, stake, whyGive, give, lent, sumOf, whyLend, lend, spare, settle, worth, plan, month, fight, wall, shut, weight, touch, out };
 })();

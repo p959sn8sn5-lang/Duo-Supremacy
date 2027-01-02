@@ -3,6 +3,19 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 31, d: '1 January 2027', t: 'A sarcastic voice, scouts and war aims', l: [
+    ['The game talks back', 'A tired clerk who has filed every war since the first one now comments on yours. Prefer it serious? Settings, Gameplay, The voice.'],
+    ['No more waiting for the first of the month', 'The other countries now think up to three days ahead.'],
+    ['What needs you, and when', 'Press R for the next thing that needs you, and ask the game to tell you when something happens.'],
+    ['Explanations in two levels', 'Keep the mouse on a hint and it tells you more.'],
+    ['Union bosses, tycoons and cartoons', 'Powerful people want favors, and newspapers draw you with a wink or with anger.'],
+    ['The press, pardons and prizes', 'Answer hard questions, forgive or punish, and win a world prize.'],
+    ['The army at home', 'Guns need shells, you choose how long people serve, and one order sends the army home in peace.'],
+    ['Reserves and scouts', 'Keep an army in reserve and it hurries to where you are losing. Send scouts over the border, or ask to walk out of a siege.'],
+    ['Say what you fight for', 'Name your aims, draw the new borders on the map, gather a coalition, and call the other leader.'],
+    ['Stealth and cables', 'Radar ships, stealth planes, cables under the sea, and a jet built with friends. At the docks you choose who is repaired first.'],
+    ['Bank and trust', 'Set the interest, mind your credit rating and put thieves on trial. All in the Economy window.'],
+  ] },
   { n: 30, d: '1 January 2027', t: 'Map views, a second window and your cabinet', l: [
     ['Map views on one key', 'Hold V and flick the mouse to change the map. There are two new ones, oil and danger.'],
     ['A second window', 'Put the map, a ledger or another page on your other monitor.'],

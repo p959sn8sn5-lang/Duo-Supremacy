@@ -36,7 +36,7 @@ const zoneMonth = () => { for (const z of X().nf) { z.w = Math.max(0, z.w - K.zo
 wrap(C, 'over', (f, id, ns, v) => { const w = f(id, ns, v), z = shut(id, ns); return z ? w * (1 - K.zone.deny * z.w) : w; });
 // ---------- strikes ---------- id, n, t, k (aim), f fighters, b bombers, j jammers, d the day they arrive
 const jams = () => G.age() >= 5 && G.te.era() >= 1, free = (n, t) => { let v = 0; for (const r of MAP.R) { if (!at(n, r.id) || !access(n, R(r.id).c) || S().bat[r.id] || dist(r.id, t) > far(r.id)) continue; v += C.free(n, r.id); } return v; };
-const threat = (n, t) => { const [, b] = C.sky(n, t), g = atWar(n, R(t).c) ? guns(t) : 0; return { e: b < .2 ? 0 : b, g }; };
+const threat = (n, t) => { const [, b] = C.sky(n, t), g = atWar(n, R(t).c) ? guns(t) : 0; return { e: b < .2 ? 0 : b, g: g && G.cb ? g * G.cb.unseen(n, R(t).c) : g }; };
 const forecast = (n, t, k, f, b, j) => { const { e, g } = threat(n, t), all = f + b + j, q = G.te.air(n, RM[t].t) * (G.we ? Math.max(.3, G.we.air(t)) : 1), jam = j / (j + g * .5 + .6), cover = f * q / (f * q + e + .5), loss = clamp(K.base + K.guns * g * (1 - jam) + K.foes * (e > .2 ? 1 - cover : 0), 0, .75), hit = b * q * (1 - loss * .8) * (.45 + .55 * (e > .2 ? cover : 1)); return { loss, lost: all * loss, hit, cover: e > .2 ? cover : 1, jam: g ? jam : 1, e, g, pow: power(t, k, hit) }; };
 const power = (t, k, hit) => k == 'work' ? Math.min(.45, hit * .07 * clamp(Math.sqrt(5 / Math.max(2, R(t).ind)), .6, 1.4) * (G.dg ? G.dg.work(t) : 1)) : k == 'army' ? Math.min(.25, hit * .035) : k == 'field' ? Math.min(.6, hit * .1) : Math.min(1, hit / (1.5 + lv(t, 'aa')));
 // The best split of so many planes: what it hits is worth more than what it loses.
