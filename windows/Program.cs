@@ -103,6 +103,9 @@ class Window : Form {
   bool full, closing, done, wantFull, first = true; FormWindowState before; int slot; string last = "";
   [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
 
+  // Draw with the graphics card, and with the stronger one if there are two. If the card's driver gives up twice in one evening, the next start leaves the choice to Windows (card.txt: plain).
+  static string Card => Program.Read("card.txt") == "plain" ? "" : "--force_high_performance_gpu --ignore-gpu-blocklist --enable-gpu-rasterization"; int falls;
+
   public Window() {
     Text = "Duo Supremacy"; BackColor = Color.FromArgb(10, 20, 25); MinimumSize = new Size(640, 480); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None;
     var area = Screen.PrimaryScreen.WorkingArea; StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(area.X + area.Width / 10, area.Y + area.Height / 12, area.Width * 4 / 5, area.Height * 5 / 6); WindowState = FormWindowState.Maximized;
@@ -115,7 +118,7 @@ class Window : Form {
     try {
       await Task.Run(() => Files.Start());
       CoreWebView2Environment env;
-      try { env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "browser"), new CoreWebView2EnvironmentOptions(Environment.GetEnvironmentVariable("DUO_HOME") != null ? "--remote-debugging-port=9222" : null)); }
+      try { env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "browser"), new CoreWebView2EnvironmentOptions(Card + (Environment.GetEnvironmentVariable("DUO_HOME") != null ? " --remote-debugging-port=9222" : ""))); }
       catch (WebView2RuntimeNotFoundException) {
         if (MessageBox.Show(this, "This PC is missing a free part of Windows from Microsoft, called WebView2, that the game needs.\n\nOpen Microsoft's page to get it? Afterwards, start the game again.", "Duo Supremacy", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) Out("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
         done = true; Close(); return;
@@ -128,7 +131,7 @@ class Window : Form {
       c.PermissionRequested += (s, e) => e.State = CoreWebView2PermissionState.Deny;
       c.ContainsFullScreenElementChanged += (s, e) => Full(c.ContainsFullScreenElement);
       c.DownloadStarting += (s, e) => e.Handled = true; // the backup goes to Downloads; the game says so itself
-      c.ProcessFailed += (s, e) => { Program.Log("view stopped: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
+      c.ProcessFailed += (s, e) => { Program.Log("view stopped: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.GpuProcessExited && ++falls == 2) try { Program.Write("card.txt", "plain"); } catch { } };
       c.WebMessageReceived += Heard;
       c.NavigationCompleted += async (s, e) => { view.Visible = true; wait.Visible = false; if (first) { first = false; view.Focus(); if (wantFull) await Press("duoApp.full()"); often.Start(); Look(); } };
       await c.AddScriptToExecuteOnDocumentCreatedAsync(new StreamReader(Program.Inside("shell.js")).ReadToEnd());
@@ -157,6 +160,7 @@ class Window : Form {
     if (m == "quit") Close();
     else if (m == "update" && Files.Ready != null) { Files.Version = Files.Ready; Files.Ready = null; Show(Files.Folder, Files.Version); }
     else if (m == "empty") Back();
+    else if (m.StartsWith("card:")) Program.Log("drawn by " + m.Substring(5) + (Card == "" ? " (plain)" : ""));
     else if (m.StartsWith("saves:")) { Keep(m.Substring(6)); if (closing) Finish(); }
   }
   // Two files written in turn, newest wins: if the PC stops in the middle of one, the other is still whole.

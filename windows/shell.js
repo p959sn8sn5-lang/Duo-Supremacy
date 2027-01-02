@@ -16,6 +16,8 @@ addEventListener('keydown', e => { if (e.key == 'F11' || e.key == 'Enter' && e.a
 // A way out: in the menu, and on the start screen when it fills the whole screen.
 const quit = (c, id) => { const b = document.createElement('button'); b.className = c; if (id) b.id = id; b.textContent = 'Quit to Windows'; b.onclick = () => say('quit'); return b; };
 addEventListener('DOMContentLoaded', () => {
+  // For the log: what draws the picture.
+  setTimeout(() => { let t = 'the processor, no graphics card'; try { const g = document.createElement('canvas').getContext('webgl'), i = g && g.getExtension('WEBGL_debug_renderer_info'); if (g) t = g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER); g && g.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} say('card:' + t + ', ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio); }, 3000);
   const s = document.createElement('style'); s.textContent = '#dquit{display:none}html:fullscreen body:is(.staged,:has(#start:not([hidden]))):not(:has(#camps:not([hidden]),#hb:not([hidden]),#news:not([hidden]))) #dquit{display:block;position:fixed;z-index:8;top:10px;right:120px;background:#13242cf0;border:1px solid var(--line)}'; document.head.append(s); document.body.append(quit('', 'dquit'));
   new MutationObserver(() => { const w = document.querySelector('#view button.words[data-dk="full"]'); if (w && !w.parentElement.querySelector('.dq')) w.parentElement.append(quit('dq')); }).observe($('view') || document.body, { childList: true, subtree: true });
 });

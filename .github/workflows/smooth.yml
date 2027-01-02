@@ -6,7 +6,7 @@ jobs:
   measure:
     runs-on: windows-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { size: [1920x1080, 2560x1440] } }
+    strategy: { fail-fast: false, matrix: { size: [1920x1080] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -18,6 +18,6 @@ jobs:
       - shell: pwsh
         run: $s='${{ matrix.size }}'.Split('x'); Set-DisplayResolution -Width $s[0] -Height $s[1] -Force; Get-CimInstance Win32_VideoController | Select Name,CurrentHorizontalResolution,CurrentVerticalResolution; (Get-CimInstance Win32_Processor).Name
         continue-on-error: true
-      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "as is=" "card on=--ignore-gpu-blocklist --enable-gpu-rasterization" "strong card=--force_high_performance_gpu"
-      - run: node windows/smooth.js "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ${{ matrix.size }} "Edge="
+      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "as is="
+      - run: node windows/smooth.js "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ${{ matrix.size }} "Edge window="
         continue-on-error: true

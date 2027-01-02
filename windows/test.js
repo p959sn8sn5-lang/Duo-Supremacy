@@ -11,7 +11,7 @@ const start=async url=>{const c=spawn(exe,[],{env:{...process.env,DUO_HOME:home,
 const end=async a=>{await a.b.close().catch(()=>{});return!!await until(()=>a.c.gone,8000)};const OFF='http://127.0.0.1:9/';
 let t=Date.now(),a=await start(OFF);console.log('first start',Date.now()-t,'ms');snap('1-start');
 ok('PC screen is on',await a.g.evaluate(()=>document.documentElement.classList.contains('pc')));
-await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:new"]');b&&b.click()});await wait(500);
+await a.g.evaluate(()=>{localStorage.setItem('duo-tales','off');localStorage.setItem('duo-guide','done')});await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:new"]');b&&b.click()});await wait(500);
 await a.g.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.dataset.a=='begin');b.click()});await wait(2500);snap('2-map');
 ok('a game runs',await a.g.evaluate(()=>!!G.S&&document.getElementById('start').hidden));
 await until(()=>a.g.evaluate(()=>!document.querySelector('#dhint [data-dk=got]')||(document.querySelector('#dhint [data-dk=got]').click(),1)));await wait(300);
@@ -34,4 +34,4 @@ await wait(1500);fs.rmSync(p.join(home,'browser'),{recursive:true,force:true,max
 got=[];a=await start('http://127.0.0.1:8123/');const nv=await until(()=>a.g.evaluate(v=>document.documentElement.innerHTML.includes('"'+v+'"'),NEW),60000);ok('a new version opens by itself on the start screen',nv,got.length+' files downloaded: '+got.join(' '));await wait(2000);snap('6-new');ok('the campaign survives the update',await a.g.evaluate(()=>!!localStorage.getItem('duo1936-1')));
 await a.g.evaluate(()=>{const b=document.querySelector('[data-a="title:go"],[data-a="continue"]');b&&b.click()});await wait(800);execFileSync('taskkill',['/PID',''+a.c.pid]);await end(a);
 a=await start(OFF);ok('and it is still the new version later',await a.g.evaluate(v=>document.documentElement.innerHTML.includes('"'+v+'"'),NEW));ok('old game files are cleared',fs.readdirSync(p.join(home,'game')).length==1);execFileSync('taskkill',['/PID',''+a.c.pid]);await end(a);
-console.log(fs.existsSync(p.join(home,'log.txt'))?fs.readFileSync(p.join(home,'log.txt'),'utf8'):'no log');console.log(bad?bad+' wrong':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});
+console.log(fs.existsSync(p.join(home,'log.txt'))?fs.readFileSync(p.join(home,'log.txt'),'utf8'):'no log');ok('the log says what draws',/drawn by /.test(fs.readFileSync(p.join(home,'log.txt'),'utf8')));console.log(bad?bad+' wrong':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});
