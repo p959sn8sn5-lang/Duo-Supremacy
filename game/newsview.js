@@ -3,6 +3,20 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 25, d: '1 January 2027', t: 'Save, and a smoother map', l: [
+    ['Save game', 'In the pause menu, or Ctrl+S on a PC. Your saves wait under Rewind as “Saved by you”.'],
+    ['A smoother map', 'Weather, night and armies cost less drawing, most of all when you look from far away.']] },
+  { n: 24, d: '1 January 2027', t: 'Know before you march', l: [
+    ['Scroll the research tree', 'On a PC the whole timeline scrolls now, also down.'],
+    ['Why is the world tense?', 'Rest the mouse on world tension in the top bar to see what raised it. You can also choose what the bar shows.'],
+    ['Ledger and war room', 'Compare every nation in one table. See every front and send your reserves. Before you declare war, see who joins and how the first year may go.'],
+    ['Army groups and storage', 'Tie armies into a group and move them with one order. Put old ships and tanks away, compare two attacks, and press B to jump from battle to battle.'],
+    ['Airlifts', 'An army is surrounded? Tap it and choose “Fly in supplies”. The enemy can do the same.'],
+    ['Double agents', 'Turn a caught spy and choose what the other side believes. Some of your own may work for somebody else.'],
+    ['Land for sale', 'Countries in debt sell land far from home. Look under Economy, or tap a region.'],
+    ['Promises and rebels', 'Pay rebels abroad in secret, ask for old land back, build giant works with a rival, and see every promise on one page.'],
+    ['Quiet days', 'Empty the land along a border, stop the guns for a holiday, and dig shelters and tunnels.'],
+    ['When a war ends', 'One page tells what it cost and which battle decided it, with a picture in the style of its age. An album shows your capital in every age.']] },
   { n: 23, d: '1 January 2027', t: 'Raise your colors', l: [
     ['Command like a general', 'On a PC, hold Shift and drag a box around your armies, then right-click where they should go. Armies and fleets can live on the number keys, right-click opens a short menu, and X clears the screen.'],
     ['Design your flag', 'Stripes, colors and 27 symbols. It flies over your cities, your troops and your ships. Look beside your country’s name under Nation.'],

@@ -118,7 +118,7 @@ const HARD = { home: [1.3, 1, 1], fight: [1.25, 1, .88], make: [1.25, 1, .88], f
 // Troops with a skill count by their share of the army (see troops.js): what walls still do to attackers, how well they land, how many planes the guns let through.
 const storm = (n, id, i, sea) => 1 - (1 - G.bl.hold(id, i, sea)) * (1 - Math.min(1, G.te.skill(n, i, 'wall'))), ashore = (n, i) => 1 + G.te.skill(n, i, 'shore'), flak = l => 1 / (1 + .25 * sum(l.map(s => s.u[2] ? s.u[2] * G.te.skill(s.n, 2, 'sky') : 0)));
 const roleMul = (n, i, role, id, sea, foe, from) => {
-  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (G.gl ? G.gl.mul(n, i, role, id) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
+  const t = TERRAIN[RM[id].t], m = mod(n); let v = UNITS[i][role == 'a' ? 'atk' : 'def'] * ((m[role == 'a' ? 'atk' : 'def'] || [])[i] || 1) * G.te.unit(n, i, role, RM[id].t) * (G.we ? G.we.mul(n, i, role, id, sea, from) : 1) * hard(n, 'fight') * (G.fr ? G.fr.fight(n) : 1) * (G.gl ? G.gl.mul(n, i, role, id) : 1) * (G.qt ? G.qt.mul(n, role) : 1) * (role == 'd' && isCore(id, n) ? hard(n, 'home') : 1);
   if (i == 1) v *= t.tan * 1;
   if (i == 1 || i == 3) v *= .5 + .5 * oil(n).r;
   if (role == 'a') {
@@ -288,7 +288,7 @@ const retreat = id => { if (S.bat[id]) endBattle(id, false); };
 // ---------- war and peace ----------
 const canWar = (a, b) => { if (b == S.me && a != b && S.day < quietTill()) return 'quiet years'; if (cal && a != S.me && b != S.me && a != b && isP(a) && isP(b) && S.day < (G.t0 || 0) + OLDWAR.young && !atWar(a, b) && MAP.R.filter(r => S.r[r.id].o == b).length < 2) return 'quiet years'; /* a young power gets time to grow */ if (boss(b) == a) return 'They are your vassal.'; if (!alive(b) || a == b) return 'gone'; if (atWar(a, b)) return 'already'; if (boss(a)) return `You answer to ${the(boss(a))}.`; if (a == 'USA' && S.ten < 40 && !S.hi.awake && atPeace(a)) return `Neutrality laws forbid it until world tension reaches 40.`; if (truce(a, b)) return `A truce lasts until ${dateText(truce(a, b))}.`; return ''; };
 const truce = (a, b) => { const d = S.tru[[a, b].sort().join()]; return d > S.day ? d : 0; };
-const tension = v => S.ten = clamp(S.ten + v, 0, 100);
+const tension = (v, why, who) => { const b = S.ten; S.ten = clamp(b + v, 0, 100); if (G.tenLog) G.tenLog(S.ten - b, why, who); return S.ten; };
 const reach = (a, b) => { const ok = {}, own = x => { const c = S.r[x].c; return ok[c] ??= c == a || !!alive(c) && allied(a, c); }; for (const r of regs(b)) { const m = RM[r]; if (m.n.some(own) || m.s.some(own)) return true; } return false; };
 const breakTreaties = (a, b, kinds) => { let broke = 0; for (const t of T()) if ((t.a == a && t.b == b) || (t.a == b && t.b == a)) for (const c of t.cl) if (live(c) && (!kinds || kinds.includes(c.k))) { if (c.k == 'nap' || c.k == 'ally') broke = 1; c.end = 'broken'; c.by = a; } return broke; };
 const addWar = (a, b) => { if (a == b || atWar(a, b) || !alive(a) || !alive(b)) return false; breakTreaties(a, b); S.war.push({ a, b, d: S.day }); S.warDay = S.day; if (b == 'CHN' && isP(a) || a == 'CHN' && isP(b)) { if (!N('CHN').united) { N('CHN').united = 1; news('China unites against the invader. Its factories and recruits are back to full strength.', '', ['CHN']); } } return true; };
@@ -299,7 +299,7 @@ const declare = (a, b, why = '') => {
   if (isP(a) && K.gov == 'dem') K.sta = Math.max(0, K.sta - 15); if (betray && isP(a)) K.cred = (K.cred || 0) - 3;
   if (betray) { G.hi.mark(b, 'betrayed', a); addTr(b, a, -60); addOp(b, a, -60); for (const p of powers()) if (p != b) addTr(p, a, -18); }
   addWar(a, b);
-  tension(warTen(a, b) * (G.pol.GV(a).tens || 1)); addOp(b, a, -50);
+  tension(warTen(a, b) * (G.pol.GV(a).tens || 1), `${The(a)} attacked ${the(b)}`, [a, b]); addOp(b, a, -50);
   for (const p of powers()) if (p != a && p != b) addOp(p, a, op(p, b) < -25 || (CLAIMS[p] || []).some(c => S.r[c].o == b) ? 4 : isP(b) ? -12 : cal && age() < 4 ? -3 : -7);
   const t = `${The(a)} ${betray ? 'broke its word and ' : ''}declared war on ${the(b)}${why}.`;
   news(t, 'war', [a, b]); story(t);
@@ -346,7 +346,7 @@ const checkFall = (n, by) => {
   // A power surrenders. The enemy holding most of its home leads the peace.
   const foes = enemies(n), held = {}; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == n && foes.includes(R.c)) held[R.c] = (held[R.c] || 0) + RM[r.id].ind + 1; }
   const lead = Object.keys(held).sort((a, b) => held[b] - held[a])[0] || by, big = isP(lead) ? lead : foes.find(isP) || by;
-  tension(8); const t = `${The(n)} surrenders to ${the(big)}.`; news(t, 'war', [n, big]); story(t);
+  tension(8, `${The(n)} surrendered`); const t = `${The(n)} surrenders to ${the(big)}.`; news(t, 'war', [n, big]); story(t);
   if (G.pc && G.pc.call(n)) return; // several winners: peace.js
   if (big == me()) { stop({ k: 'victory', n }); return; }
   if (n == me()) settle(n, big, 'annex'); else G.pol.fate(n, big, isP(big) ? G.pol.aiFate(n, big) : 'annex');
@@ -371,11 +371,11 @@ const lose = by => { S.over = { win: 0, by, d: S.day }; S.q = []; story(`Your go
 const checkWin = () => { if (S.over || S.won || G.gs && !G.gs.may('con', S.me)) return; const rivals = powers().filter(p => p != me() && boss(p) != me()); if (!rivals.length) { S.won = S.day; S.over = { win: 1, d: S.day }; S.q = []; story(`${The(me())} stands alone as the last great power.`); G.onOver && G.onOver(); } };
 
 // ---------- treaties ----------
-const KIND = { land: 'Hand over a region', prom: 'Promise a region', ind: 'Send industry', oil: 'Send oil', men: 'Send troops', pay: 'Pay money', war: 'Declare war', nap: 'Non-aggression', ally: 'Alliance', peace: 'Peace', vote: 'A summit vote', pass: 'Right to march through' };
+const KIND = { land: 'Hand over a region', prom: 'Promise a region', ind: 'Send industry', oil: 'Send oil', men: 'Send troops', pay: 'Pay money', war: 'Declare war', nap: 'Non-aggression', ally: 'Alliance', peace: 'Peace', vote: 'A summit vote', pass: 'Right to march through', zone: 'Empty border strip' };
 // Infantry a country can give away: what stands in quiet regions, one left behind in each, and never more than 40% of all it has.
 const spare = n => { const l = regs(n).filter(id => !S.bat[id] && !resting(id, n)).map(id => [id, ((S.r[id].st[n] || [])[0] || 0) - 1]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); return { l, n: Math.min(sum(l.map(x => x[1])), Math.floor(count(n, 0) * .4)) }; };
 const lend = (a, b, x) => { const s = spare(a); x = Math.min(x, s.n); let left = x; while (left > 0) { const t = s.l.sort((p, q) => q[1] - p[1])[0]; if (!t || t[1] < 1) break; t[1]--; left--; S.r[t[0]].st[a][0]--; } x -= left; const to = N(b).mus && S.r[N(b).mus].c == b ? N(b).mus : bestMuster(b); if (x && to) st(to, b)[0] += x; return x; };
-const mutual = k => k == 'nap' || k == 'ally' || k == 'peace';
+const mutual = k => k == 'zone' || k == 'nap' || k == 'ally' || k == 'peace';
 const sign = d => { // d: {a,b,cl,sec}
   const t = { id: ++S.uid, a: d.a, b: d.b, sec: !!d.sec, d: S.day, known: [], cl: d.cl.map(c => ({ ...c })) }; T().push(t);
   for (const c of t.cl) {
@@ -390,7 +390,7 @@ const sign = d => { // d: {a,b,cl,sec}
   for (const c of t.cl) if (c.k == 'prom') dueLand(c.x);
   return t;
 };
-const clauseText = (c, t) => c.k == 'land' ? `${nm(c.from)} hands over ${rn(c.x)}` : c.k == 'prom' ? `${nm(c.from)} will give ${rn(c.x)} once it holds it` : c.k == 'ind' ? `${nm(c.from)} sends ${c.x} industry a month` : c.k == 'oil' ? `${nm(c.from)} sends ${c.x} oil a month` : c.k == 'men' ? `${nm(c.from)} sends ${c.x} infantry` : c.k == 'pay' ? `${nm(c.from)} pays ${G.ec.money(c.x)}` : c.k == 'war' ? `${nm(c.from)} declares war on ${the(c.x)}` : c.k == 'vote' ? `${nm(c.from)} votes ${G.sm.voteText(c.x, c.tt)}` : c.k == 'nap' ? 'no attack for 3 years' : c.k == 'ally' ? 'an alliance' : c.k == 'pass' ? `the army of ${the(c.to)} may cross ${the(c.from)}${c.until ? ' until ' + dateText(c.until) : ''}` : 'peace';
+const clauseText = (c, t) => c.k == 'land' ? `${nm(c.from)} hands over ${rn(c.x)}` : c.k == 'prom' ? `${nm(c.from)} will give ${rn(c.x)} once it holds it` : c.k == 'ind' ? `${nm(c.from)} sends ${c.x} industry a month` : c.k == 'oil' ? `${nm(c.from)} sends ${c.x} oil a month` : c.k == 'men' ? `${nm(c.from)} sends ${c.x} infantry` : c.k == 'pay' ? `${nm(c.from)} pays ${G.ec.money(c.x)}` : c.k == 'war' ? `${nm(c.from)} declares war on ${the(c.x)}` : c.k == 'vote' ? `${nm(c.from)} votes ${G.sm.voteText(c.x, c.tt)}` : c.k == 'nap' ? 'no attack for 3 years' : c.k == 'ally' ? 'an alliance' : c.k == 'zone' ? 'no soldiers along the border between them' : c.k == 'pass' ? `the army of ${the(c.to)} may cross ${the(c.from)}${c.until ? ' until ' + dateText(c.until) : ''}` : 'peace';
 const summary = t => t.cl.map(c => clauseText(c, t)).join(', ');
 // Who is hurt when others learn of a treaty. [{who, v, why}]
 const hurt = t => {
@@ -411,7 +411,7 @@ const hurt = t => {
 };
 const stakes = (t, mul) => { const hs = hurt(t); for (const h of hs) { addOp(h.who, h.by, -h.v * mul); addTr(h.who, h.by, -(h.trust || h.v * .6) * mul); if (h.void) h.void.cl.forEach(c => { if (live(c) && c.to == h.who) c.end = 'void'; }); if (op(h.who, h.by) < -20) for (const { t: u, c } of clausesOf(h.who, h.by, 'ally')) { c.end = 'broken'; c.by = h.who; news(`${The(h.who)} left its alliance with ${the(h.by)}.`, h.by == me() ? 'bad' : '', [h.who, h.by]); } } return hs; };
 const leak = (t, by) => {
-  if (!t.sec) return; t.sec = false; t.leaked = S.day; G.hi.mark(t.a, 'leak', t.b); G.hi.mark(t.b, 'leak', t.a); tension(2); const hs = stakes(t, 1.25);
+  if (!t.sec) return; t.sec = false; t.leaked = S.day; G.hi.mark(t.a, 'leak', t.b); G.hi.mark(t.b, 'leak', t.a); tension(2, 'A secret treaty came out'); const hs = stakes(t, 1.25);
   const s = `Secret treaty ${by ? 'exposed by ' + the(by) : 'leaked'}: ${the(t.a)} and ${the(t.b)} agreed ${summary(t)}.`; news(s, t.a == me() || t.b == me() ? 'bad' : 'leak', [t.a, t.b]); story(s);
   const mine = t.a == me() || t.b == me() || hs.some(h => h.who == me()) || t.cl.some(c => c.x == me() || (RM[c.x] && S.r[c.x].o == me()));
   G.sm.exposed(t); if (by != me() && mine) stop({ k: 'leak', t: t.id, mine, hs: hs.map(h => ({ who: h.who, by: h.by, why: h.why })) });
@@ -439,8 +439,8 @@ const quit = id => { // player or computer walks away from a treaty
 
 // ---------- spending influence ----------
 const courtCost = m => Math.round(14 + sum(regs(m).map(id => RM[id].ind)) * 3);
-const court = (n, m) => { const c = courtCost(m); if (N(n).inf < c || !alive(m) || atWar(n, m)) return false; N(n).inf -= c; const L = N(m).loy; const claim = (CLAIMS[n] || []).some(x => S.r[x].o == m); L[n] = (L[n] || 0) + (claim ? 30 : 22); for (const k in L) if (k != n) L[k] = Math.max(0, L[k] - 10); if (n == me()) tension(.5); if (L[n] >= 100) joinUp(n, m); return true; };
-const joinUp = (n, m) => { const t = `${The(m)} agreed to join ${the(n)}.`; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == m) { const u = R.st[m]; if (R.c == m) { R.c = n; } R.o = R.c == n ? n : R.o; if (u) { delete R.st[m]; u.forEach((x, i) => st(r.id, n)[i] += x); } } } kill(m); tension(5); for (const p of powers()) addOp(p, n, -5); news(t, n == me() ? 'good' : '', [n, m]); story(t); if (n != me()) stop({ k: 'news', title: `${The(m)} joins ${the(n)}`, text: `No shots were fired. ${The(n)} gains its land, factories and soldiers.`, who: [n, m] }); for (const r of regs(n)) dueLand(r); };
+const court = (n, m) => { const c = courtCost(m); if (N(n).inf < c || !alive(m) || atWar(n, m)) return false; N(n).inf -= c; const L = N(m).loy; const claim = (CLAIMS[n] || []).some(x => S.r[x].o == m); L[n] = (L[n] || 0) + (claim ? 30 : 22); for (const k in L) if (k != n) L[k] = Math.max(0, L[k] - 10); if (n == me()) tension(.5, 'Pressure on small countries'); if (L[n] >= 100) joinUp(n, m); return true; };
+const joinUp = (n, m) => { const t = `${The(m)} agreed to join ${the(n)}.`; for (const r of MAP.R) { const R = S.r[r.id]; if (R.o == m) { const u = R.st[m]; if (R.c == m) { R.c = n; } R.o = R.c == n ? n : R.o; if (u) { delete R.st[m]; u.forEach((x, i) => st(r.id, n)[i] += x); } } } kill(m); tension(5, 'A country was absorbed'); for (const p of powers()) addOp(p, n, -5); news(t, n == me() ? 'good' : '', [n, m]); story(t); if (n != me()) stop({ k: 'news', title: `${The(m)} joins ${the(n)}`, text: `No shots were fired. ${The(n)} gains its land, factories and soldiers.`, who: [n, m] }); for (const r of regs(n)) dueLand(r); };
 const gift = (n, o) => { if (N(n).inf < 12) return false; N(n).inf -= 12; addOp(o, n, op(o, n) > 40 ? 5 : 10); addTr(o, n, 3); return true; };
 const spyCost = 20;
 const spy = (n, o) => { if (N(n).inf < spyCost) return null; N(n).inf -= spyCost; const pro = mod(n).spy; const s = T().filter(t => t.sec && (t.a == o || t.b == o) && t.a != n && t.b != n && !t.known.includes(n) && t.cl.some(live)); if (rnd() > (pro ? .92 : .6)) { const caught = !pro && rnd() < .5; if (caught) addOp(o, n, -12); return { ok: 0, caught }; } if (!s.length) return { ok: 1, t: null, plan: G.ai ? G.ai.plan(o) : null }; const t = pick(s); t.known.push(n); return { ok: 1, t: t.id, plan: G.ai ? G.ai.plan(o) : null }; };
@@ -461,7 +461,7 @@ const day = () => {
       } }
   }
   for (const m of S.mv.slice()) if (S.day >= m.d1 && S.mv.includes(m)) { if (arrive(m)) S.mv = S.mv.filter(x => x != m); if (G.am) G.am.came(m); }
-  for (const id of Object.keys(S.bat)) if (S.bat[id]) fight(id, S.bat[id]);
+  for (const id of Object.keys(S.bat)) if (S.bat[id] && !(G.qt && G.qt.still(id))) fight(id, S.bat[id]);
   if (S.day % 5 == 0 && G.ai) for (const n of powers()) if (!atPeace(n) && (n != me() || (G.min ? G.min.on() : S.gen))) G.ai.war(n);
   if (S.day % 10 == 3 && G.ai) for (const n of G.mn.list()) if (!atPeace(n) && !(G.alt && !boss(n) && (G.alt.X().wild[n] || allies(n).some(isP)))) G.ai.war(n); // paths.js moves the others
   if (S.day % 10 == 0) tidy();
@@ -471,7 +471,7 @@ const day = () => {
   checkWin();
 };
 const month = mon => {
-  const wars = S.war.filter(w => isP(w.a) && isP(w.b)).length; tension(wars ? .4 : S.ten > 12 ? -.35 : .25);
+  const wars = S.war.filter(w => isP(w.a) && isP(w.b)).length; tension(wars ? .4 : S.ten > 12 ? -.35 : .25, wars ? 'Great powers at war' : S.ten > 12 ? 'A calm month' : 'Old rivalries');
   for (const n of powers()) {
     const P = N(n), m = mod(n), atw = !atPeace(n);
     P.inf = Math.min(150, P.inf + 4 * (POWERS[n].infl || 1) * G.pol.infl(n));

@@ -187,7 +187,7 @@ const keep = n => { // promises this power owes
 };
 const spread = n => { // in peace, put new troops where the danger is
   const k = N(n); if (!G.atPeace(n) || !k.mus) return; const u = G.st(k.mus, n); if (G.ground(u) < 4) return;
-  const need = G.regs(n).filter(id => id != k.mus && !S().bat[id]).map(id => { let d = 0; for (const a of RM[id].n) { const c = S().r[a].c; if (c == n || G.allied(n, c)) continue; d += (G.ground(S().r[a].st[c]) + 2) * (G.isP(c) ? G.op(n, c) < -20 || aims(n).some(x => x.x == c) ? 2 : .6 : aims(n).some(x => x.x == c) ? 1.5 : .1); } return { id, v: d - G.ground(S().r[id].st[n]) * 1.3 }; }).sort((a, b) => b.v - a.v)[0];
+  const need = G.regs(n).filter(id => id != k.mus && !S().bat[id] && !(G.sz && G.sz.empty(id, n))).map(id => { let d = 0; for (const a of RM[id].n) { const c = S().r[a].c; if (c == n || G.allied(n, c)) continue; d += (G.ground(S().r[a].st[c]) + 2) * (G.isP(c) ? G.op(n, c) < -20 || aims(n).some(x => x.x == c) ? 2 : .6 : aims(n).some(x => x.x == c) ? 1.5 : .1); } return { id, v: d - G.ground(S().r[id].st[n]) * 1.3 }; }).sort((a, b) => b.v - a.v)[0];
   if (need && need.v > 0) G.order(n, k.mus, need.id, [Math.floor(u[0] * .5), Math.ceil(u[1] * .5), Math.floor(u[2] * .6), Math.floor(u[3] * .5)]);
 };
 const talkPeace = n => {

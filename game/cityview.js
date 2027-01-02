@@ -74,5 +74,5 @@ const map = (c, { cam, sx, sy, onS }) => { if (!on() || cam.k < .8 || !G.S.lm) r
 const dot = document.createElement('canvas').getContext('2d'); let wk = 0, wt = 0;
 const near = () => { if (!G.S.r[MAP.R[0].id] || !G.S.r[MAP.R[MAP.R.length - 1].id]) return; const { cam } = MV, x = 1.5 * innerWidth / cam.k, y = 1.5 * innerHeight / cam.k; return MAP.R.find(r => { const d = Math.abs(r.x - cam.x) % MAP.W; return Math.min(d, MAP.W - d) < x && Math.abs(r.y - cam.y) < y && !towns(r.id, cam.k, MV.dpr); }); };
 const warm = () => { let wait = 300; if (G.S && !MV.moving && !document.hidden) { const t = performance.now(), k = MV.cam.k, r = MAP.R.find(r => !LAND[r.id]); if (r) { plots(r.id); wait = 20; } else if (wk != k) { wk = k; wt = t; } else if (t - wt > 500 && on() && k >= FROM && TILE.size < 240) { const q = near(); if (q) { for (const o of make(q.id, k, MV.dpr).l) dot.drawImage(o.c, 0, 0, 1, 1); wait = 25; } } else if (TILE.size >= 240) for (const [q, t] of TILE) if (!q.includes(k + ',')) TILE.delete(q); } setTimeout(warm, wait); }; setTimeout(warm, 1500);
-return { land, prep, sig, site, order, map, plots, count, img, style };
+return { land, prep, sig, site, order, map, plots, count, img, style, culture, pride, HOME };
 })();

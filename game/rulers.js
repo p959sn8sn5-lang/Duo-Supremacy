@@ -53,7 +53,7 @@ const change = (n, why, o = {}) => {
     (past()[n] = past()[n] || []).push({ n: old.n, t: old.t, f: old.f, s: old.s, b: old.b, l: old.l, d: old.d, e: S().day, w: why, g: o.g || POL.gov(n) }); if (past()[n].length > 14) past()[n].shift();
     // a new face is a new start: old grudges and old trust both fade
     for (const p of G.powers()) if (p != n) { const v = G.op(n, p); G.addOp(n, p, -v * .2); k.base[p] = (k.base[p] || 0) * .85; const tr = G.tr(p, n); G.addTr(p, n, (50 - tr) * .35); }
-    if (why == 'killed') { k.sta = clamp(k.sta - 10, 0, 100); G.tension(3); } if (why == 'ousted') k.sta = clamp(k.sta + 8, 0, 100); if (why == 'vote') k.sta = clamp(k.sta + 6, 0, 100);
+    if (why == 'killed') { k.sta = clamp(k.sta - 10, 0, 100); G.tension(3, 'A ruler was murdered'); } if (why == 'ousted') k.sta = clamp(k.sta + 8, 0, 100); if (why == 'vote') k.sta = clamp(k.sta + 6, 0, 100);
     if (!o.quiet) { G.news(t, 'ruler', [n]); G.story(t); if (n == me() || why == 'killed') G.stop({ k: 'ruler', n, w: why, o: past()[n].slice(-1)[0], t }); } } };
 // ---------- every month ----------
 const month = () => {

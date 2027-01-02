@@ -92,7 +92,7 @@ const vote = (m, my) => {
 };
 const addRule = (k, x, y) => { M().rules = M().rules.filter(r => !(r.k == k && r.x == x)); M().rules.push({ k, x, until: S().day + Math.round(y * 365.25) }); };
 const sanction = (x, y = 3) => { addRule('sanction', x, y); for (const t of S().tre) if (t.a == x || t.b == x) for (const c of t.cl) if (G.live(c) && (c.k == 'ind' || c.k == 'oil')) c.end = 'void'; };
-const defy = n => { G.hi.mark(n, 'defied'); N(n).cred = (N(n).cred || 0) - 4; for (const p of G.powers()) if (p != n) { G.addOp(p, n, -14); G.addTr(p, n, -10); } sanction(n, 2); G.tension(4); const t = `${The(n)} defied the world summit and now faces sanctions.`; G.news(t, n == me() ? 'bad' : 'war', [n]); G.story(t); return t; };
+const defy = n => { G.hi.mark(n, 'defied'); N(n).cred = (N(n).cred || 0) - 4; for (const p of G.powers()) if (p != n) { G.addOp(p, n, -14); G.addTr(p, n, -10); } sanction(n, 2); G.tension(4, 'A summit vote was defied'); const t = `${The(n)} defied the world summit and now faces sanctions.`; G.news(t, n == me() ? 'bad' : 'war', [n]); G.story(t); return t; };
 // Carries out a motion that passed. obey: what the player decided, when asked.
 const apply = (m, r, obey = true) => {
   const out = r.notes; if (!r.pass) return out;
@@ -100,10 +100,10 @@ const apply = (m, r, obey = true) => {
   if (G.sx) G.sx.passed(m, addRule);
   if (m.k == 'chair') M().chair = m.x;
   if (m.k == 'sanction') sanction(m.x);
-  if (m.k == 'disarm') { addRule('disarm', null, 3); G.tension(-12); }
+  if (m.k == 'disarm') { addRule('disarm', null, 3); G.tension(-12, 'A summit agreement'); }
   if (m.k == 'trade') addRule('trade', null, 3); if (m.k == 'quiet') addRule('quiet', null, 3); if (m.k == 'guard') addRule('guard', m.x, 5);
   if (m.k == 'ret') { if (resist(m.y)) out.push(defy(m.y)); else { G.pol.revive(m.x, m.y, 'rebel'); const t = `${The(m.y)} gave ${the(m.x)} its independence back.`; out.push(t); G.news(t, 'good', [m.x, m.y]); G.story(t); } }
-  if (m.k == 'peace') { const bad = new Set(G.powers().filter(n => !G.boss(n) && G.enemies(n).length && resist(n))); for (const n of bad) out.push(defy(n)); const top = n => G.boss(n) || n; let k = 0; for (const w of S().war.slice()) if (!bad.has(top(w.a)) && !bad.has(top(w.b)) && G.atWar(w.a, w.b)) { G.peace(w.a, w.b); k++; } if (k) { G.tension(-10); out.push(k == 1 ? 'One war has ended.' : `The fighting stopped between ${k} pairs of countries.`); } M().big = 0; for (const r of MAP.R) G.dueLand(r.id); }
+  if (m.k == 'peace') { const bad = new Set(G.powers().filter(n => !G.boss(n) && G.enemies(n).length && resist(n))); for (const n of bad) out.push(defy(n)); const top = n => G.boss(n) || n; let k = 0; for (const w of S().war.slice()) if (!bad.has(top(w.a)) && !bad.has(top(w.b)) && G.atWar(w.a, w.b)) { G.peace(w.a, w.b); k++; } if (k) { G.tension(-10, 'The summit ended a war'); out.push(k == 1 ? 'One war has ended.' : `The fighting stopped between ${k} pairs of countries.`); } M().big = 0; for (const r of MAP.R) G.dueLand(r.id); }
   if (m.k == 'open') { let k = 0; for (const t of S().tre) if (t.sec) { t.sec = false; t.leaked = S().day; if (!t.cl.some(c => G.live(c) || S().day - t.d < 900)) continue; k++; for (const c of t.cl) if (c.k == 'vote' && G.live(c)) c.end = 'void'; G.stakes(t, .7); const s = `Read out at the summit: ${the(t.a)} and ${the(t.b)} agreed ${G.summary(t)}.`; out.push(s); G.news(s, 'leak', [t.a, t.b]); G.story(s); } if (!k) out.push('There was nothing to read out.'); }
   return out;
 };
@@ -111,7 +111,7 @@ const end = () => { const k = M(); k.mo = null; k.open = 0; k.next = S().day + M
 // A vote deal that becomes public no longer counts.
 const exposed = t => { for (const c of t.cl) if (c.k == 'vote' && G.live(c)) { c.end = 'void'; if (find(c.x)) { const m = find(c.x); m.push[c.from] = (m.push[c.from] || 0) - dir(c.x) * 15; } } };
 // Called when someone declares war on a protected country.
-const attack = (a, b) => { if (!G.isP(a) || !rule('guard', b)) return; for (const p of G.powers()) if (p != a) G.addOp(p, a, -18); N(a).cred = (N(a).cred || 0) - 3; sanction(a); G.tension(6); const t = `${The(a)} attacked ${the(b)}, which the world summit protects. Sanctions follow.`; G.news(t, 'war', [a, b]); G.story(t); };
+const attack = (a, b) => { if (!G.isP(a) || !rule('guard', b)) return; for (const p of G.powers()) if (p != a) G.addOp(p, a, -18); N(a).cred = (N(a).cred || 0) - 3; sanction(a); G.tension(6, 'A banned attack'); const t = `${The(a)} attacked ${the(b)}, which the world summit protects. Sanctions follow.`; G.news(t, 'war', [a, b]); G.story(t); };
 
 // ---------- time ----------
 const tick = () => { const k = M(); if (k.mo && !k.open && S().day >= k.day) { k.open = 1; k.mo = k.mo.filter(valid); if (!k.mo.length) return end(); G.stop({ k: 'summit', i: 0, r: null }); } };

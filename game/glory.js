@@ -108,10 +108,10 @@ const targets = (n, k) => ACES[k].on == 'foe' ? enemies(n).filter(x => alive(x) 
 const tough = x => N(x).sta > 70 ? .5 : 1; // a steady country shrugs off half
 const use = (n, k, x) => { const p = P(n), A = ACES[k]; if (!aces(n).includes(k) || A.on && !targets(n, k).includes(x)) return ''; p.used[k] = S().day; let t = `${The(n)} used its one-time power: ${A.t.toLowerCase()}.`;
   if (A.days && !A.on) p.on[k] = S().day + A.days;
-  if (k == 'phone') { G.tension(-25); for (const o of powers()) if (o != n && !atWar(o, n)) { G.addOp(o, n, 12); G.addTr(o, n, 8); } }
+  if (k == 'phone') { G.tension(-25, 'A direct line between leaders'); for (const o of powers()) if (o != n && !atWar(o, n)) { G.addOp(o, n, 12); G.addTr(o, n, 8); } }
   if (k == 'dark') { const q = tough(x); P(x).on.hit = S().day + A.days; P(x).hit = q; G.hi.buff(x, 'prod', 1 - .3 * q, A.days / 365); G.addOp(x, n, -25); t = `The lights went out in ${the(x)}. ${The(n)} was behind it.`; }
   if (k == 'truth') { N(x).sta = Math.max(5, N(x).sta - 15 * tough(x)); for (const o of powers()) if (o != x) { G.addTr(o, x, -12); G.addOp(o, x, -6); } G.addOp(x, n, -15); t = `The secrets of ${the(x)} are in every newspaper.`; }
-  if (k == 'lance') { const id = big(x), u = S().r[id].st[x]; let c = 0; for (let i = 0; i < 4; i++) { const d = Math.floor(u[i] / 2); u[i] -= d; c += d; } G.tension(5); t = `A beam from the sky hit ${rn(id)}. ${The(x)} lost ${c} units.`; }
+  if (k == 'lance') { const id = big(x), u = S().r[id].st[x]; let c = 0; for (let i = 0; i < 4; i++) { const d = Math.floor(u[i] / 2); u[i] -= d; c += d; } G.tension(5, 'A new weapon was used'); t = `A beam from the sky hit ${rn(id)}. ${The(x)} lost ${c} units.`; }
   if (k == 'dawn') { N(n).sta = Math.max(90, N(n).sta); for (const id of regs(n)) if (isCore(id, n)) S().r[id].ind = Math.round(S().r[id].ind * 11.5) / 10; }
   G.news(t, x == me() ? 'bad' : n == me() ? 'good' : atWar(n, me()) ? 'bad' : '', x ? [n, x] : [n]); G.story(t); return t; };
 const think = n => { for (const e of offer(n)) pickAce(n, AK.filter(k => ACES[k].era == e)[hash(n + e + X().t0) % 2]); const war = enemies(n).filter(isP), l = aces(n); if (!l.length) return; for (const k of l) { const t = ACES[k].on ? targets(n, k).filter(x => atWar(n, x)) : []; let go = 0;

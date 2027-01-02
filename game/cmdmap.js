@@ -26,7 +26,7 @@ const face = (n, t, v, o) => { const m = metal(), p = CA.flagImg(n), one = t ===
 // The same call as the old plate in models.js. i: { id } for an army, v.mvr a force on the move, v.z a fleet's sea.
 const plate = (c, x, y, n, t, v, i) => { const mv = v.mvr, z = v.z; v.mvr = v.z = null; const T = String(t), hid = T == '?', one = T.trim() == '1', s = hid ? null : i ? strength(n, i.id) : mv ? supply(n, mv.p[mv.i]) : z ? sea(n, z) : null, p = face(n, one ? '' : T, v, { bar: s != null, dim: hid }), w = p.w - 8, h = p.h - 8; MV.put(c, p, x, y + h / 2); const l = x - w / 2, b = { l, t: y, w, h };
   if (s != null) { c.fillStyle = shade(s); const W = Math.max(2, (w - 6) * s); c.fillRect(l + 3, y + h - 4.5, W, 2.2); c.fillStyle = '#ffffff55'; c.fillRect(l + 3, y + h - 4.5, W, .8); }
-  cur.push({ ...b, k: z ? 'sea' : mv ? 'mv' : i ? 'arm' : '', n, id: i && i.id, m: mv, z, far: i && i.w && i.tot > men(S().r[i.id].st[n] || [0, 0, 0, 0]) ? i.tot : 0 }); return b; };
+  if (globalThis.CTL && CTL.has(n, i && i.id, z)) { c.strokeStyle = '#ffd860'; c.lineWidth = 2.5; c.strokeRect(l - 3, y - 3, w + 6, h + 6); } if (globalThis.CDK && i && n == G.S.me && CDK.locked(i.id)) CDK.badge(c, l, y); cur.push({ ...b, k: z ? 'sea' : mv ? 'mv' : i ? 'arm' : '', n, id: i && i.id, m: mv, z, far: i && i.w && i.tot > men(S().r[i.id].st[n] || [0, 0, 0, 0]) ? i.tot : 0 }); return b; };
 
 // ---------- battles ----------
 const tag = (c, n, x, y, v) => { const p = CA.flagImg(n); MV.put(c, MV.stamp(['cf', age, n == 'XEN' ? n : CA.code(n), pid(p), p ? '' : v.colOf(n)].join(), 30, 22, q => { q.fillStyle = metal().edge; q.fillRect(-12, -8.5, 24, 17); flagOn(q, p, n, -10.5, -7, 21, 14, v); }), x, y); };

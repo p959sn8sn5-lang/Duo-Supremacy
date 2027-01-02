@@ -166,6 +166,7 @@ const paint = function* (c, frac, room, go, slow) {
   if (globalThis.PR) PR.draw(c, { sx, sy, onS, boxes, taps: seaBox, k: cam.k });
   if (globalThis.WFV) WFV.draw(c, { sx, sy, onS, k: cam.k });
   if (globalThis.AWV) AWV.draw(c, { sx, sy, onS, k: cam.k });
+  if (globalThis.AR) AR.map(c, { cam, sx, sy, onS, boxes, frac, taps: seaBox });
   yield; if (globalThis.BT) BT.draw(c, ue); if (globalThis.SG) SG.draw(c, { sx, sy, onS, k: cam.k }); if (globalThis.NG) NG.pin(c, sx, sy, cam.k);
   if (globalThis.PTY) PTY.sky(c, { cam, sx, sy, dpr });
   if (!lay.names) return; yield;
@@ -193,7 +194,7 @@ const move = pts => { if (v.pen && v.pen.move(pts, g.many)) { g.pts = pts; g.mov
   if (pts.length > 1) { const len = a => Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; zoomAt(len(pts) / len(o), m[0], m[1]); }
   g.pts = pts;
 };
-const tap = (x, y) => { if (globalThis.GV && GV.tap(x, y)) return; if (SCR[up][0].style.transform) { pan = 0; draw(lastFrac); } const b = seaBox.find(b => x > b.l - 6 && x < b.l + b.w + 6 && y > b.t - 6 && y < b.t + b.h + 6); if (b && b.pr) return v.onBand(b.pr); if (b && v.onSea) return v.onSea(b.z, b.f); if (globalThis.BPV && BPV.tapAt(x, y)) return; const bt = globalThis.BT && BT.tapAt(x, y); if (bt) return v.onBat ? v.onBat(bt) : v.onTap(bt); let r = pickAt(x, y); if (globalThis.UM) r = UM.tapAt(x, y, r, i => Math.hypot(sx(RM[i].x) - x, sy(RM[i].y) - y)); if (r || !lay.navy || !v.onSea) return v.onTap(r); let z = null, bd = 260; for (const k in SEAS) { const d = Math.hypot(sx(SEAS[k][1]) - x, sy(SEAS[k][2]) - y); if (d < bd) bd = d, z = k; } if (z) v.onSea(z); };
+const tap = (x, y) => { if (globalThis.GV && GV.tap(x, y)) return; if (SCR[up][0].style.transform) { pan = 0; draw(lastFrac); } const b = seaBox.find(b => x > b.l - 6 && x < b.l + b.w + 6 && y > b.t - 6 && y < b.t + b.h + 6); if (b && b.ar) return AR.tap(); if (b && b.pr) return v.onBand(b.pr); if (b && v.onSea) return v.onSea(b.z, b.f); if (globalThis.BPV && BPV.tapAt(x, y)) return; const bt = globalThis.BT && BT.tapAt(x, y); if (bt) return v.onBat ? v.onBat(bt) : v.onTap(bt); let r = pickAt(x, y); if (globalThis.UM) r = UM.tapAt(x, y, r, i => Math.hypot(sx(RM[i].x) - x, sy(RM[i].y) - y)); if (r || !lay.navy || !v.onSea) return v.onTap(r); let z = null, bd = 260; for (const k in SEAS) { const d = Math.hypot(sx(SEAS[k][1]) - x, sy(SEAS[k][2]) - y); if (d < bd) bd = d, z = k; } if (z) v.onSea(z); };
 const goSea = z => { cam.x = SEAS[z][1]; cam.y = SEAS[z][2]; cam.k = Math.max(cam.k, 1); clampCam(); dirty = true; };
 const finish = (pts, tapOk) => { if (v.pen && !pts.length) { const q = v.pen.up(g.many || !tapOk); g.vx = g.vy = 0; if (q) { g.pts = []; return; } }
   const o = g.pts; if (pts.length) { g.pts = pts; return; } g.pts = []; if (!o.length || g.many) return;

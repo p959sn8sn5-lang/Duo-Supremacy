@@ -22,7 +22,8 @@ const body = id => { const t = get(PRE + id); return t ? t.slice(t.indexOf('\n')
 const store = (s, o) => put(PRE + s.cid, plain(JSON.stringify(about(s, o)) + '\n' + JSON.stringify(s)));
 const room = () => { const ok = put('cp-room', 'x'.repeat(ROOM)); drop('cp-room'); return ok; };
 // Write the running game down now. False when the phone did not take it.
-const flush = () => { const s = running(); if (!s) return true; s.cid ||= newId(); const t = JSON.stringify(s); return put(KEY, plain(t)) || put(KEY, t); };
+const write = t => put(KEY, plain(t)) || put(KEY, t);
+const flush = () => { const s = running(); if (!s) return true; s.cid ||= newId(); return write(JSON.stringify(s)); };
 // Put the current campaign with the waiting ones. '' = nothing worth keeping, an id = kept, null = could not be kept.
 const park = () => { if (!flush()) return null; const s = active(); if (!s) return ''; if (s.tp < 20 && s.day - (s.t0 || 0) < 31) return ''; /* opened by mistake: under 20 seconds and a month. In doubt it is kept */ s.cid ||= newId(); if (get(PRE + s.cid)) s.cid = newId(); return store(s) ? s.cid : (drop(PRE + s.cid), null); };
 const FULL = 'There is no room for another campaign on this phone. Save a backup, then remove a campaign you no longer play.';
@@ -83,5 +84,5 @@ const full = () => { if (told || !U) return; told = true; U.say('This phone has 
 const join = o => { U = o; U.A.cp = (k, x) => DO[k] && DO[k](x); setTimeout(() => setTimeout(() => { U.A.begin = begin(U.A.begin); })); }; // last, around what the history book adds
 
 const st = document.createElement('style'); st.textContent = `#camps{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(16px + var(--t)) calc(20px + var(--r)) calc(24px + var(--b)) calc(20px + var(--l));touch-action:pan-y}#camps[hidden]{display:none}body:has(#camps:not([hidden])) #snds{display:none}.cpg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 24px;max-width:1000px;margin-top:10px}@media(max-width:759px){.cpg{grid-template-columns:minmax(0,1fr);gap:20px}}.card.cp{display:grid;grid-template-columns:135px minmax(0,1fr);gap:0 14px;align-items:center}.cp canvas{width:135px;height:63px;background:#0c1d25;border-radius:3px}.cp .btns{grid-column:1/-1}.cpt h3{overflow-wrap:anywhere}`; document.head.append(st);
-return { about, paint, newId, close, flush, join, titleBtn, full, open, list, active, park, pack, restore, sound, get kept() { return kept; }, get hold() { return hold; } };
+return { text: null, write, about, paint, newId, close, flush, join, titleBtn, full, open, list, active, park, pack, restore, sound, get kept() { return kept; }, get hold() { return hold; } };
 })();

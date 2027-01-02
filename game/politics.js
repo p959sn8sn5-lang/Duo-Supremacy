@@ -63,7 +63,7 @@ const spreadGain = (n, o) => G.hi.mul(n, 'spread') * (G.isP(o) ? 5 : 13) * wall(
 const spread = (n, o) => {
   if (N(n).inf < spreadCost(o) || !G.alive(o) || G.atWar(n, o)) return null; N(n).inf -= spreadCost(o); const same = gov(o) == gov(n), v = spreadGain(n, o); shift(o, gov(n), v);
   if (same) { N(o).sta = clamp(N(o).sta + 4, 0, 100); G.addOp(o, n, 6); } else { N(o).sta = clamp(N(o).sta - 3, 0, 100); G.addOp(o, n, -7); }
-  if (!G.isP(o)) { N(o).loy[n] = Math.min(95, (N(o).loy[n] || 0) + 5); if (!same && N(o).sup[gov(n)] > 50) { setGov(o, gov(n), `, backed by ${the(n)}`); N(o).loy[n] = Math.min(95, N(o).loy[n] + 25); G.tension(1.5); } }
+  if (!G.isP(o)) { N(o).loy[n] = Math.min(95, (N(o).loy[n] || 0) + 5); if (!same && N(o).sup[gov(n)] > 50) { setGov(o, gov(n), `, backed by ${the(n)}`); N(o).loy[n] = Math.min(95, N(o).loy[n] + 25); G.tension(1.5, 'A government was backed from outside'); } }
   return v; };
 const rally = n => { if (N(n).inf < 12) return false; N(n).inf -= 12; shift(n, gov(n), 5); N(n).sta = clamp(N(n).sta + 5, 0, 100); return true; };
 const reform = (n, g) => { if (N(n).inf < 40 || N(n).sup[g] < 30 || g == gov(n) || G.boss(n)) return false; N(n).inf -= 40; setGov(n, g, ' by reform'); N(n).sta = clamp(N(n).sta - 18, 5, 100); return true; };
@@ -96,14 +96,14 @@ const fate = (n, by, how) => {
     else t = `${The(n)} is now a vassal of ${the(by)}.`;
   } else {
     const ids = held(); if (G.isP(n)) G.settle(n, by, 'annex'); else { for (const id of ids) { s.r[id].o = s.r[id].c; } G.kill(n); G.tidy(); }
-    for (const id of ids) if (s.r[id].c == by) calm(id, 1); G.tension(3);
-    if (how == 'raze') { let g = 0; for (const id of ids) if (s.r[id].c == by && origin(id) == n) g += raze(id, by); G.tension(10); outrage(by, 22); t = `${The(by)} stripped ${the(n)} of its industry and left it in ruins.`; } else t = `${The(by)} annexed ${the(n)}.`;
+    for (const id of ids) if (s.r[id].c == by) calm(id, 1); G.tension(3, 'A beaten country was divided');
+    if (how == 'raze') { let g = 0; for (const id of ids) if (s.r[id].c == by && origin(id) == n) g += raze(id, by); G.tension(10, 'A country was stripped bare'); outrage(by, 22); t = `${The(by)} stripped ${the(n)} of its industry and left it in ruins.`; } else t = `${The(by)} annexed ${the(n)}.`;
   }
   G.news(t, 'war', [n, by]); G.story(t); for (const id of G.regs(by)) G.dueLand(id);
 };
 const aiFate = (n, by) => { const g = gov(by), r = G.rnd(), claim = (CLAIMS[by] || []).some(id => S().r[id].o == n); return claim ? 'annex' : g == 'dem' ? r < .6 ? 'free' : r < .85 ? 'vassal' : 'annex' : g == 'com' ? r < .45 ? 'annex' : r < .8 ? 'vassal' : 'free' : r < .6 ? 'annex' : r < .93 ? 'vassal' : 'raze'; };
-const release = (n, by, how) => { const ok = revive(n, by, how); if (ok) { if (how == 'free') setGov(n, gov(by), `, set up by ${the(by)}`); const t = `${The(by)} restored ${the(n)} as ${how == 'vassal' ? 'its vassal' : 'a free country'}.`; G.news(t, 'good', [n, by]); G.story(t); if (how == 'free' && by == S().me) G.tension(-4); } return ok; };
-const absorb = (n, by) => { if (G.boss(n) != by || N(by).inf < 40) return false; N(by).inf -= 40; const ids = G.regs(n); for (const id of ids) { const u = S().r[id].st[n]; G.give(id, by); if (u) u.forEach((x, i) => G.st(id, by)[i] += x); delete S().r[id].st[n]; calm(id); } for (const r of MAP.R) if (S().r[r.id].o == n) S().r[r.id].o = S().r[r.id].c; G.kill(n); G.tidy(); G.tension(4); const t = `${The(by)} annexed its vassal ${nm(n)}.`; G.news(t, 'war', [n, by]); G.story(t); return true; };
+const release = (n, by, how) => { const ok = revive(n, by, how); if (ok) { if (how == 'free') setGov(n, gov(by), `, set up by ${the(by)}`); const t = `${The(by)} restored ${the(n)} as ${how == 'vassal' ? 'its vassal' : 'a free country'}.`; G.news(t, 'good', [n, by]); G.story(t); if (how == 'free' && by == S().me) G.tension(-4, 'A country was set free'); } return ok; };
+const absorb = (n, by) => { if (G.boss(n) != by || N(by).inf < 40) return false; N(by).inf -= 40; const ids = G.regs(n); for (const id of ids) { const u = S().r[id].st[n]; G.give(id, by); if (u) u.forEach((x, i) => G.st(id, by)[i] += x); delete S().r[id].st[n]; calm(id); } for (const r of MAP.R) if (S().r[r.id].o == n) S().r[r.id].o = S().r[r.id].c; G.kill(n); G.tidy(); G.tension(4, 'A vassal was swallowed'); const t = `${The(by)} annexed its vassal ${nm(n)}.`; G.news(t, 'war', [n, by]); G.story(t); return true; };
 const impose = (n, by) => { if (G.boss(n) != by || gov(n) == gov(by) || N(by).inf < 30) return false; N(by).inf -= 30; setGov(n, gov(by), `, on orders from ${the(by)}`); N(n).sta = clamp(N(n).sta - 10, 5, 100); return true; };
 const letGo = (n, by) => { if (G.boss(n) != by) return false; N(n).pup = null; if (G.isP(n)) { G.addOp(n, by, 60); G.addTr(n, by, 25); N(n).base[by] = 35; } else N(n).loy[by] = 80; for (const e of G.enemies(n)) if (G.atWar(by, e)) G.peace(n, e, 'none'); G.tidy(); const t = `${The(by)} gave ${the(n)} its independence.`; G.news(t, 'good', [n, by]); G.story(t); return true; };
 

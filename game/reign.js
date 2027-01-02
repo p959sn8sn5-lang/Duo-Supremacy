@@ -40,7 +40,7 @@ const talk = (n, to, k, side = 1, id) => { if (whyTalk(n) || !TONES[k]) return '
   if (to == 'home') { if (k == 'calm') sta(n, 5 * w); if (k == 'proud') { POL.shift(n, POL.gov(n), 4 * w); N(n).inf = Math.min(150, N(n).inf + 6 * w); } if (k == 'angry') { c.fire = { u: d + K.warDays }; sta(n, -3); } return { calm: 'Nobody cheers. They go home slowly, and sleep well.', proud: 'They know the last line by heart, and say it with you.', angry: 'The recruiting office stays open until midnight.' }[k]; }
   if (to == 'vote') { const m = SM().mo && SM().mo.find(m => m.id == id) || SM().mo && SM().mo[0]; if (!m) return ''; for (const p of G.sm.voters()) if (p != n) { const o = G.op(p, n), v = k == 'calm' ? 7 : k == 'proud' ? o > 10 ? 14 : 0 : o > 10 ? 18 : -12; m.push[p] = (m.push[p] || 0) + v * w * side; } return { calm: 'Even the envoys at the back stop whispering.', proud: 'Your friends clap first. That helps.', angry: 'Half the hall stands up to clap. The other half stands up to leave.' }[k]; }
   if (!alive(to)) return ''; const war = atWar(n, to);
-  if (k == 'calm') { G.addOp(to, n, 9 * w); if (war) sta(n, 3); else { c.vow = { x: to, u: d + K.vowDays }; G.tension(-2 * w); } } if (k == 'proud') { sta(n, 3 * w); G.addOp(to, n, -5); } if (k == 'angry') { G.addOp(to, n, -16 * w); G.tension(2); c.fire = { x: to, u: d + K.warDays }; }
+  if (k == 'calm') { G.addOp(to, n, 9 * w); if (war) sta(n, 3); else { c.vow = { x: to, u: d + K.vowDays }; G.tension(-2 * w, 'Calm speeches'); } } if (k == 'proud') { sta(n, 3 * w); G.addOp(to, n, -5); } if (k == 'angry') { G.addOp(to, n, -16 * w); G.tension(2, 'Angry speeches'); c.fire = { x: to, u: d + K.warDays }; }
   return { calm: `${RU.full(to)} sends a short, polite answer. It is a start.`, proud: 'The choir is a little too loud, and nobody minds.', angry: `In the capital of ${the(to)}, somebody is taking notes.` }[k]; };
 const fired = n => { const c = S() && S().rg && S().rg.c[n]; return !!(c && c.fire && c.fire.u > S().day); };
 // Starting a war after a speech. Only wars that somebody decides on come through here.
@@ -119,7 +119,7 @@ const questions = () => { const n = me(), c = C(n), d = S().day; if (!isP(n) || 
 
 // ---------- the other rulers ----------
 const think = n => { const c = C(n), d = S().day, k = N(n), m = me(); if (boss(n)) return;
-  if (!whyTalk(n) && G.op(n, m) < -35 && !atWar(n, m) && rnd() < K.aiTalk) { c.talk = d; G.addOp(m, n, -4); G.tension(1); sta(n, 2); G.news(`${RU.full(n)} spoke about you for two hours. None of it was kind.`, '', [n, m]); }
+  if (!whyTalk(n) && G.op(n, m) < -35 && !atWar(n, m) && rnd() < K.aiTalk) { c.talk = d; G.addOp(m, n, -4); G.tension(1, 'Angry speeches'); sta(n, 2); G.news(`${RU.full(n)} spoke about you for two hours. None of it was kind.`, '', [n, m]); }
   if (POL.gov(n) != 'dem' && k.inf > 45 && stones(n).length < 2 && rnd() < .012) { const id = cap(n); if (!whyStone(n, id)) stone(n, id); else { const s = regs(n).find(i => !whyStone(n, i)); if (s) stone(n, s); } }
   if (c.hol.length < 2 && k.inf > 40 && rnd() < .05) { const e = events(n)[0]; if (e && !whyHol(n)) found(n, e, pick(Object.keys(FEASTS))); }
   if (S().r[cap(n)].c != n && S().r[cap(n)].o != n && atPeace(n) && rnd() < .1) { const s = spots(n)[0]; if (s && !whyCap(n, s.id)) move(n, s.id); } };
