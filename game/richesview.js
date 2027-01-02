@@ -2,7 +2,7 @@
 'use strict';
 globalThis.RCH = (() => { if (!G.ri) return undefined;
 const R = G.ri, C = G.ec, S = () => G.S, me = () => G.S.me, { the, The, nm, rn } = G, yr = v => C.money(v), km = v => Math.round(v / 100) * 100, far = v => km(v).toLocaleString('en-US') + ' km'; let U = null, pick = '';
-const COL = { silk: '#e58ac0', spice: '#e0953d', rubber: '#b9a58c', uran: '#9be05a', rare: '#a995f2', lith: '#7fd8e8', deep: '#5f9df0' }, dot = k => `<i class="sw" style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:${COL[k]}"></i>`;
+const COL = { chip: '#6fd0b4', silk: '#e58ac0', spice: '#e0953d', rubber: '#b9a58c', uran: '#9be05a', rare: '#a995f2', lith: '#7fd8e8', deep: '#5f9df0' }, dot = k => `<i class="sw" style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:${COL[k]}"></i>`;
 const and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '', up = t => t[0].toUpperCase() + t.slice(1), key = o => o.k + o.a + o.b, offers = () => S().q.length ? [] : R.offers(me());
 // ---------- treasures ----------
 const KEEP = { all: ['Sell to all', 'Everyone who is not your enemy may buy it, and pays you.'], friends: ['Only friends', 'Only allies and countries that like you may buy it.'], keep: ['Keep it', 'Nobody else gets it from you. It helps you half as much again, but those who bought it will resent you.'] };

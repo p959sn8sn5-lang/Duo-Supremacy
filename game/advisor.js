@@ -100,5 +100,5 @@ const ask = (extra = []) => { const n = me(), l = []; for (const [id, f] of LIST
   for (const t of l) { if (next && t.w <= next.w) break; let x = null; if (t.k == 'do') x = t; else if (t.fix) { try { x = t.fix(); } catch (e) { if (G.av.loud) throw e; } } if (x) next = { ...x, w: t.w, id: t.id }; }
   next ||= { ...grow(n), w: 0, id: 'grow' }; const shown = new Set([bad.t, up.t, next.t]); const rest = l.filter(t => !shown.has(t.t) && !(t.id == next.id && t.k == 'do')).slice(0, 6);
   return { bad, up, next, rest, mood: bad.w >= 75 ? 2 : bad.w >= 52 ? 1 : 0 }; };
-return { ask, LIST, attacks, friend, would };
+return { ask, LIST, attacks, friend, would, reinforce, calm };
 })();

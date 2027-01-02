@@ -6,7 +6,7 @@ globalThis.CMAP = (() => {
 const S = () => G.S, me = () => G.S.me, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), step = (v, a, b) => clamp((v - a) / (b - a), 0, 1), F = (w, px) => `${w} ${px}px "Barlow Condensed",sans-serif`;
 const GOOD = '#6fb457', EVEN = '#e2ab3c', BAD = '#d8452f', RED = '#cf3a26', BLUE = '#77aecb';
 // The metal of the present age, read once for each age.
-let age = '', M = {}; const metal = () => { if (age == CA.mood && M.m2) return M; age = CA.mood; const q = getComputedStyle(document.documentElement), g = k => q.getPropertyValue('--m' + k).trim(); M = { m0: g(0), m1: g(1), m2: g(2), m3: g(3), edge: g('edge'), hi: g('hi'), ink: g('ink'), dim: g('dim') }; return M; };
+let age = '', M = {}; const metal = () => { if (age == CA.skin && M.m2) return M; age = CA.skin; const q = getComputedStyle(document.documentElement), g = k => q.getPropertyValue('--m' + k).trim(); M = { m0: g(0), m1: g(1), m2: g(2), m3: g(3), edge: g('edge'), hi: g('hi'), ink: g('ink'), dim: g('dim') }; return M; };
 
 // ---------- how strong a force still is: 1 is full ----------
 const men = u => u[0] + u[1] + u[2] + (u[3] || 0);
