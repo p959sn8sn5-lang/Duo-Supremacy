@@ -25,3 +25,4 @@ for(const a of['econ','tab:home','tab:lab','army']){await clear();await wait(200
 console.log('saving:',await g.evaluate(()=>{const t=performance.now();dispatchEvent(new Event('pagehide'));const a=performance.now();let b=a;if(window.duoApp)duoApp.save();b=performance.now();let n=0;for(const k in localStorage)if(k.startsWith('duo'))n+=(localStorage.getItem(k)||'').length;return`the game's own ${Math.round(a-t)} ms, the program's second copy ${Math.round(b-a)} ms, ${Math.round(n/1024)} KB`}))}
 if(process.env.PIC)await g.screenshot({path:process.env.PIC}).catch(()=>{});
 if(c){try{execFileSync('taskkill',['/F','/T','/PID',''+c.pid])}catch{}await b.close().catch(()=>{});await wait(2500)}else await b.close()}process.exit(0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});
+// Measured again with each version that goes live.

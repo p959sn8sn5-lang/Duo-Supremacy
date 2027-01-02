@@ -42,7 +42,8 @@ const KIND = {}; for (const k in E.grow) for (const id of E.grow[k][2].split(' '
 const folk = id => { const y = cy(), old = RM[id].mp * .55, a = E.people[id] ?? RM[id].mp * 9; if (y < 1936) { const q = clamp((y + 336) / 2272, 0, 1); return old * Math.pow(Math.max(a, .01) / Math.max(old, .01), Math.pow(q, 2.2)); } const g = E.grow[KIND[id] || 'eur'], f = y < 2000 ? Math.pow(g[0], (y - 1936) / 64) : y < 2040 ? g[0] * Math.pow(g[1] / g[0], (y - 2000) / 40) : g[1] * (1 + .15 * clamp((y - 2040) / 60, 0, 1)); return a * f; };
 const people = n => sum(regs(n).map(id => folk(id) * (1 + (S().pp && S().pp.w[id] || 0)))); // millions
 let mid = { k: '' }; const state = () => S().seed0 + '|' + S().day + me(), lesser = () => { const k = state(); if (mid.k != k) { const l = powers().map(n => G.te.mul(n, 'prod')); mid = { k, v: 1 + (sum(l) / (l.length || 1) - 1) * .6 }; } return mid.v; };
-const made = n => isP(n) ? G.indOf(n) * .3 * POL.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * 12 : G.indOf(n) * .3 * lesser() * 12;
+const skill = n => POL.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod'); // laws and inventions. The economy feels a change over about three years (k.e), the factories at once
+const made = n => isP(n) ? G.indOf(n) * .3 * (S().ec && S().ec.n[n] && S().ec.n[n].e || skill(n)) * 12 : G.indOf(n) * .3 * lesser() * 12;
 let memo = { k: '' }; const gdp = n => { const k = state() + (S().ec ? S().ec.v || 0 : 0); if (memo.k != k) memo = { k }; return memo[n] ??= Math.max(.5, made(n) + people(n) * line(E.poor) / 1000 / unit()); };
 const head = n => { const p = people(n); return p > .001 ? gdp(n) * unit() * 1000 / p : 0; }; // dollars for each person
 
@@ -91,7 +92,7 @@ const times = () => { const v = X().cy; return v > .55 ? 'Boom' : v < -.55 ? 'Sl
 const touch = () => { const x = X(); x.v = (x.v || 0) + 1; }, pay = (n, v) => { K(n).m -= v; };
 const set = (n, k, i) => { i = clamp(Math.round(i), 0, 4); if (k == 'tax') K(n).t = i; else if (KEYS.includes(k)) K(n).b[k] = i; if (n == me()) X().auto = 0; };
 // New factories, paid with money: a few at a time, ready in half a year.
-const works = n => { const k = Math.max(1, Math.round(G.indOf(n) / 70)); return { k, cost: k * G.cost(n, 4) * 1.3 }; }, sites = n => regs(n).filter(id => { const R = S().r[id]; return R.o == n && !S().bat[id] && (G.isCore(id, n) || RM[id].ind >= 1) && R.ind < (RM[id].ind * 2.2 + 1.5) * Math.max(1, 1 + (G.year() - 1945) / 45); });
+const works = n => { const k = Math.max(1, Math.round(G.indOf(n) / 70)); return { k, cost: k * G.cost(n, 4) * 1.3 * Math.pow(G.gw ? G.gw.mul(n) : 1, -.6) }; }, sites = n => regs(n).filter(id => { const R = S().r[id]; return R.o == n && !S().bat[id] && (G.isCore(id, n) || RM[id].ind >= 1) && R.ind < (RM[id].ind * 2.2 + 1.5) * Math.max(1, 1 + (G.year() - 1945) / 45); });
 const whyWorks = n => X().w.filter(w => w.n == n).length > 1 ? 'Two projects are running already' : !sites(n).length ? 'There is no room for more factories' : purse(n) < works(n).cost ? 'Nobody lends you that much' : '';
 const build = n => { if (whyWorks(n)) return false; const w = works(n); pay(n, w.cost); X().w.push({ n, k: w.k, d: S().day + 180 }); return w; };
 const mint = n => { const v = gdp(n) * .05; K(n).m += v; K(n).p = Math.min(90, K(n).p + 12); return v; }, whyMint = n => K(n).p > 60 ? 'Nobody trusts your money as it is' : '';
@@ -134,6 +135,7 @@ const abroad = () => { const x = X(); for (const c in x.inv) for (const n in x.i
   for (const l of x.ln) { if (!alive(l.a) || !alive(l.b) || atWar(l.a, l.b)) { l.mo = 0; if (l.a == me()) G.news(`${G.nm(l.b)} will not pay back your loan.`, 'bad', [l.b]); } else if (--l.mo <= 0 && l.a == me()) G.news(`${The(l.b)} paid back your loan.`, 'good', [l.b]); } x.ln = x.ln.filter(l => l.mo > 0);
   for (const w of x.w) if (w.d <= S().day && alive(w.n)) { const l = sites(w.n).sort((a, b) => S().r[b].ind - S().r[a].ind).slice(0, 4); if (l.length) { for (let i = 0; i < w.k; i++) S().r[l[i % l.length]].ind += 1; if (w.n == me()) G.news(`New factories opened in ${l.slice(0, Math.min(w.k, 4)).map(G.rn).join(', ')}.`, 'good', [w.n]); } } x.w = x.w.filter(w => w.d > S().day && alive(w.n)); };
 const month = () => { const x = X(), d = S().day; if (x.m == d) return; x.m = d; touch(); world(); abroad(); for (const n in x.n) if (!alive(n)) delete x.n[n];
+  const ey = clamp(cy() - (x.ey ?? cy()), 0, 9); x.ey = r2(cy()); for (const n of powers()) { const k = K(n), v = skill(n); k.e = Math.round((k.e ? k.e + (v - k.e) * (1 - Math.exp(-ey / 3)) : v) * 1e4) / 1e4; } touch();
   for (const n of powers()) { const k = K(n), y = gdp(n), b = budget(n); k.h.push(r2(y)); if (k.h.length > 13) k.h.shift(); k.m = r2(k.m + b.net); const lim = -credit(n) * 1.15 * y; if (k.m < lim) k.m = r2(Math.max(k.m, lim * 2) * .7 + lim * .3); // lenders write off what they will never see, for instance after half the country is lost
     k.p = Math.max(0, r2(k.p * .955 + (b.net < 0 && -b.net * 12 / y > .1 ? .25 : 0))); k.g = Math.round((k.g + (goal(n) - k.g) / E.rest) * 1e5) / 1e5; const un = step(n, 'pol'); if (un != 2) for (const id of regs(n)) { const R = S().r[id]; if (R.un) R.un = Math.max(0, R.un + (un > 2 ? -.4 * (un - 2) : .3 * (2 - un))); }
     if (n != me() || x.auto) think(n); crisis(n); }

@@ -3,6 +3,20 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 26, d: '1 January 2027', t: 'War at sea, trenches and new cities', l: [
+    ['Much smoother in the Windows game', 'The map no longer unpacks its pictures again for every frame. Dragging, zooming and opening windows should feel several times faster.'],
+    ['War at sea', 'Plan a landing on one page and see what could go wrong. Send carriers on patrol, hunt submarines square by square, guard your convoys, and hop from island to island.'],
+    ['Trenches, forts and hospitals', 'Order an army to dig in and watch trenches and bunkers grow on the map. Draw one line and your engineers fill it with forts. Great cities fall district by district.'],
+    ['Plans and standing orders', 'Tell your armies what to do by themselves, prepare a war in peace, and see what your codebreakers read.'],
+    ['Peace, piece by piece', 'Stop a war where the armies stand, trade regions at the table, send peacekeepers, choose sanctions one by one, and claim the seas.'],
+    ['Found new cities', 'Empty land can get a town of your own, with a name you choose.'],
+    ['Military police', 'Station them where people are restless.'],
+    ['Five special units for every nation', 'They change with every age, like the others.'],
+    ['Close at hand', 'Small numbers on the buttons show what is free or waiting, and you choose the four buttons nearest to your mouse or thumb.'],
+    ['Houses that break, skies that shine', 'Towns fall apart step by step in a battle. Comets, eclipses and northern lights pass over the map.'],
+    ['Hear the weather', 'Zoom in for rain, storm and snow. War correspondents report from your battles with a picture of the place.'],
+    ['Steadier money and full granaries', 'Modern economies grow 2 to 6 percent a year now instead of 20. Fill granaries in good years, and a siege or a bad harvest hurts less.'],
+    ['Stolen treasures', 'Great works can be taken, hidden and brought home.']] },
   { n: 25, d: '1 January 2027', t: 'Save, and a smoother map', l: [
     ['Save game', 'In the pause menu, or Ctrl+S on a PC. Your saves wait under Rewind as “Saved by you”.'],
     ['A smoother map', 'Weather, night and armies cost less drawing, most of all when you look from far away.'],

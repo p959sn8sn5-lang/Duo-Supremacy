@@ -15,5 +15,8 @@ const screens = u => { U = u; const { V, A, go, render, say, save } = u, r0 = V.
 if (globalThis.FEATS) Object.assign(FEATS, { ls_buy: { g: 'pol', t: 'Cheaper than a war', d: 'Buy a region from another country.', ok: () => !!S().ls && S().ls.hist.some(x => x[3] == me()) }, ls_sell: { g: 'odd', t: 'Seller’s remorse', d: 'Own a region again that you once sold.', ok: () => !!S().ls && S().ls.hist.some(x => x[2] == me() && S().r[x[1]] && S().r[x[1]].c == me()) } });
 (globalThis.ECCARDS ||= []).push(card);
 (G.pages ||= []).push({ g: 'Nation', t: 'Land for sale', a: 'econ', w: 'buy region territory purchase sell province', on: () => true });
+addEventListener('load', () => { if (!globalThis.CMD || !CMD.about) return; const h = CMD.h; CMD.about.push(
+  [/^lsbuy:(\w+)/, m => S().r[m[1]] && h('Buy ' + rn(m[1]), 'The region becomes yours without a war. Its people need time to get used to it.', [['Price', yr(L.price(m[1], me())), false], ['Earns a year', yr(L.earns(m[1])), true]], L.whyBuy(me(), m[1]) || 'Click to buy')],
+  [/^ls(?:sell|do):(\w+):(\w+)/, m => { if (!S().r[m[1]]) return ''; const b = L.bids(m[1]).find(x => x[0] == m[2]); return b ? h(`Sell ${rn(m[1])}`, 'You get the money at once. You can only win the region back by war or by treaty.', [['You get', yr(b[1]), true], ['Stability', '−' + L.says(m[1])[0], false]], 'Click to sell') : ''; }]); });
 return { screens, card, region };
 })();
