@@ -41,7 +41,7 @@ const fill = (v, n) => { for (const k in v) v[k] = Array.from({ length: n }, (_,
 const read = (b, k, F) => { let r; if (k == 'land') r = land(b, F); else { const g = b.hb.g; if (!g || !g.v[k] || !KINDS[k]) return null; const n = g.t.length, v = {}; for (const c in g.v[k]) v[c] = unpack(g.v[k][c], n); r = { t: g.t.map(x => parseInt(x, 36)), v };
     if (b.now && !b.over && b.d > r.t[n - 1]) { const q = today(k); r.t.push(b.d); for (const c of new Set([...Object.keys(v), ...Object.keys(q)])) (v[c] ||= Array(n).fill(0)).push(q[c] || 0); } }
   if (k == 'land' && r.t.length && b.d > r.t[r.t.length - 1]) { r.t.push(b.d); for (const c in r.v) r.v[c].push(r.v[c][r.v[c].length - 1]); } return r.t.length ? r : null; };
-const share = r => { const all = r.t.map((_, i) => G.sum(Object.values(r.v).map(a => a[i]))), v = {}; for (const n in r.v) v[n] = r.v[n].map((x, i) => all[i] ? x / all[i] * 100 : 0); return { t: r.t, v }; };
+const share = r => { if (!r) return null; const all = r.t.map((_, i) => G.sum(Object.values(r.v).map(a => a[i]))), v = {}; for (const n in r.v) v[n] = r.v[n].map((x, i) => all[i] ? x / all[i] * 100 : 0); return { t: r.t, v }; };
 // Which charts a book has.
 const has = b => ['land', ...kinds().filter(k => b.hb.g && b.hb.g.v[k] && Object.keys(b.hb.g.v[k]).length)];
 KINDS.land = { t: 'Land', d: 'Share of the world’s regions, vassals included.', f: () => 0, pct: 1, on: () => false };

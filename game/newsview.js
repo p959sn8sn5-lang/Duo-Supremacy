@@ -5,7 +5,9 @@
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
   { n: 25, d: '1 January 2027', t: 'Save, and a smoother map', l: [
     ['Save game', 'In the pause menu, or Ctrl+S on a PC. Your saves wait under Rewind as “Saved by you”.'],
-    ['A smoother map', 'Weather, night and armies cost less drawing, most of all when you look from far away.']] },
+    ['A smoother map', 'Weather, night and armies cost less drawing, most of all when you look from far away.'],
+    ['Smoother zooming and windows', 'Zooming costs about half the work, and open windows cost much less. If your PC still can’t keep up, the map gets a little less sharp by itself. You can switch that off in Settings, under Video.'],
+    ['Tell Claude it was slow', 'Settings, Video has a speed display and a button that copies a short report.']] },
   { n: 24, d: '1 January 2027', t: 'Know before you march', l: [
     ['Scroll the research tree', 'On a PC the whole timeline scrolls now, also down.'],
     ['Why is the world tense?', 'Rest the mouse on world tension in the top bar to see what raised it. You can also choose what the bar shows.'],
