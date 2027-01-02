@@ -4,7 +4,7 @@ globalThis.TUNE = (() => {
 const KEY = 'duo-lean', $ = id => document.getElementById(id), now = () => performance.now(), pc = () => document.documentElement.classList.contains('pc'), game = () => !!G.S && $('start').hidden && !G.S.over;
 // ---------- save battery ---------- What was chosen before comes back when the switch goes off.
 const LEAN = { q: .72, fps: 60, calm: 1, fc: 1 }; let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
-const lean = on => { if (!!on == !!old) return; if (on) { old = {}; for (const k in LEAN) old[k] = SET.v[k]; } const o = on ? LEAN : old; if (!on) old = null; try { on ? localStorage.setItem(KEY, JSON.stringify(old)) : localStorage.removeItem(KEY); } catch {} for (const k in LEAN) if (Number.isFinite(o[k])) SET.put(k, o[k]); };
+const lean = on => { if (!!on == !!old) return; if (on) { old = {}; for (const k in LEAN) old[k] = SET.mine ? SET.mine(k) : SET.v[k]; } const o = on ? LEAN : old; if (!on) old = null; try { on ? localStorage.setItem(KEY, JSON.stringify(old)) : localStorage.removeItem(KEY); } catch {} for (const k in LEAN) if (Number.isFinite(o[k])) SET.put(k, o[k]); };
 // ---------- the speed test ---------- The map moves and zooms by itself, first at full sharpness, then lighter until it runs smoothly.
 const TRY = [[1, 'High'], [.72, 'Medium'], [.5, 'Low']], LONG = 5200, SKIP = 700; let run = null, el = null;
 const box = h => { if (!el) { el = document.createElement('div'); el.id = 'tune'; el.addEventListener('click', e => { const b = e.target.closest('[data-tune]'); if (b) act(b.dataset.tune); }); document.body.append(el); } el.innerHTML = `<div class="tu" role="dialog" aria-label="Speed test">${h}</div>`; el.hidden = false; };

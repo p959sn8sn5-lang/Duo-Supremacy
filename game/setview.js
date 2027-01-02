@@ -11,13 +11,15 @@ const STD = { q: 1, fps: 30, calm: 0, hold: 1, say: 1, edge: 0, wheel: 1, glide:
 // "Less movement" answers for the system setting of the same kind, which every part of the game already asks for.
 if (globalThis.matchMedia) { const real = matchMedia.bind(globalThis); globalThis.matchMedia = s => { const m = real(s); if (!/reduced-motion/.test(s)) return m; return { media: s, get matches() { return !!v.calm || m.matches; }, addEventListener: (...a) => m.addEventListener(...a), removeEventListener: (...a) => m.removeEventListener(...a) }; }; }
 const look = () => root.classList.toggle('calm', !!v.calm); look();
-const put = (k, x) => { v[k] = +x; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} look(); if (k == 'q') MV.resize(); MV.dirty = true; };
+// over: what the player chose, while something lighter is borrowed for a time (a laptop on battery). Only the player's own values are ever saved, and a new choice ends the borrowing for that line.
+let over = null; const mine = k => over && k in over ? over[k] : v[k], ease = o => { const q = v.q; if (over) { Object.assign(v, over); over = null; } if (o) { over = {}; for (const k in o) { over[k] = v[k]; v[k] = o[k]; } } else best(); if (q != v.q && G.S) MV.resize(); MV.dirty = true; };
+const put = (k, x) => { if (over) delete over[k]; v[k] = +x; try { localStorage.setItem(KEY, JSON.stringify({ ...v, ...over })); } catch {} look(); if (k == 'q') MV.resize(); MV.dirty = true; };
 let U = null, tab = 'Video', box = null, L = [];
 const pc = () => root.classList.contains('pc'), game = () => G.S && $('start').hidden && !document.body.classList.contains('staged'), own = () => game() && !G.S.over;
 // What draws: the name of the graphics card, '' if the processor does it alone (then everything is slow). Asked once.
 let card = null; const drawn = () => { if (card != null) return card; card = ''; try { const g = document.createElement('canvas').getContext('webgl', { powerPreference: 'high-performance' }), i = g && g.getExtension('WEBGL_debug_renderer_info'), n = g ? String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : ''; if (n && !/swiftshader|basic render|llvmpipe|software/i.test(n)) card = (n.match(/^ANGLE \([^,]*, (.*?)(?: \(0x| Direct3D|,|\)$)/) || [0, n])[1]; const l = g && g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch {} return card; };
 // fc: the player chose the pictures a second. Until then a PC with a graphics card gets the smoothest.
-if (globalThis.document) addEventListener('load', () => setTimeout(() => { if (!v.fc && v.fps == 30 && pc() && drawn()) v.fps = 15; }, 1500));
+const best = () => { if (!v.fc && v.fps == 30 && pc() && drawn()) v.fps = 15; }; if (globalThis.document) addEventListener('load', () => setTimeout(best, 1500));
 const pick = (k, o) => ({ o, get: () => v[k], put: x => put(k, x) }), inks = () => EZ.set;
 
 const LIST = () => [
@@ -26,7 +28,7 @@ const LIST = () => [
   { g: 'Video', t: 'Text size', d: () => pc() ? 'Makes the whole screen larger, buttons too.' : '', o: [[0, 'Normal'], [1, 'Large'], [2, 'Largest']], get: () => inks().t, put: x => EZ.put('t', x) },
   { g: 'Video', t: 'Map colors', d: 'Hard to tell some countries apart? Try the other colors.', o: [[0, 'Normal'], [1, 'Color-blind friendly']], get: () => inks().c, put: x => EZ.put('c', x) },
   { g: 'Video', t: 'Map sharpness', d: 'Lower is lighter work for the device. Try it if the map stutters.', ...pick('q', [[.5, 'Low'], [.72, 'Medium'], [1, 'High']]) },
-  { g: 'Video', t: 'Moving pictures', d: () => v.fps > 40 ? 'Half as many pictures a second. Saves battery, and troops march less smoothly.' : v.fps < 20 ? 'Twice as many pictures a second. Uses more battery.' : document.documentElement.classList.contains('pc') ? 'A good balance. Smoother by itself when this PC has time to spare.' : 'A good balance of smooth and light.', ...pick('fps', [[60, 'Save battery'], [30, 'Normal'], [15, 'Smoothest']]), put: x => { v.fc = 1; put('fps', x); } },
+  { g: 'Video', t: 'Moving pictures', d: () => v.fps > 40 ? 'Half as many pictures a second. Saves battery, and troops march less smoothly.' : v.fps < 20 ? 'Twice as many pictures a second. Uses more battery.' : document.documentElement.classList.contains('pc') ? 'A good balance. Smoother by itself when this PC has time to spare.' : 'A good balance of smooth and light.', ...pick('fps', [[60, 'Save battery'], [30, 'Normal'], [15, 'Smoothest']]), put: x => { put('fc', 1); put('fps', x); } },
   { g: 'Video', t: 'Graphics card', on: pc, d: () => drawn() ? 'The game draws with it.' : 'The game can’t use one right now, so the processor draws everything and it may stutter. Updating the graphics driver often helps. So does a lower Map sharpness.', html: () => '<b>' + (drawn() || 'None in use').replace(/[<&]/g, '') + '</b>' },
   { g: 'Video', t: 'Less movement', d: 'Screens change without sliding, the globe stands still, and the map stops where you let go. Battles on the map hold still after the next start.', get: () => v.calm, put: x => put('calm', x) },
   { g: 'Video', t: 'Show on the map', d: 'The same switches as under the map button.', wide: 1, on: () => U.LAY, html: () => `<div class="chips">${Object.entries(U.LAY).filter(([k]) => k != 'navy' || G.nv).map(([k, t]) => `<button data-lay="${k}" aria-pressed="${!!MV.lay[k]}" class="${MV.lay[k] ? 'on' : ''}">${t}</button>`).join('')}</div>` },
@@ -92,5 +94,5 @@ const st = document.createElement('style'); st.textContent = `.calm *,.calm *:be
 @media(orientation:landscape) and (max-height:520px){#sets .in{grid-template-columns:130px minmax(0,1fr)}#sets nav button{min-height:44px;font-size:17px}}
 html.desk.pc #sets{background:#060d11c9}html.desk.pc #sets .in{zoom:var(--dz,1);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(940px,calc(100vw/var(--dz,1) - 40px));height:min(660px,calc(100vh/var(--dz,1) - 40px));background:var(--pan);border:1px solid #8b6f3c;border-radius:3px;box-shadow:0 12px 60px #000d;padding:14px 22px 0}html.desk #sets button{border-radius:2px}html.desk.pc .stc .seg button,html.desk.pc .stc .chips button{min-height:36px}html.desk.pc #sets .stsw i{border-radius:15px}`;
 (document.head || root).append(st);
-return { v, put, join, open, close, titleBtn, STD, list: () => [...LIST(), ...(globalThis.SETS || [])], again: () => { if (box && !box.hidden) draw(); } };
+return { v, put, ease, mine, get eased() { return !!over; }, join, open, close, titleBtn, STD, list: () => [...LIST(), ...(globalThis.SETS || [])], again: () => { if (box && !box.hidden) draw(); } };
 })();
