@@ -104,7 +104,7 @@ class Window : Form {
   [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
 
   // Draw with the graphics card, and with the stronger one if there are two. If the card's driver gives up twice in one evening, the next start leaves the choice to Windows (card.txt: plain).
-  static string Card => Program.Read("card.txt") == "plain" ? "" : "--force_high_performance_gpu --ignore-gpu-blocklist --enable-gpu-rasterization"; int falls;
+  static string Card => Program.Read("card.txt") == "plain" ? "" : "--force_high_performance_gpu"; int falls;
 
   public Window() {
     Text = "Duo Supremacy"; BackColor = Color.FromArgb(10, 20, 25); MinimumSize = new Size(640, 480); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); AutoScaleMode = AutoScaleMode.None;
