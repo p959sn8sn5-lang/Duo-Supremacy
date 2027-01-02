@@ -69,8 +69,12 @@ static class Files {
     string mine; using (var r = new StreamReader(Program.Inside("payload.zip"))) using (var z = new ZipArchive(r.BaseStream)) using (var t = new StreamReader(z.GetEntry("version.txt").Open())) mine = t.ReadToEnd().Trim();
     var m = mine.Split(' '); var s = Program.Read("state.txt").Split(' ');
     if (s.Length == 2 && long.TryParse(s[1], out when) && when >= long.Parse(m[1]) && File.Exists(Path.Combine(Dir(s[0]), "index.html"))) Version = s[0];
-    else { Program.Unzip("payload.zip", Dir(m[0])); Version = m[0]; when = long.Parse(m[1]); Program.Write("state.txt", mine); }
+    else { Program.Unzip("payload.zip", Dir(m[0])); if (s[0] != "" && s[0] != m[0]) Carry(Dir(s[0]), Dir(m[0])); Version = m[0]; when = long.Parse(m[1]); Program.Write("state.txt", mine); }
     try { foreach (var d in Directory.GetDirectories(Path.Combine(Program.Home, "game"))) if (Path.GetFileName(d) != Version) Directory.Delete(d, true); } catch { }
+  }
+  // A newer program doesn't hold all the music. What the older version had comes along, and is looked over at the next Look.
+  static void Carry(string from, string to) {
+    try { if (!Directory.Exists(from)) return; foreach (var f in Directory.GetFiles(from, "*.js", SearchOption.AllDirectories)) { var n = Path.Combine(to, f.Substring(from.Length + 1)); if (File.Exists(n)) continue; Directory.CreateDirectory(Path.GetDirectoryName(n)); if (!CreateHardLink(n, f, IntPtr.Zero)) File.Copy(f, n); } Program.Write("carried.txt", "1"); } catch (Exception e) { Program.Log("carry: " + e.Message); }
   }
   static string Print(byte[] b) => Parts.Print(b, 0, b.Length); static long got;
 
@@ -83,7 +87,10 @@ static class Files {
       var v = Regex.Match(sw, "'duo-([0-9a-f]{12})'").Groups[1].Value; var at = (r.Content.Headers.LastModified ?? DateTimeOffset.MinValue).ToUnixTimeSeconds(); if (v == "") throw new Exception("no version in sw.js");
       var songs = Regex.Matches(Regex.Match(sw, @"const SONGS = \[(.*?)\]").Groups[1].Value, "\"((?:art|music)/[\\w-]+\\.js)\\?v=([0-9a-f]{12})\"").Cast<Match>().ToDictionary(x => x.Groups[1].Value, x => x.Groups[2].Value);
       if (v == Ready) return false;
-      if (v == Version) { foreach (var s in songs) if (!File.Exists(Local(Folder, s.Key))) Put(Local(Folder, s.Key), await Get(web, s.Key, s.Value)); return false; }
+      if (v == Version) {
+        var check = Program.Read("carried.txt") != ""; foreach (var s in songs) { var f = Local(Folder, s.Key); if (!File.Exists(f) || check && Print(File.ReadAllBytes(f)) != s.Value) Put(f, await Get(web, s.Key, s.Value)); }
+        if (check) File.Delete(Path.Combine(Program.Home, "carried.txt")); return false;
+      }
       if (at <= when) return false;
       var to = Dir(v) + ".part"; Directory.CreateDirectory(to);
       var page = await Better(web, raw, "index.html", v, File.ReadAllBytes(Path.Combine(Folder, "index.html")), null) ?? await web.GetByteArrayAsync(Site + "?v=" + v); if (!Encoding.UTF8.GetString(page).Contains("\"" + v + "\"")) throw new Exception("page and version differ"); Put(Path.Combine(to, "index.html"), page);
