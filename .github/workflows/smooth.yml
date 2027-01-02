@@ -5,22 +5,26 @@ permissions: { contents: read }
 jobs:
   measure:
     runs-on: windows-latest
-    timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { size: [1920x1080], game: [live, live-again, 0cb442390b, 1710e1a3fb] } }
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { machine: [a, b] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      # live = the published game; otherwise an older version of it, measured on the same kind of machine for comparison.
+      # Machines here differ in speed by a third, so versions are only compared on the same one, in turn, twice.
       - shell: bash
         run: |
-          case "${{ matrix.game }}" in live*) node windows/live.js web;; *) git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/${{ matrix.game }} -q .sha); mkdir ../o; git archive FETCH_HEAD | tar x -C ../o; cp -r node_modules ../o/; (cd ../o; node tools/pack.js game); cp -r ../o/web web;; esac
+          npm install --no-save playwright-core; mkdir exe
+          for v in 1710e1a3fb 0cb442390b live; do
+            rm -rf web; if [ $v = live ]; then node windows/live.js web; else
+              git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/$v -q .sha); rm -rf ../o; mkdir ../o; git archive FETCH_HEAD | tar x -C ../o; cp -r node_modules ../o/; (cd ../o; node tools/pack.js game); cp -r ../o/web web; fi
+            node windows/build.js web | tail -1 | cut -c1-120; mkdir exe/$v; cp "windows/bin/Release/net48/Duo Supremacy.exe" exe/$v/
+          done
         env: { GH_TOKEN: '${{ github.token }}' }
-      - run: node windows/build.js web
-      - run: npm install --no-save playwright-core
       - shell: pwsh
-        run: $s='${{ matrix.size }}'.Split('x'); Set-DisplayResolution -Width $s[0] -Height $s[1] -Force; Get-CimInstance Win32_VideoController | Select Name,CurrentHorizontalResolution,CurrentVerticalResolution; (Get-CimInstance Win32_Processor).Name
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force; (Get-CimInstance Win32_Processor).Name
         continue-on-error: true
-      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "card="
-        continue-on-error: true
+      - shell: bash
+        env: { YEARS: '1936,war' }
+        run: for n in 1 2; do for v in 1710e1a3fb 0cb442390b live; do echo "@@ $v round $n"; node windows/smooth.js "exe/$v/Duo Supremacy.exe" 1920x1080 card= || true; done; done
