@@ -1,6 +1,6 @@
 // Keeps a plain class on the page for each big part that is open (o-sets, o-goal ...), so the style rules don't have to search the whole page for it each time anything changes.
 'use strict';
-(() => {
+if (typeof document != 'undefined') (() => {
 const IDS = ['goal', 'coach', 'layers', 'pace', 'bats', 'slowb', 'dmaps', 'start', 'camps', 'hb', 'news', 'chs', 'flagroom', 'rewind', 'sets', 'tree', 'moment'], SET = new Set(IDS), $ = id => document.getElementById(id);
 const open = (id, e) => id == 'moment' ? e.classList.contains('on') : !e.hidden;
 const one = id => { const e = $(id), on = !!e && open(id, e); for (const h of [document.body, $('app'), id == 'dmaps' ? $('dcorner') : 0]) if (h && h.classList.contains('o-' + id) != (on && h.contains(e))) h.classList.toggle('o-' + id, on && h.contains(e)); if (e && id == 'moment' && !e.seen) { e.seen = 1; new MutationObserver(() => one(id)).observe(e, { attributes: true, attributeFilter: ['class'] }); } };
