@@ -7,10 +7,11 @@ const STYLES = {
   cmd: { t: 'Command map', sea: '#0b1a21' },
   old: { t: 'Old parchment', sea: '#d8c59a', land: '#e6d6ae', line: '#5b3f2380', border: [['#e9dbb6', 4.6], ['#5a2f18', 1.9]], own: '#3a1d0c', ink: ['#3a2413', '#eadcb8'], relief: .55 },
   war: { t: 'War room table', sea: '#4a2f1d', land: '#d9ccb0', line: '#1f140c99', border: [['#1a0f07', 4.4], ['#f6ead0', 1.5]], own: '#fff6dfb0', ink: ['#2a1a0e', '#efe3c8'], relief: .5 },
+  time: { t: 'As your age drew it', sea: '#d8c59a' },
   sat: { t: 'Satellite photo', sea: '#06142a', line: '#0008', border: [['#02060acc', 4.4], ['#fff3c9', 1.6]], own: '#ffffffb0', ink: ['#ffffff', '#05090d'] },
 };
 let style = 'cmd', pic = null, ver = 0; try { const k = localStorage.getItem('duo-style'); if (STYLES[k]) style = k; } catch {}
-const X = () => STYLES[style], plain = () => style == 'cmd';
+const cur = () => style == 'time' && globalThis.MT ? MT.of() : style, drawn = () => style == 'time' && globalThis.MT && MT.own(cur()), X = () => drawn() ? MT.by[cur()] : STYLES[cur()], plain = () => style == 'cmd';
 // ---------- the satellite picture, fetched when it is first needed ----------
 const sat = () => { if (pic) return pic.ok; pic = {}; const use = d => { if (!d) return; const i = new Image(); i.onload = () => { pic.i = i; pic.ok = 1; ver++; MV.dirty = true; }; i.src = d; i.decode && i.decode().catch(() => {}); }; if (globalThis.SAT_ART) use(SAT_ART); else ART.get('satart').then(use); return false; };
 // ---------- paper and wood, drawn once ----------
@@ -23,13 +24,13 @@ const tile = (c, k) => TEX[k] ||= (() => { const n = 512, s = document.createEle
 const flood = (c, k, s) => { const p = tile(c, k); p.setTransform(new DOMMatrix().scale(s)); c.fillStyle = p; c.fillRect(0, 0, MAP.W * 10, MAP.H * 10); };
 // ---------- what mapview.js asks ----------
 // Below the land. ids: the regions in view. True when the sea is done.
-const under = (c, PATH, px, seen) => { if (plain()) return false; const ids = MAP.R.filter(r => seen(r.id)).map(r => PATH[r.id]);
+const under = (c, PATH, px, seen) => { if (plain()) return false; const ids = MAP.R.filter(r => seen(r.id)).map(r => PATH[r.id]), style = cur(); if (drawn()) return MT.under(c, ids, px);
   if (style == 'sat') { if (sat()) { c.imageSmoothingQuality = 'high'; c.drawImage(pic.i, 0, 0, MAP.W * 10 + 12, MAP.H * 10); return true; } return false; }
   if (style == 'old') { flood(c, 'paper', 4.2); const s = Math.max(6, px); for (const [w, a] of [[17, '#8a673520'], [10.5, '#8a673530'], [4.6, '#7a552a66']]) { c.strokeStyle = a; c.lineWidth = w * s * .8; for (const p of ids) c.stroke(p); } return true; }
   flood(c, 'wood', 6.4); const d = Math.min(46, px * 3.4); c.save(); for (const [k, a] of [[1.5, '#00000038'], [.9, '#0000005c']]) { c.setTransform(c.getTransform().translate(k == 1.5 ? d * 1.5 : -d * .6, k == 1.5 ? d * 1.8 : -d * .8)); c.fillStyle = a; for (const p of ids) c.fill(p); } c.restore(); return true; };
 // The colour of a region, f: what the filter says. The satellite photo shines through.
-const tint = f => { switch (style) { case 'old': return mix(f, '#ead9ae', .5); case 'war': return mix(f, '#e2d5b8', .42); case 'sat': return mix(f, f, 0).replace('rgb', 'rgba').replace(')', MV.mode == 'own' ? ',.26)' : ',.6)'); } return f; };
-const over = (c, PATH, px, seen) => { if (style == 'sat') { LK.over(c, PATH, px, MV.cam.k, seen, 0); return; } LK.over(c, PATH, px, MV.cam.k, seen, X().relief);
+const tint = f => { if (drawn()) return MT.tint(f); switch (cur()) { case 'old': return mix(f, '#ead9ae', .5); case 'war': return mix(f, '#e2d5b8', .42); case 'sat': return mix(f, f, 0).replace('rgb', 'rgba').replace(')', MV.mode == 'own' ? ',.26)' : ',.6)'); } return f; };
+const over = (c, PATH, px, seen) => { const style = cur(); if (drawn()) return MT.over(c, PATH, px, seen); if (style == 'sat') { LK.over(c, PATH, px, MV.cam.k, seen, 0); return; } LK.over(c, PATH, px, MV.cam.k, seen, X().relief);
   if (style == 'old') { const p = tile(c, 'paper'); p.setTransform(new DOMMatrix().scale(4.2)); c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .5; c.fillStyle = p; for (const r of MAP.R) if (seen(r.id)) c.fill(PATH[r.id]); c.restore(); }
   if (style == 'war') { c.save(); c.strokeStyle = '#fff4d655'; c.lineWidth = 2.2 * px; c.translate(px * .9, px * .9); for (const r of MAP.R) if (seen(r.id)) c.stroke(PATH[r.id]); c.restore(); } };
 // ---------- countries by friendship, wealth and age ----------
@@ -52,5 +53,5 @@ const NOTE = { rel: 'How each country feels about you.', rich: 'The richest coun
 const row = btn => `<h3 style="margin-top:10px">Map style</h3><div class="chips">${Object.entries(STYLES).map(([k, x]) => btn(x.t, 'mstyle:' + k, style == k ? 'on' : '')).join('')}</div>`;
 const set = k => { if (!STYLES[k]) return; style = k; try { localStorage.setItem('duo-style', k); } catch {} MV.fresh(); };
 (globalThis.SETS ||= []).push({ g: 'Video', t: 'Map style', d: 'How the map is painted.', o: Object.keys(STYLES).map(k => [k, STYLES[k].t || STYLES[k][0]]), get: () => style, put: set, std: 'cmd', on: () => true });
-return { STYLES, NOTE, under, over, tint, fill, legend, row, set, key: () => style + ver, get plain() { return plain(); }, get style() { return style; }, get sea() { return X().sea; }, get line() { return X().line; }, get border() { return X().border; }, get own() { return X().own; }, get ink() { return X().ink; } };
+return { STYLES, NOTE, under, over, tint, fill, legend, row, set, key: () => style + cur() + ver, get plain() { return plain(); }, get style() { return style; }, get sea() { return X().sea; }, get line() { return X().line; }, get border() { return X().border; }, get own() { return X().own; }, get ink() { return X().ink; } };
 })();

@@ -1,0 +1,20 @@
+# What the screen shows when the player comes back to the Windows game from another program.
+name: Windows back
+on: { workflow_dispatch: {}, push: { branches: [windows-game], paths: ['windows/back.js', 'windows/back.ps1', '.github/workflows/back.yml'] } }
+permissions: { contents: read }
+jobs:
+  back:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/pack.js game
+      - run: node windows/build.js web
+      - run: npm install --no-save playwright-core
+      - shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        continue-on-error: true
+      - run: node windows/back.js "windows/bin/Release/net48/Duo Supremacy.exe"

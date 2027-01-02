@@ -3,6 +3,26 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 30, d: '1 January 2027', t: 'Map views, a second window and your cabinet', l: [
+    ['Map views on one key', 'Hold V and flick the mouse to change the map. There are two new ones, oil and danger.'],
+    ['A second window', 'Put the map, a ledger or another page on your other monitor.'],
+    ['Papers you sign', 'Treaties and declarations of war arrive as documents.'],
+    ['Sharp after zooming', 'The land is sharp about half a second after you turn the wheel.'],
+    ['The cabinet room', 'Meet your ministers. Their faces show what they think.'],
+  ] },
+  { n: 29, d: '1 January 2027', t: 'Politics at home, missiles and a living map', l: [
+    ['Ask the people, and face parliament', 'Put a big question to a vote of the whole nation. See who sits where in parliament, make deals to get a law through, or sign it alone. Judges can say no.'],
+    ['Embassies and bases', 'Open an embassy in another great power, and rent a harbor or an airfield so your ships and planes reach farther.'],
+    ['World finance', 'Crashes spread from bank to bank. Buy a rival’s debt and call it in, join the oil club, or share money with your friends.'],
+    ['Energy and industry', 'Choose how your nation gets its power, lay pipelines, build chip factories, and decide who pays the taxes.'],
+    ['War in the air', 'Air defenses, drones and closed skies.'],
+    ['Missiles and threats', 'Launchers that move, lasers and railguns, a nuclear standoff, and exercises that show your strength.'],
+    ['Your office', 'The start screen is now an office of your age, and everything on the desk opens something. Windows and maps follow the centuries.'],
+    ['A living map', 'Trains and trucks on the roads, storms that drift, front lines that move with the battle, and smoke over the fighting. Zoom in on your capital and keep going.'],
+    ['Select several units', 'Hold Shift and drag a box on the map. The first drag explains it and lets you switch to a plain drag.'],
+    ['Fairer wars', 'After an attack on a small nation, fewer great powers join in on the same day.'],
+    ['More help', 'Eleven small helps for new and returning players. Look in All pages.'],
+  ] },
   { n: 28, d: '1 January 2027', t: 'Generals and advisors who run things for you', l: [
     ['Generals run a whole war', 'One switch for each war, or for every new one. They move the armies, fleets and planes and call reserves, as carefully or boldly as you like. Take it back at any time in the War room.'],
     ['Seven more advisors', 'Laws and people, the decision tree, companies and food, other nations, faith and culture, health and disasters, voyages and space. Switch each on or off.'],

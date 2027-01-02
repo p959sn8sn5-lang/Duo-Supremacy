@@ -24,7 +24,7 @@ new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if 
 const grain = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const row = Array.from({ length: 128 }, () => r() * 10); for (let y = 0; y < 128; y++) for (let i = 0; i < 128; i++) { const v = r() * 20 + row[y] - 15, p = (y * 128 + i) * 4; d.data[p] = d.data[p + 1] = d.data[p + 2] = v > 0 ? 255 : 0; d.data[p + 3] = Math.abs(v) * 1.15; } x.putImageData(d, 0, 0); return c.toDataURL(); };
 root.style.setProperty('--grain', `url(${grain()})`);
 const want = () => { let y = 1936; try { if (S()) y = G.cy(); } catch {} return y < 1800 ? 'old' : y < 1950 ? 'iron' : 'modern'; };
-const heed = () => { const k = want(); if (k == mood) return; mood = k; M = MOODS[k]; root.dataset.mood = k; for (const q of ['edge', 'hi', 'ink', 'dim']) root.style.setProperty('--m' + q, M[q]); [.05, .095, .145, .205, .285, .4].forEach((l, i) => root.style.setProperty('--m' + i, hex(M.h, .42 * M.s, l * M.l))); all(); };
+let skin = ''; const heed = () => { const k = want(), g = globalThis.SKIN ? SKIN.key() : ''; if (k == mood && g == skin) return; mood = k; skin = g; M = g ? SKIN.mood() : MOODS[k]; root.dataset.mood = k; for (const q of ['edge', 'hi', 'ink', 'dim']) root.style.setProperty('--m' + q, M[q]); [.05, .095, .145, .205, .285, .4].forEach((l, i) => root.style.setProperty('--m' + i, hex(M.h, .42 * M.s, l * M.l))); all(); };
 
 // ---------- flags ----------
 /* A flag is a line of parts, drawn one over the other on a field of 60 by 40:
@@ -76,5 +76,5 @@ const PICS = new Map(); const flagImg = n => { const m = mineImg(n); if (m) retu
 
 (globalThis.SCREENS ||= []).push(u => { CA.u = u; });
 addEventListener('load', () => { mood = ''; heed(); }); document.addEventListener('DOMContentLoaded', () => { mood = ''; heed(); }); setInterval(() => { if (!document.hidden) heed(); }, 1000);
-return { heed, flag, flagImg, code, turned, draw, SIGN, NAT, own, paint, get mood() { return mood; }, get M() { return M; } };
+return { heed, flag, flagImg, code, turned, draw, SIGN, NAT, own, paint, get mood() { return mood; }, get skin() { return mood + skin; }, get M() { return M; } };
 })();

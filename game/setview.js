@@ -92,5 +92,5 @@ const st = document.createElement('style'); st.textContent = `.calm *,.calm *:be
 @media(orientation:landscape) and (max-height:520px){#sets .in{grid-template-columns:130px minmax(0,1fr)}#sets nav button{min-height:44px;font-size:17px}}
 html.desk.pc #sets{background:#060d11c9}html.desk.pc #sets .in{zoom:var(--dz,1);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(940px,calc(100vw/var(--dz,1) - 40px));height:min(660px,calc(100vh/var(--dz,1) - 40px));background:var(--pan);border:1px solid #8b6f3c;border-radius:3px;box-shadow:0 12px 60px #000d;padding:14px 22px 0}html.desk #sets button{border-radius:2px}html.desk.pc .stc .seg button,html.desk.pc .stc .chips button{min-height:36px}html.desk.pc #sets .stsw i{border-radius:15px}`;
 (document.head || root).append(st);
-return { v, put, join, open, close, titleBtn, STD };
+return { v, put, join, open, close, titleBtn, STD, list: () => [...LIST(), ...(globalThis.SETS || [])], again: () => { if (box && !box.hidden) draw(); } };
 })();

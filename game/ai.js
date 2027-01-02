@@ -157,13 +157,14 @@ const prey = (n, o) => P(n).honour < .6 && !G.boss(n) && !G.boss(o) && !G.atWar(
 const backstab = n => { for (const o of G.powers()) if (o != n && prey(n, o) && G.rnd() < (1 - P(n).honour) * .11) { G.declare(n, o); return; } };
 const promisedWars = n => { for (const t of S().tre) for (const c of t.cl) if (G.live(c) && c.k == 'war' && c.from == n && !G.canWar(n, c.x) && G.rnd() < (.15 + P(n).honour * .6) * (.6 + G.tr(n, t.a == n ? t.b : t.a) / 120)) { G.declare(n, c.x, t.sec ? '' : ', as it had agreed'); return; } };
 // Others answer an attack by a on b.
-const react = (a, b) => {
-  for (const p of G.powers()) {
+const JOINERS = { small: 2, great: 3, powers: 10 }; // how many join at once after an attack on a small nation or a great power, and for how many great powers the chances were made
+const react = (a, b) => { let left = G.isP(b) ? JOINERS.great : JOINERS.small; const few = Math.min(1, JOINERS.powers / G.powers().length);
+  for (const p of G.powers().sort((x, y) => G.op(x, a) - G.op(y, a))) { if (!left) break;
     if (p == me() || p == a || p == b || G.boss(p) || G.atWar(p, a) || G.allied(p, a) || G.canWar(p, a) || G.enemies(p).filter(G.isP).length) continue;
     const near = G.reach(a, p) || G.reach(p, b) ? 1 : .08 * (G.isP(b) || G.age() > 3 ? 1 : 0), hate = clamp(-G.op(p, a) / 60, 0, 1.3), friend = clamp(G.op(p, b) / 60, 0, 1), scared = clamp((S().ten - 32) / 50, 0, 1);
     const together = G.strength(p) * 1.1 + G.sum(G.enemies(a).map(e => G.strength(e))) + G.sum(G.openAllies(p, p).map(e => G.strength(e) * .4)), r = together / (G.side(a, p) + 1);
     const nape = G.nap(p, a) ? 1 - P(p).honour : 1;
-    if (r > .95 && G.rnd() < near * nape * scared * (.12 + hate * .5 + friend * .4)) G.declare(p, a, `, in answer to the attack on ${G.the(b)}`);
+    if (r > .95 && G.rnd() < few * near * nape * scared * (.12 + hate * .5 + friend * .4)) { left--; G.declare(p, a, `, in answer to the attack on ${G.the(b)}`); }
   }
 };
 // What a spy could report about the next target.
