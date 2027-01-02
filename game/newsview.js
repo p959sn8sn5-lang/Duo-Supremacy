@@ -3,6 +3,15 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 22, d: '1 January 2027', t: 'The command room', l: [
+    ['A new look for the whole game', 'Metal windows, a flag for every country, a card for every army and fleet, and a top bar with what counts.'],
+    ['Politics in one window', 'Your leader, the parties, the national spirits, and every law and budget together.'],
+    ['Research on one timeline', 'On a PC, right-click an invention to start it.'],
+    ['Windows for everything', 'Armies, battles, navy, air, economy, trade and letters each have their own. Flags stand on the map.'],
+    ['Factions and influence', 'Groups at home judge what you do. Win over other countries with a steady campaign.'],
+    ['The decision tree is a map now', 'Six ways to rule each have their own ground, with strips between them where one can turn into the other. Turn the wheel to zoom and drag to move.'],
+    ['Rest the mouse on anything', 'See what it is, what changes it and what it leads to.'],
+    ['New music', 'A full orchestra, one great theme through every age, and a heavier version of every nation’s own theme. Orders, alerts and battles sound the part too.']] },
   { n: 21, d: '1 January 2027', t: 'More powers, unknown lands and your rule', l: [
     ['More great powers', 'Dozens of new choices, from Kush and the Maya to the West African Union. New games only.'],
     ['Most of the world is dark', 'In a new ancient campaign your maps show only the lands your people have heard of. Send explorers, trade and write letters to open the rest. You can switch this off in the map filters.'],
