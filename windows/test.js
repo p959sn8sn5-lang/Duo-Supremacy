@@ -15,7 +15,7 @@ await a.g.evaluate(()=>{localStorage.setItem('duo-tales','off');localStorage.set
 await a.g.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.dataset.a=='begin');b.click()});await wait(2500);snap('2-map');
 ok('a game runs',await a.g.evaluate(()=>!!G.S&&document.getElementById('start').hidden));
 await until(()=>a.g.evaluate(()=>!document.querySelector('#dhint [data-dk=got]')||(document.querySelector('#dhint [data-dk=got]').click(),1)));await wait(300);
-ok('art is there without internet',await a.g.evaluate(async()=>(await fetch('art/modelart.js')).ok&&(await fetch('music/calm0a.js')).ok));
+ok('art is there without internet',await a.g.evaluate(async()=>(await fetch('art/modelart.js')).ok));
 const one=spawn(exe,[],{env:{...process.env,DUO_HOME:home}});let gone=false;one.on('exit',()=>gone=true);ok('a second start only shows the first window',await until(()=>gone,8000));
 await a.g.click('#dfull');await wait(1500);snap('3-full');ok('full screen',await a.g.evaluate(()=>!!document.fullscreenElement&&innerWidth==screen.width&&innerHeight==screen.height));
 await a.g.keyboard.press('F11');await wait(1200);ok('F11 leaves it',await a.g.evaluate(()=>!document.fullscreenElement&&innerHeight<screen.height));await a.g.keyboard.press('F11');await wait(1200);

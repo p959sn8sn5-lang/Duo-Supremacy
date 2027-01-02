@@ -1,13 +1,14 @@
 // Builds "Duo Supremacy.exe". Needs the .NET 8 SDK; works on Linux, Mac and Windows.   node build.js <web folder made by tools/pack.js> <icon png> [MB]
-// MB: largest size the program may get (default 64). Music that doesn't fit is fetched by the game the first time it is online.
+// MB: largest size the program may get (default 64). Sounds and music that don't fit are fetched by the game the first time it is online.
 const fs=require('fs'),p=require('path'),{execFileSync:x}=require('child_process'),here=__dirname,web=p.resolve(process.argv[2]),B=p.join(here,'build');fs.rmSync(B,{recursive:true,force:true});fs.mkdirSync(B);
 const zlib=require('zlib'),crc=zlib.crc32;
 // A plain zip with fixed dates, so the same game always gives the same program.
 const zip=(list,to)=>{const a=[],c=[];let at=0;for(const[n,d]of list){const z=zlib.deflateRawSync(d,{level:9}),h=Buffer.alloc(30),e=Buffer.alloc(46),N=Buffer.from(n);h.writeUInt32LE(0x04034b50);h.writeUInt16LE(20,4);h.writeUInt16LE(8,8);h.writeUInt16LE(33,12);h.writeUInt32LE(crc(d),14);h.writeUInt32LE(z.length,18);h.writeUInt32LE(d.length,22);h.writeUInt16LE(N.length,26);e.writeUInt32LE(0x02014b50);e.writeUInt16LE(20,4);h.copy(e,6,4,30);e.writeUInt32LE(at,42);a.push(h,N,z);c.push(e,N);at+=30+N.length+z.length}const C=Buffer.concat(c),E=Buffer.alloc(22);E.writeUInt32LE(0x06054b50);E.writeUInt16LE(list.length,8);E.writeUInt16LE(list.length,10);E.writeUInt32LE(C.length,12);E.writeUInt32LE(at,16);fs.writeFileSync(to,Buffer.concat([...a,C,E]));return at};
 const sw=fs.readFileSync(p.join(web,'sw.js'),'utf8'),v=sw.match(/'duo-([0-9a-f]{12})'/)[1],L=['index.html'];let size=zlib.deflateRawSync(fs.readFileSync(p.join(web,'index.html'))).length;const max=(+process.argv[4]||64)*1048576-9e5,left=[];
-for(const d of['art','music'])for(const f of fs.readdirSync(p.join(web,d)).sort()){const n=d+'/'+f,z=zlib.deflateRawSync(fs.readFileSync(p.join(web,n))).length;if(size+z>max){left.push(n);continue}size+=z;L.push(n)}
-if(left.some(f=>f.startsWith('art')))throw Error('the pictures do not fit');
-zip([['version.txt',Buffer.from(v+' '+Math.floor(Date.now()/1000))],...L.map(f=>[f,fs.readFileSync(p.join(web,f))])],p.join(B,'payload.zip'));
+const talk=f=>/^(say_|vox_)|fx\.js$/.test(f); // pictures first, then sounds and voices, then music
+for(const d of['art','music'])for(const f of fs.readdirSync(p.join(web,d)).sort((a,b)=>talk(a)-talk(b)||(a<b?-1:1))){const n=d+'/'+f,z=zlib.deflateRawSync(fs.readFileSync(p.join(web,n))).length;if(size+z>max){left.push(n);continue}size+=z;L.push(n)}
+if(left.some(f=>f.startsWith('art')&&!talk(p.basename(f))))throw Error('the pictures do not fit');
+zip([['version.txt',Buffer.from(v+' '+(fs.existsSync(p.join(web,'published.txt'))?fs.readFileSync(p.join(web,'published.txt'),'utf8').trim():Math.floor(Date.now()/1000)))],...L.map(f=>[f,fs.readFileSync(p.join(web,f))])],p.join(B,'payload.zip'));
 // WebView2's own files come from Microsoft's package.
 fs.writeFileSync(p.join(B,'lib.zip'),zlib.gzipSync(''));x('dotnet',['restore',here,'-v','q'],{stdio:'inherit'});
 const assets=JSON.parse(fs.readFileSync(p.join(here,'obj/project.assets.json'))),k=Object.keys(assets.libraries).find(a=>a.startsWith('Microsoft.Web.WebView2/')),dir=p.join(Object.keys(assets.packageFolders)[0],assets.libraries[k].path),find=(d,f)=>fs.readdirSync(d,{recursive:true}).map(String).filter(a=>p.basename(a)==f).map(a=>p.join(d,a));

@@ -7,6 +7,7 @@ const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two
     ['Map views on one key', 'Hold V and flick the mouse to change the map. There are two new ones, oil and danger.'],
     ['A second window', 'Put the map, a ledger or another page on your other monitor.'],
     ['Papers you sign', 'Treaties and declarations of war arrive as documents.'],
+    ['Less work for your PC', 'Flags, trucks and trains on the map no longer cost extra while you zoom.'],
     ['Sharp after zooming', 'The land is sharp about half a second after you turn the wheel.'],
     ['The cabinet room', 'Meet your ministers. Their faces show what they think.'],
   ] },

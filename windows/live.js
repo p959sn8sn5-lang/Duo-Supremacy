@@ -1,0 +1,6 @@
+// Fetches the game exactly as it is published, for build.js.   node live.js <folder>
+const fs=require('fs'),p=require('path'),c=require('crypto'),{execFileSync}=require('child_process'),to=p.resolve(process.argv[2]),site='https://p959sn8sn5-lang.github.io/Duo-Supremacy/';
+const get=u=>execFileSync('curl',['-sSfL','--retry','4',site+u],{maxBuffer:1e8});
+const sw=get('sw.js?t='+Date.now()).toString(),v=sw.match(/'duo-([0-9a-f]{12})'/)[1],L=[...sw.matchAll(/((?:art|music)\/[\w-]+\.js)\?v=([0-9a-f]{12})/g)].map(m=>[m[1],m[2]]);for(const d of['','art','music'])fs.mkdirSync(p.join(to,d),{recursive:true});
+fs.writeFileSync(p.join(to,'sw.js'),sw);const at=execFileSync('curl',['-sSfI',site+'sw.js']).toString().match(/last-modified: (.*)/i);fs.writeFileSync(p.join(to,'published.txt'),''+Math.floor(Date.parse(at[1])/1000));const page=get('index.html?v='+v);if(!page.toString().includes('"'+v+'"'))throw Error('page and version differ, try again in a minute');fs.writeFileSync(p.join(to,'index.html'),page);
+for(const[f,h]of L){const b=get(f+'?v='+h);if(c.createHash('sha256').update(b).digest('hex').slice(0,12)!=h)throw Error(f+' is not whole');fs.writeFileSync(p.join(to,f),b)}console.log('live version',v,L.length,'files');
