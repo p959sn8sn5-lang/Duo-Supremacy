@@ -6,19 +6,21 @@ jobs:
   measure:
     runs-on: windows-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { size: [1920x1080] } }
+    strategy: { fail-fast: false, matrix: { size: [1920x1080], game: [live, live-again, 1710e1a3fb] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: node tools/pack.js game
+      # live = the published game; otherwise an older version of it, measured on the same kind of machine for comparison.
+      - shell: bash
+        run: |
+          case "${{ matrix.game }}" in live*) node windows/live.js web;; *) git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/${{ matrix.game }} -q .sha); mkdir ../o; git archive FETCH_HEAD | tar x -C ../o; cp -r node_modules ../o/; (cd ../o; node tools/pack.js game); cp -r ../o/web web;; esac
+        env: { GH_TOKEN: '${{ github.token }}' }
       - run: node windows/build.js web
       - run: npm install --no-save playwright-core
       - shell: pwsh
         run: $s='${{ matrix.size }}'.Split('x'); Set-DisplayResolution -Width $s[0] -Height $s[1] -Force; Get-CimInstance Win32_VideoController | Select Name,CurrentHorizontalResolution,CurrentVerticalResolution; (Get-CimInstance Win32_Processor).Name
-        continue-on-error: true
-      - run: node windows/trace.js "windows/bin/Release/net48/Duo Supremacy.exe" "plain="
         continue-on-error: true
       - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "card="
         continue-on-error: true
