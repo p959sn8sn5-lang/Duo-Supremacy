@@ -3,7 +3,7 @@
 /* For other files, in any loading order (read VOICE.md first):
    (globalThis.WITS ||= []).push(W => {
      W.lines([/^(.+) opens an embassy/, ['+ They brought their own chairs.', '$1 opens an embassy. It is mostly a balcony.'], .5]);   // news. '+ ...' is put behind the plain text, anything else takes its place ($1 works). Last: how often, 1 is always
-     W.card('my_event', { a: ['A remark below the text.'], t: 'Another title', b: 'Another text', o: ['Another first answer', , 'Another third'] });     // questions, by event id, or by kind with an @ in front (@attacked, @offer, @year). All parts can be left out
+     W.card('my_event', { a: ['A remark below the text.'], t: 'Another title', b: 'Another text', o: { 0: 'Another first answer', 2: 'Another third' } });     // questions, by event id, or by kind with an @ in front (@attacked, @offer, @year). o: by the number of the answer, or for a kind by what its button does ('ok:gen'), because other files add buttons of their own. All parts can be left out
      W.head(/^New government/, ['A remark.']);                       // messages without an id, by their title
      W.table(BUILD, 'd', { fort: '+ Concrete, mostly.' });           // a list of things with a text each. Without a field (null) the list itself holds the texts
      W.hints({ Stability: 'A remark.' }); W.advice({ front: ['A remark.'] });   // hints by their title, the advisor by the name in G.advice
@@ -24,7 +24,8 @@ const txt = (x, a, h) => { const v = Array.isArray(x) ? x[h % x.length] : x; ret
 const card = (e, r) => { if (!mode || !e || !Array.isArray(r)) return r; try {
   const ev = e.k == 'event', c = C[ev ? e.id : '@' + e.k], h = hash((ev ? e.id : e.k) + JSON.stringify(e.c || e.title || e.n || e.y || '') + Math.floor((G.S ? G.S.day : 0) / 30)), o = r.slice(), args = [ev ? e.c : e, e];
   if (c) { if (ev && (String(r[3]).match(/data-a="event:/g) || []).length < 2) return r; if (c.ok && !c.ok(e, r)) return r; if (c.t) o[0] = txt(c.t, args, h) || o[0]; if (c.b && ev) { const b = txt(c.b, args, h); if (b) o[1] = `<p>${b}</p>`; } for (const [a, b] of c.r || []) for (const i of [0, 1, 3]) if (typeof o[i] == 'string') o[i] = swap(o[i], a, b);
-    if (c.o) { if (Array.isArray(o[2]) && o[2].length) o[2] = o[2].map((x, i) => { const t = txt(c.o[i], args, h); return t ? [t, ...x.slice(1)] : x; }); else if (ev && o[3]) { let i = -1; o[3] = o[3].replace(/<div>([^<]+)<small>/g, (m, t) => { i++; const n = c.o[i]; return n ? `<div>${txt(n, args, h)}<small>` : m; }); } }
+    if (c.o && !ev && Array.isArray(o[2])) o[2] = o[2].map(x => { const t = Array.isArray(x) && Object.hasOwn(c.o, x[1]) && txt(c.o[x[1]], args, h); return t ? [t, ...x.slice(1)] : x; });
+    if (c.o && ev && o[3]) o[3] = o[3].replace(/(data-a="event:(\d+)"[^>]*>\s*<div>)([^<]+)(?=<small>)/g, (m, a, i, t) => c.o[i] ? a + txt(c.o[i], args, h) : m);
     if (c.a && e.k != 'summit') o[3] = note(txt(c.a, args, h)) + (o[3] || ''); return o; }
   if (e.k == 'news' && !quiet(r[0] + ' ' + plain(r[1]))) { const t = plain(r[0]); for (const [re, v] of H) if (re.test(t)) { o[3] = note(txt(v, [e], h)) + (o[3] || ''); return o; } }
 } catch (x) { console.error('voice', x); } return r; };

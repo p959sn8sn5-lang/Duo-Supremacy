@@ -6,7 +6,7 @@ G.mail = (() => {
 const S = () => G.S, me = () => G.S.me, { the, The } = G;
 const WAIT = { 30: 120, 7: 60, 1: 25 }, SHORT = 10; // days a small matter may wait, and days for one that would go stale
 // 0: stop now. 1: within ten days. 2: with the next batch.
-const NOW = /^(attacked|call|crisis|conf|victory|due|warn|summit|lead|canbuild|labidle)$/, SOON = { summon: 1 }, SOONEV = /^(il_\w+|plea|gplea|truce|rv_demand|rv_league|rv_join|alt_pact|ally|mguard|mvote|gp_new|nc_new)$/, NOWEV = /^(cb_|ms_|sy_|wv_|sz_|qt_|wy_|nk_|sx_(?:base|raid)|od_(?!aid|friend)|cw_(?!out))/;
+const NOW = /^(attacked|call|crisis|conf|victory|due|warn|summit|lead|canbuild|labidle)$/, SOON = { summon: 1 }, SOONEV = /^(il_\w+|plea|gplea|truce|rv_demand|rv_league|rv_join|alt_pact|ally|mguard|mvote|gp_new|nc_new)$/, NOWEV = /^(lx_|cb_|ms_|sy_|wv_|sz_|qt_|wy_|nk_|sx_(?:base|raid)|od_(?!aid|friend)|cw_(?!out))/;
 const rank = e => e.now ? 0 : e.late ? 2 : NOW.test(e.k) ? 0 : e.k == 'news' ? e.art || e.bad || e.pc ? 0 : 2 : e.k == 'event' ? NOWEV.test(e.id) ? 0 : SOONEV.test(e.id) ? 1 : 2 : e.k == 'offer' ? e.d.cl.some(c => c.k == 'peace') ? 0 : 1 : e.k == 'spy' ? e.w == 'got' || e.w == 'lost' ? 1 : 2 : SOON[e.k] || 2;
 // An offer or a question can be out of date by the time it is read.
 const fresh = e => e.k == 'offer' ? G.alive(e.d.a) && !G.boss(e.d.a) && (G.atWar(e.d.a, me()) == e.d.cl.some(c => c.k == 'peace')) && G.ai.judge(e.d.a, e.d).score >= 0 && e.d.cl.every(c => c.k != 'vote' || G.sm.find(c.x)) : e.k == 'event' ? G.hi.eventOk(e) && (e.id != 'mvote' || !!(S().sm.mo && !S().sm.open)) : e.k == 'summon' ? !!(S().sm.mo && !S().sm.open) : true;

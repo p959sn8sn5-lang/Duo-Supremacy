@@ -1,6 +1,6 @@
 // Reserves, scouts and walking out of a siege on screen. Rules: patrol.js. Loads after siegeview.js and rearview.js, before armywin.js.
 'use strict';
-globalThis.PTV = (() => {
+globalThis.PTRV = (() => {
 const F = G.rsv, C = G.sct, W = G.wlk, K = PATROL, S = () => G.S, me = () => G.S.me, { rn, RM, nm, the, The } = G, many = (n, w, p) => `${n} ${n == 1 ? w : p || w + 's'}`, pc = v => Math.round(v * 100) + '%'; let U = null;
 const region = id => { const n = me(), R = S().r[id], u = R.st[n]; let h = ''; if (u && G.ground(u) && !S().bat[id] && G.access(n, R.c)) { const o = F.out().find(o => o.f == id); h += F.home(id) ? `${o ? `<p class="sm">The reserve from here is in ${rn(o.to)} and comes back when it is quiet.</p>` : ''}<div class="btns">${U.btn('End reserve', 'rsoff:' + id, 'flat')}</div>` : F.why(id) == '' ? `<div class="btns">${U.btn('Reserve', 'rsmark:' + id, 'flat')}</div>` : ''; }
   const y = C.why(id); if (y != 'no') { const p = C.on(id), s = (S().sct || { s: {} }).s[id]; h += p ? `<p class="sm">A patrol is over there. It is back by ${G.dateText(p.e)}.</p>` : y && !/guard/.test(y) ? '' : `<div class="btns">${U.btn('Send scouts', 'scgo:' + id, 'flat', y)}</div>${y ? `<p class="sm dim">${y}.</p>` : ''}`; if (s > S().day) h += `<p class="sm dim">Your scouts know this land until ${G.dateText(s)}.</p>`; } return h; };

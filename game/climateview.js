@@ -39,3 +39,5 @@ const screens = u => { U = u; const { V, A, go, render, say, save } = u, done = 
 if (globalThis.FEATS) Object.assign(FEATS, { cl_clean: { g: 'pol', t: 'You can see the stars again', d: 'Run your whole country on clean energy.', ok: () => !!S().cl && !!S().cl.n[me()] && C.P(me()).g >= .995, p: () => [S().cl && S().cl.n[me()] ? Math.max(0, Math.round(C.P(me()).g * 100)) : 0, 100] }, cl_dry: { g: 'pol', t: 'Not one wet sock', d: 'Keep every low coast dry while the sea is 60 cm higher.', ok: () => !!S().cl && C.X().s >= .6 && C.coast(me()) > .2 && !C.wet(me()).length } });
 return { screens, tone, leg, page, entry };
 })();
+
+addEventListener('load', () => { if (globalThis.CMD && CMD.about) CMD.about.push([/^climate$/, () => CMD.h('Climate', 'How warm the world is, how high the sea stands, and what you can do about it.')]); });

@@ -28,7 +28,7 @@ const shut = p => { if (!alive(p.s) || !alive(p.b)) return 'gone'; if (p.d > S()
 const gas = n => Math.min(1, own(n) + pipes(n).filter(p => !shut(p)).length * K.pipe + (cy() >= K.ship[0] && !G.enemies(n).some(isP) ? K.ship[1] * (1 + Math.min(1, (cy() - K.ship[0]) / 30)) : 0));
 // Share of each source that stands still right now.
 const idle = n => { const m = W(n).m, u = G.ri.has(n, 'uran') || cy() >= 2100; return [0, Math.max(0, m[1] - gas(n)), u ? 0 : m[2] * (1 - K.uran), Math.max(0, m[3] - K.sunMax(cy()))]; };
-const dark = n => live() && isP(n) ? clamp(sum(idle(n)) - .02, 0, 1) : 0;
+const dark = n => live() && isP(n) ? clamp(sum(idle(n)) - .02 + (G.lx ? G.lx.out(n) : 0), 0, 1) : 0;
 const eco = n => live() && isP(n) ? sum(W(n).m.map((v, i) => v * K.grow[i])) - dark(n) * K.dark : 0, calm = n => live() && isP(n) ? sum(W(n).m.map((v, i) => v * K.calm[i])) * (cy() > 1965 ? 1 : .3) - dark(n) * K.darkCalm : 0;
 const may = (n, i) => cy() < K.since[i] ? `From about ${K.since[i]}` : i == 2 && !G.te.has(n, 'atom') ? 'Invent nuclear power first' : '';
 const wise = n => { const m = W(n).m, s = [.05, 0, 0, 0], g = gas(n) - m[1], d = dark(n); if (!may(n, 1)) s[1] = g > .03 ? .6 : -1; if (!may(n, 2)) s[2] = (G.ri.has(n, 'uran') ? .5 : -.5) - m[2] * .9; if (!may(n, 3)) s[3] = (K.sunMax(cy()) - m[3] > .03 ? .25 + clamp((cy() - 2000) / 80, 0, .6) : -1); if (d > .02 && m[1] > gas(n)) s[1] = -1; const b = s.indexOf(Math.max(...s)); return m[b] > .97 ? -1 : d < .01 && b == 0 ? -1 : b; };

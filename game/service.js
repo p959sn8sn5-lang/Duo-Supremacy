@@ -14,7 +14,7 @@ globalThis.HOMEY = { stay: .25, edge: .5, cost: .25, back: 10, mood: 3 }; // who
 // ---------- shells ----------
 G.amo = (() => { const K = SHELLS, X = () => S().amo ||= { a: {}, c: {}, u: {} }, eat = u => u[0] * K.eat[0] + u[1] * K.eat[1] + u[2] * K.eat[2] + u[3] * K.eat[3];
 let size = {}, fit = {}, key = '', recount = 0; // kept from the last morning
-const count = () => { const o = {}; for (const r of MAP.R) { const st = R(r.id).st; for (const n in st) o[n] = (o[n] || 0) + eat(st[n]); } for (const m of S().mv) o[m.n] = (o[m.n] || 0) + eat(m.u); return o; };
+const count = () => { const o = {}; for (const r of MAP.R) { const st = R(r.id).st; for (const n in st) o[n] = (o[n] || 0) + eat(st[n]); } for (const m of S().mv) o[m.n] = (o[m.n] || 0) + eat(m.u); for (const id in S().bat) for (const a of S().bat[id].att) o[a.n] = (o[a.n] || 0) + eat(a.u); return o; };
 let sized = ''; const fresh = () => { const k = S().seed0 + S().me + day(); if (key == k) return; key = k; const z = S().seed0 + S().me + Math.floor(day() / 5); if (sized != z || !recount) { sized = z; recount = 1; size = count(); } fit = {}; const x = X(); for (const n of powers()) { if (x.a[n] == null) x.a[n] = a0(n); fit[n] = clamp(days(n) / K.thin, 0, 1); } };
 const need = n => Math.max(6, (size[n] || 0) * K.part), a0 = n => need(n) * K.start, days = n => (X().a[n] || 0) / need(n);
 // By itself it keeps a normal store, and works flat out when a war empties it.

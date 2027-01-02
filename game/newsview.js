@@ -3,6 +3,19 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 33, d: '2 January 2027', t: 'Living seas and a world that reacts', l: [
+    ['The sea has moods', 'Waves in a storm, calm water in the sun, and ice in the far north that comes and goes with the seasons.'],
+    ['The world reacts to you', 'Small signs on the map show how each country feels about you: a cheering crowd, your flag, or your statue under a sheet.'],
+    ['Why can’t I do that?', 'Point at a gray button and it says what is missing and where to get it.'],
+    ['Descriptions that stay open', 'Tap Alt and the description stays. Point at an underlined word in it to open that one too.'],
+    ['Ten at a time', 'Shift and a click orders ten, Ctrl and a click orders all you can. One Take back undoes it.'],
+    ['Arrows drawn by hand', 'Your battle plans look as if a general drew them on the map.'],
+    ['A slow look at your world', 'Pause and leave the mouse alone for two minutes, and the camera travels over your country. Settings, Video switches it off.'],
+    ['Spare parts', 'Tanks and planes wear out on long marches and in battle, and are repaired where they rest. It runs by itself. See it under The army at home.'],
+    ['Poor regions and open borders', 'Help the regions that fell behind, and decide border by border who and what may pass. Both are in The country at home.'],
+    ['Leaflets and power plants', 'Drop leaflets over enemy cities, or strike their power plants and answer for what follows.'],
+    ['Repaired', 'Reports from the front and the patents page open again, and world prizes are given out.'],
+  ] },
   { n: 32, d: '1 January 2027', t: 'Eight map styles and a cheat menu', l: [
     ['Pick how your map looks', 'Eight styles, in the bar above the small map, or in the map filter on the phone.'],
     ['Cheats', 'The key left of the 1 opens them, or the pause menu. Your campaign is kept under Rewind first, and a campaign with cheats earns no achievements.'],
