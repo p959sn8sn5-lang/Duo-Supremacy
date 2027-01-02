@@ -20,5 +20,3 @@ jobs:
         continue-on-error: true
       - run: node windows/trace.js "windows/bin/Release/net48/Duo Supremacy.exe" "plain="
         continue-on-error: true
-      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "plain=" "card="
-        continue-on-error: true
