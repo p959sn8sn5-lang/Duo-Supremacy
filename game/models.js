@@ -3,7 +3,7 @@
 // Hooks: mapview.js calls UM.on / armies / mover / fleet / sea, ui.js calls UM.unitPic / shipPic. Without this file the game uses plain shapes.
 'use strict';
 globalThis.UM = (() => {
-const ERA = ['36', '50', '2', '30', '99'], BASE = ['inf', 'tan', 'art', 'fig'], PAD = 6, K = 1 / 320, AT = {}, FROM = {}, src = k => [FROM[k].i, FROM[k].h]; // K turns "picture width" into a scale
+const ERA = ['36', '50', '2', '30', '99'], BASE = ['inf', 'tan', 'art', 'fig'], PAD = 6, K = 1 / 320, AT = {}, FROM = {}, src = k => { const i = FROM[k].i; if (big) { clearTimeout(i.w); i.w = setTimeout(() => { if (i.b) i.b = i.b.width = 0; }, 5000); } return [big ? i.b ||= full(i) : i, FROM[k].h]; }, /* unpacked while units are being painted, and for five seconds after */ big = matchMedia('(hover:hover) and (pointer:fine)').matches, full = i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return c; }; // K turns "picture width" into a scale
 // Strongest first: who stands in front of a mixed army.
 const RANK = ['hvy', 'wlk', 'tan', 'bom', 'las', 'mis', 'osf', 'sfi', 'fig', 'gsh', 'hel', 'gat', 'rdr', 'roc', 'art', 'sam', 'lig', 'tde', 'ifv', 'ugt', 'dro', 'swm', 'sco', 'aag', 'atg', 'rbt', 'mar', 'par', 'spf', 'mor', 'inf', 'eng', 'att', 'dog', 'sni'];
 const FORM = { 1: [[0, 0, 1]], 2: [[-.17, -.1, .84], [.11, .04, 1]], 3: [[-.24, -.09, .8], [.19, -.15, .8], [0, .05, 1]] };
@@ -29,7 +29,7 @@ const key = (t, e = era()) => age() < 5 ? oldKey(t, age()) : memo[t + e] ||= (()
 const SETS = new Map(), FULL = 12e6, gone = c => { c.width = c.height = 0; }; let area = 0, S1, S2; // FULL: 48 MB of painted pictures
 const room = now => { if (area < FULL) return true; if (now) { const l = [...SETS].filter(x => tick - x[1].used > 3).sort((a, b) => a[1].used - b[1].used); for (const [i, q] of l) { if (area < FULL * .85) break; area -= q.width * q.height; SETS.delete(i); gone(q); } } return area < FULL; };
 // The big picture files of an age that is over, or not here yet, are unpacked again if something asks for them.
-const spare = () => { const a = age(), t = performance.now(); if (a == 4 || !got(a < 5 ? 0 : 1936)) return; for (const n in SHEET) { const s = SHEET[n]; if (!s.ok || /oldart$/.test(n) == a < 5 || t - s.t < 12e4) continue; for (const k in AT) if (FROM[k].i == s.i) { delete AT[k]; delete FROM[k]; } for (const k in memo) delete memo[k]; s.i.src = ''; delete SHEET[n]; } };
+const spare = () => { const a = age(), t = performance.now(); if (a == 4 || !got(a < 5 ? 0 : 1936)) return; for (const n in SHEET) { const s = SHEET[n]; if (!s.ok || /oldart$/.test(n) == a < 5 || t - s.t < 12e4) continue; for (const k in AT) if (FROM[k].i == s.i) { delete AT[k]; delete FROM[k]; } for (const k in memo) delete memo[k]; s.i.src = ''; if (s.i.b) s.i.b = s.i.b.width = 0; delete SHEET[n]; } };
 let fresh = 0, tick = 0; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const paint = (k, col, now) => {
   const id = k + col; let c = SETS.get(id); if (c) return c.used = tick, c; if (!AT[k]) return miss(k), null; if (!now && ++fresh > (MV.moving ? 2 : 6)) { MV.dirty = true; return null; } // a few new ones per frame, so the map never stalls

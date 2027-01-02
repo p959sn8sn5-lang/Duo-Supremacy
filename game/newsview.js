@@ -4,6 +4,7 @@
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
   { n: 26, d: '1 January 2027', t: 'War at sea, trenches and new cities', l: [
+    ['Much smoother in the Windows game', 'The map no longer unpacks its pictures again for every frame. Dragging, zooming and opening windows should feel several times faster.'],
     ['War at sea', 'Plan a landing on one page and see what could go wrong. Send carriers on patrol, hunt submarines square by square, guard your convoys, and hop from island to island.'],
     ['Trenches, forts and hospitals', 'Order an army to dig in and watch trenches and bunkers grow on the map. Draw one line and your engineers fill it with forts. Great cities fall district by district.'],
     ['Plans and standing orders', 'Tell your armies what to do by themselves, prepare a war in peace, and see what your codebreakers read.'],

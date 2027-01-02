@@ -7,13 +7,17 @@
 globalThis.SET = (() => {
 const KEY = 'duo-set', $ = id => document.getElementById(id), root = document.documentElement;
 // q: sharpness of the map. fps: shortest time between two pictures while nobody touches the map. calm: less movement. hold: time waits while a page is read. say: how long messages stay. edge: mouse at the edge moves the map. wheel, glide: speeds.
-const STD = { q: 1, fps: 30, calm: 0, hold: 1, say: 1, edge: 0, wheel: 1, glide: 1 }, v = { ...STD }; try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in STD) if (o && typeof o[k] == 'number' && isFinite(o[k])) v[k] = Math.max(0, Math.min(60, o[k])); } catch {} if (!(v.q >= .4)) v.q = 1;
+const STD = { q: 1, fps: 30, calm: 0, hold: 1, say: 1, edge: 0, wheel: 1, glide: 1, fc: 0 }, v = { ...STD }; try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in STD) if (o && typeof o[k] == 'number' && isFinite(o[k])) v[k] = Math.max(0, Math.min(60, o[k])); } catch {} if (!(v.q >= .4)) v.q = 1;
 // "Less movement" answers for the system setting of the same kind, which every part of the game already asks for.
 if (globalThis.matchMedia) { const real = matchMedia.bind(globalThis); globalThis.matchMedia = s => { const m = real(s); if (!/reduced-motion/.test(s)) return m; return { media: s, get matches() { return !!v.calm || m.matches; }, addEventListener: (...a) => m.addEventListener(...a), removeEventListener: (...a) => m.removeEventListener(...a) }; }; }
 const look = () => root.classList.toggle('calm', !!v.calm); look();
 const put = (k, x) => { v[k] = +x; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} look(); if (k == 'q') MV.resize(); MV.dirty = true; };
 let U = null, tab = 'Video', box = null, L = [];
 const pc = () => root.classList.contains('pc'), game = () => G.S && $('start').hidden && !document.body.classList.contains('staged'), own = () => game() && !G.S.over;
+// What draws: the name of the graphics card, '' if the processor does it alone (then everything is slow). Asked once.
+let card = null; const drawn = () => { if (card != null) return card; card = ''; try { const g = document.createElement('canvas').getContext('webgl', { powerPreference: 'high-performance' }), i = g && g.getExtension('WEBGL_debug_renderer_info'), n = g ? String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : ''; if (n && !/swiftshader|basic render|llvmpipe|software/i.test(n)) card = (n.match(/^ANGLE \([^,]*, (.*?)(?: \(0x| Direct3D|,|\)$)/) || [0, n])[1]; const l = g && g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch {} return card; };
+// fc: the player chose the pictures a second. Until then a PC with a graphics card gets the smoothest.
+if (globalThis.document) addEventListener('load', () => setTimeout(() => { if (!v.fc && v.fps == 30 && pc() && drawn()) v.fps = 15; }, 1500));
 const pick = (k, o) => ({ o, get: () => v[k], put: x => put(k, x) }), inks = () => EZ.set;
 
 const LIST = () => [
@@ -22,7 +26,8 @@ const LIST = () => [
   { g: 'Video', t: 'Text size', d: () => pc() ? 'Makes the whole screen larger, buttons too.' : '', o: [[0, 'Normal'], [1, 'Large'], [2, 'Largest']], get: () => inks().t, put: x => EZ.put('t', x) },
   { g: 'Video', t: 'Map colors', d: 'Hard to tell some countries apart? Try the other colors.', o: [[0, 'Normal'], [1, 'Color-blind friendly']], get: () => inks().c, put: x => EZ.put('c', x) },
   { g: 'Video', t: 'Map sharpness', d: 'Lower is lighter work for the device. Try it if the map stutters.', ...pick('q', [[.5, 'Low'], [.72, 'Medium'], [1, 'High']]) },
-  { g: 'Video', t: 'Moving pictures', d: () => v.fps > 40 ? 'Half as many pictures a second. Saves battery, and troops march less smoothly.' : v.fps < 20 ? 'Twice as many pictures a second. Uses more battery.' : 'A good balance of smooth and light.', ...pick('fps', [[60, 'Save battery'], [30, 'Normal'], [15, 'Smoothest']]) },
+  { g: 'Video', t: 'Moving pictures', d: () => v.fps > 40 ? 'Half as many pictures a second. Saves battery, and troops march less smoothly.' : v.fps < 20 ? 'Twice as many pictures a second. Uses more battery.' : 'A good balance of smooth and light.', ...pick('fps', [[60, 'Save battery'], [30, 'Normal'], [15, 'Smoothest']]), put: x => { v.fc = 1; put('fps', x); } },
+  { g: 'Video', t: 'Graphics card', on: pc, d: () => drawn() ? 'The game draws with it.' : 'The game can’t use one right now, so the processor draws everything and it may stutter. Updating the graphics driver often helps. So does a lower Map sharpness.', html: () => '<b>' + (drawn() || 'None in use').replace(/[<&]/g, '') + '</b>' },
   { g: 'Video', t: 'Less movement', d: 'Screens change without sliding, the globe stands still, and the map stops where you let go. Battles on the map hold still after the next start.', get: () => v.calm, put: x => put('calm', x) },
   { g: 'Video', t: 'Show on the map', d: 'The same switches as under the map button.', wide: 1, on: () => U.LAY, html: () => `<div class="chips">${Object.entries(U.LAY).filter(([k]) => k != 'navy' || G.nv).map(([k, t]) => `<button data-lay="${k}" aria-pressed="${!!MV.lay[k]}" class="${MV.lay[k] ? 'on' : ''}">${t}</button>`).join('')}</div>` },
   // ---------- sound ----------

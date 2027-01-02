@@ -2,13 +2,13 @@
 // mapview.js calls LK.under (sea), LK.over (relief) and LK.names while it draws the land picture, so none of this costs anything while the map moves.
 'use strict';
 globalThis.LK = (() => {
-const A = globalThis.LAND_ART, pic = k => { const i = new Image(); i.onload = () => { i.ok = 1; n++; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('land')); }; i.src = A[k]; i.decode && i.decode().catch(() => {}); return i; };
-let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('rough') } : {}; const ok = k => IM[k] && IM[k].ok;
-let rough = null; const warm = () => { const c = document.createElement('canvas'); c.width = c.height = 8; const q = c.getContext('2d'); for (const k in IM) if (ok(k)) q.drawImage(IM[k], 0, 0, 8, 8); };
+const A = globalThis.LAND_ART, big = matchMedia('(hover:hover) and (pointer:fine)').matches, full = i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return c; }, pic = k => { const i = new Image(); i.onload = () => { i.ok = 1; n++; globalThis.MV && (MV.dirty = true); document.dispatchEvent(new Event('land')); }; i.src = A[k]; i.decode && i.decode().catch(() => {}); return i; };
+let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('rough') } : {}; const ok = k => IM[k] && IM[k].ok, pix = k => big ? IM[k].b ||= full(IM[k]) : IM[k]; // pix: on a PC, the picture unpacked once and kept
+let rough = null; const warm = () => { const c = document.createElement('canvas'); c.width = c.height = 8; const q = c.getContext('2d'); for (const k in IM) if (ok(k)) q.drawImage(pix(k), 0, 0, 8, 8); };
 // c: a canvas whose units are map units times 10. One call for each copy of the world that is in view.
-const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(IM.sea, 0, 0, MAP.W * 10 + 12, MAP.H * 10); };
+const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(pix('sea'), 0, 0, MAP.W * 10 + 12, MAP.H * 10); };
 const over = (c, PATH, px, k, seen, much = .8) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
-  if (ok('relief') && much) { c.globalAlpha = much; c.drawImage(IM.relief, 0, 0, MAP.W * 10, MAP.H * 10); }
+  if (ok('relief') && much) { c.globalAlpha = much; c.drawImage(pix('relief'), 0, 0, MAP.W * 10, MAP.H * 10); }
   if (ok('rough') && k > 1.1) { const all = new Path2D(); for (const id in PATH) if (!seen || seen(id)) all.addPath(PATH[id]); rough ||= c.createPattern(IM.rough, 'repeat'); rough.setTransform(new DOMMatrix().scale(1.15)); c.globalAlpha = Math.min(.5, (k - 1.1) * .5); c.fillStyle = rough; c.fill(all); }
   c.restore(); };
 
