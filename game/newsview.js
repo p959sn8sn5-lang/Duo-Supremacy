@@ -3,6 +3,10 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 44, d: '2 January 2027', t: 'Battlefields look real now', l: [
+    ['Real ground', 'Leafy trees, grass, snow, earth and roads, in every land and age.'],
+    ['Houses that break open', 'Brick, plaster, tiles and glass, and when they are hit you see their floors. The towns on the map got the new houses too.'],
+  ] },
   { n: 43, d: '2 January 2027', t: 'Less walking, less waiting', l: [
     ['Shorter marches', 'From 1936 on, long marches over land take up to a third less time.'],
     ['Less work for your computer', 'In quiet times the map is drawn half as often, and Nation and Research open faster the first time.'],
