@@ -48,14 +48,14 @@ const sd = () => S().we ??= S().seed >>> 0, hash = s => { let h = 2166136261 ^ s
 const yd = d => { const t = G.date(d), y = t.getUTCFullYear(); return [y, MD[t.getUTCMonth()] + t.getUTCDate()]; }, inside = (x, a, b) => a <= b ? x >= a && x <= b : x >= a || x <= b;
 // -1 mild, 0 normal, 1 hard. Winters are named after the autumn they start in. Four hard European winters are real ones.
 const part = id => RM[id].x < 1400 ? 'America' : RM[id].x < 2400 ? 'Europe' : 'Asia';
-const winter = (y, p) => p == 'Europe' && [1939, 1941, 1946, 1962].includes(y) ? 1 : (v => v < .25 ? -1 : v < .75 ? 0 : 1)(chance('w' + y + p));
+const winter = (y, p) => p == 'Europe' && [1939, 1941, 1946, 1962].includes(y) ? 1 : (v => v < .25 ? -1 : v < .75 ? 0 : 1)(chance('w' + y + p) - (G.cl ? G.cl.mild() : 0));
 const calc = (id, d) => {
   const C = CAL[id]; if (!C) return ''; const [y, x] = yd(d), v = winter(x > 182 ? y : y - 1, part(id)), jit = Math.round(chance('j' + y + C.z) * 12 - 6), fix = n => (n + 364) % 365 + 1;
-  for (const [k, a, b] of C.q) { const cold = W[k].cold && id != 'AND', s = cold ? v * 10 : jit; if (!inside(x, fix(cold ? a - s : a + s), fix(cold ? b + s : b + s))) continue; if (cold && k == 'snow') { const mid = inside(x, 355, 50); if (v > 0 && mid && C.z < 7) return 'deep'; if (v < 0 && C.z == 8) return 'rain'; } return v > 0 && k == 'rain' && inside(x, 5, 40) ? 'snow' : k; }
+  for (const [k, a, b] of C.q) { const cold = W[k].cold && id != 'AND', s = cold ? v * 10 : jit, hx = W[k].hot && G.cl ? G.cl.longer() : 0; if (!inside(x, fix(cold ? a - s : a + s - hx), fix(b + s + hx))) continue; if (cold && k == 'snow') { const mid = inside(x, 355, 50); if (v > 0 && mid && C.z < 7) return 'deep'; if (v < 0 && C.z == 8) return 'rain'; } return v > 0 && k == 'rain' && inside(x, 5, 40) ? 'snow' : k; }
   return '';
 };
-const calcSea = (z, d) => { const q = SEA[z]; if (!q) return ''; const o = hash('o' + z) % 10, b = Math.floor((d + o) / 10), x = yd(b * 10 - o)[1]; return chance(z + b) < (inside(x, q[0], q[1]) ? q[2] : .06) ? 'storm' : ''; };
-let shift = null, memo = {}; const today = () => shift ?? S().day, tab = d => { const k = sd() + "|" + d; return memo[d] && memo[d].k == k ? memo[d] : (Object.keys(memo).length > 500 && (memo = {}), memo[d] = { k, t: {} }); };
+const calcSea = (z, d) => { const q = SEA[z]; if (!q) return ''; const o = hash('o' + z) % 10, b = Math.floor((d + o) / 10), x = yd(b * 10 - o)[1]; return chance(z + b) < (inside(x, q[0], q[1]) ? q[2] : .06) * (G.cl ? G.cl.stormy() : 1) ? 'storm' : ''; };
+let shift = null, memo = {}; const today = () => shift ?? S().day, tab = d => { const k = sd() + "|" + d + (G.cl ? G.cl.stamp() : ""); return memo[d] && memo[d].k == k ? memo[d] : (Object.keys(memo).length > 500 && (memo = {}), memo[d] = { k, t: {} }); };
 const kind = (id, d = today()) => { const t = tab(d).t; return t[id] ??= id[0] == '~' ? calcSea(id.slice(1), d) : calc(id, d); }, sea = (z, d) => kind('~' + z, d); // seas carry a ~, because BAL is both a sea and a region
 // Ask anything as if it were another day.
 const on = (d, f) => { const s = shift; shift = d; try { return f(); } finally { shift = s; } };

@@ -3,6 +3,15 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 20, d: '1 January 2027', t: 'A bigger, stranger world', l: [
+    ['A changing climate', 'Smoke warms the world, seas rise and summits argue over who pays. Clean energy and sea walls help.'],
+    ['Outbreaks, voyages and ruins', 'A sickness can travel along borders. Send ships past the edge of the map, and dig up what fallen countries left behind.'],
+    ['The future knocks', 'Race for the poles and the sea floor, clear space junk, and answer robots who ask for rights.'],
+    ['Heirlooms', 'Keep one treasure from a finished campaign and take it into the next.'],
+    ['Trade roads and treasures', 'Silk and spices, later uranium and lithium. Build a great road and earn tolls. Look under Nation, Economy.'],
+    ['Patents and smugglers', 'Be first with an invention and sell it, share it or guard it. High taxes feed smugglers.'],
+    ['Visitors and forests', 'Ruins and beaches bring visitors. Forests give wood now or safety later.'],
+    ['More about your people', 'Count them, choose what children learn, and mind the grey flower on your desk.']] },
   { n: 19, d: '1 January 2027', t: 'A living, changing map', l: [
     ['Change how the map looks', 'Four map styles: command map, old parchment, war room table and satellite photo. Color the world by friendship, wealth or age. Look under the map filters.'],
     ['Day, night and the seasons', 'Daylight sweeps across the map and the cities light up behind it. Snow creeps south in winter. Switch either one off under the map filters.'],
