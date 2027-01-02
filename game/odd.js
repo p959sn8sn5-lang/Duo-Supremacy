@@ -10,7 +10,7 @@ const { N, RM, rnd, pick, clamp, sum, isP, the, The, rn, regs, powers, alive, bo
    gap: fewest days between two strange things. mine: fewest days between two disasters in the player's country. */
 const RATE = { real: { nat: .2, big: .004, odd: .011, gap: 1000, mine: 330 }, mixed: { nat: .2, big: .005, odd: .011, gap: 1000, mine: 330 }, wild: { nat: .26, big: .008, odd: .032, gap: 380, mine: 240 } };
 const MODE = { none: ['None', 'No disasters and no surprises.'], nature: ['Natural only', 'Storms, earthquakes, floods and the like. Nothing strange.'], all: ['Everything', 'Disasters, and now and then something nobody can explain.'] };
-const mood = () => G.alt ? G.alt.mood() : 'mixed', rate = () => RATE[mood()] || RATE.mixed, mode = () => MODE[O().set] ? O().set : mood() == 'real' ? 'nature' : 'all';
+const mood = () => G.alt ? G.alt.mood() : 'mixed', rate = () => { const r = RATE[mood()] || RATE.mixed, f = G.gs ? G.gs.x('odd') : 1; return f == 1 ? r : { nat: r.nat * f, big: r.big * f, odd: r.odd * f, gap: r.gap / f, mine: r.mine / f }; }, mode = () => MODE[O().set] ? O().set : mood() == 'real' ? 'nature' : 'all';
 const fill = s => { if (!s.od) s.od = { set: null, m: [], t: [], rb: [], seen: {}, log: [], odd: s.day, mine: s.day - 120, aid: s.day, x: null, inv: null, b: null }; if (s.od.x) put(s); return s; };
 const put = s => Object.defineProperty(s.n, X, { value: s.od.x, enumerable: false, configurable: true, writable: true });
 

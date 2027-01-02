@@ -175,7 +175,7 @@ const world = () => {
   if (yr() > 1946) for (const a of G.powers()) for (const b of G.powers()) if (a != b) { const k = N(a).base, v = k[b] || 0, want = POL.aff(gov(a), gov(b)) * 2.2 - (G.reach(a, b) ? 6 : 0); k[b] = v + clamp(want - v, -.45, .25); }
   // new ambitions, so that history does not stop when the plans of 1936 run out
   if (yr() > 1944) for (const n of others(me())) {
-    if (G.boss(n)) continue; const k = N(n); for (const a of k.aims) if (a.auto && yr() > a.y + 3) a.off = true; if (k.aims.some(a => !a.off && G.alive(a.x)) || !G.atPeace(n)) continue; const B = POWERS[n].bold * (gov(n) == 'dem' ? .35 : 1.1); if (G.rnd() > .03 * B) continue;
+    if (G.boss(n)) continue; const k = N(n); for (const a of k.aims) if (a.auto && yr() > a.y + 3) a.off = true; if (k.aims.some(a => !a.off && G.alive(a.x)) || !G.atPeace(n)) continue; const B = POWERS[n].bold * (gov(n) == 'dem' ? .35 : 1.1); if (G.rnd() > .03 * B * (G.gs ? G.gs.heat() : 1)) continue;
     const l = Object.keys(s.n).filter(x => x != n && G.alive(x) && !G.allied(n, x) && !G.boss(x) && POL.near(n, x) && (G.isP(x) ? G.op(n, x) < -20 && G.strength(n) > G.strength(x) * .9 && (!plus(x, 'shield') || G.rnd() < .25) : gov(x) != gov(n) && !G.sm.rule('guard', x))); if (l.length) k.aims.push({ x: G.pick(l), y: yr() + .4 + G.rnd() * 1.6, w: .5, how: 'war', off: false, auto: 1 }); }
   // quarrels between great powers, which can end in war
   if (yr() > 1948 && G.rnd() < .028) {

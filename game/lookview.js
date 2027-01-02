@@ -7,8 +7,8 @@ let n = 0; const IM = A ? { relief: pic('relief'), sea: pic('sea'), rough: pic('
 let rough = null; const warm = () => { const c = document.createElement('canvas'); c.width = c.height = 8; const q = c.getContext('2d'); for (const k in IM) if (ok(k)) q.drawImage(IM[k], 0, 0, 8, 8); };
 // c: a canvas whose units are map units times 10. One call for each copy of the world that is in view.
 const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(IM.sea, 0, 0, MAP.W * 10 + 12, MAP.H * 10); };
-const over = (c, PATH, px, k, seen) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
-  if (ok('relief')) { c.globalAlpha = .8; c.drawImage(IM.relief, 0, 0, MAP.W * 10, MAP.H * 10); }
+const over = (c, PATH, px, k, seen, much = .8) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
+  if (ok('relief') && much) { c.globalAlpha = much; c.drawImage(IM.relief, 0, 0, MAP.W * 10, MAP.H * 10); }
   if (ok('rough') && k > 1.1) { const all = new Path2D(); for (const id in PATH) if (!seen || seen(id)) all.addPath(PATH[id]); rough ||= c.createPattern(IM.rough, 'repeat'); rough.setTransform(new DOMMatrix().scale(1.15)); c.globalAlpha = Math.min(.5, (k - 1.1) * .5); c.fillStyle = rough; c.fill(all); }
   c.restore(); };
 
@@ -26,7 +26,7 @@ const step = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 const names = (c, PATH, sx, sy, k, W, H, mg) => { if (!grid) makeGrid(PATH); small.clear(); const near = step(k, 1.35, 1.65), fade = .5 + (Math.max(0, .3 - Math.max(0, k - 1.5) * .22) - .5) * near, cap = 38 + 8 * near; if (fade < .02) return; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const main = {};
   for (const [o, ids] of lands().sort((a, b) => b[1].length - a[1].length)) { const t = (G.nm(o) || '').toUpperCase(), p = t && place(ids, t.length); if (!p) continue; const px = Math.min(cap, p[3] * k), first = !main[o]; main[o] = 1; if (first && px < 9.5) small.add(o); const f = fade * (first ? step(px, 8.5, 10.5) : step(px, 13.5, 16.5)) * (ids.length < 2 ? 1 - near : 1) * (1 - step(px * t.length, W * 1.4, W * 1.6)); if (f < .01) continue; const x = sx(p[0]), y = sy(p[1]), w = px * t.length * .8 / 2; if (x < -mg - w || x > W + mg + w || y < -mg - 60 || y > H + mg + 60) continue;
     c.save(); c.translate(x, y); c.rotate(p[2]); c.font = `700 ${px.toFixed(1)}px "Barlow Condensed",sans-serif`; const ws = [...t].map(q => c.measureText(q).width), gap = px * .3, tot = ws.reduce((a, b) => a + b, 0) + gap * (t.length - 1); let u = -tot / 2; const at = []; for (const q of ws) { at.push(u + q / 2); u += q + gap; }
-    c.globalAlpha = f; c.strokeStyle = '#05090d'; c.lineWidth = Math.max(2, px * .13); [...t].forEach((q, i) => c.strokeText(q, at[i], 0)); c.globalAlpha = Math.min(1, f * 1.6); c.fillStyle = '#f6efdf'; [...t].forEach((q, i) => c.fillText(q, at[i], 0)); c.restore(); }
+    c.globalAlpha = f; const ink = globalThis.MS && !MS.plain && MS.ink; c.strokeStyle = ink ? ink[1] : '#05090d'; c.lineWidth = Math.max(2, px * .13); [...t].forEach((q, i) => c.strokeText(q, at[i], 0)); c.globalAlpha = Math.min(1, f * 1.6); c.fillStyle = ink ? ink[0] : '#f6efdf'; [...t].forEach((q, i) => c.fillText(q, at[i], 0)); c.restore(); }
 };
 // Is this place on the map under a button or a bar? Names stay clear of them. Looked up twice a second at most.
 let rects = [], rt = 0; const hid = b => { const t = performance.now(); if (t - rt > 500) { rt = t; rects = [...document.querySelectorAll('#clock,#res,#zoom button,#bats:not([hidden]),#toasts div')].map(e => e.getBoundingClientRect()).filter(r => r.width); } return rects.some(r => b.l < r.right && b.l + b.w > r.left && b.t < r.bottom && b.t + b.h > r.top); };

@@ -7,7 +7,7 @@ const cfg = JSON.parse(fs.readFileSync(p.join(root, 'capacitor.config.json'), 'u
 const read = f => fs.readFileSync(p.join(game, f), 'utf8'), stop = m => { console.error('STOPPED: ' + m); process.exit(1); };
 // Folders whose files stay on their own and are fetched when they are needed. On the phone they are kept for offline, in this order.
 const LATER = ['art', 'music']; // Pictures first, then music, then extra sounds, then voices.
-const RANK = f => /^art\/(vox|say)_/.test(f) ? 3 : /^art\/(placesfx|themefx)\./.test(f) ? 2 : f.startsWith('music/') ? 1 : 0;
+const RANK = f => /^art\/(vox|say)_/.test(f) ? 3 : /^art\/(placesfx|themefx)\./.test(f) ? 2 : f.startsWith('music/') ? 1 : f == 'art/satart.js' ? .5 : 0; // satart: only for the satellite map
 let h = read('index.html'); const h0 = h;
 
 // 1. Fonts go inside the file, so nothing is fetched from the internet.

@@ -43,7 +43,7 @@ let pn = null; const pals = n => pn ? pn[n] ||= G.nv.pals(n) : G.nv.pals(n);
 const danger0 = (n, z) => { const V = G.nv, es = enemies(n).filter(isP); let v;
   if (es.length) { const fr = [n, ...pals(n)], r = sum(es.map(e => V.at(e, z, 'raid'))), h = sum(fr.map(p => V.at(p, z, 'hunt'))), g = sum(es.map(e => V.at(e, z))), d = sum(fr.map(p => V.at(p, z))); v = r / (r + h * 1.1 + 1.5) * .8 + Math.max(0, (g - d) / (g + d + 1)) * .75; }
   else { const r = sum(C.fight.map(p => V.at(p, z, 'raid'))); v = r / (r + 4) * .22; }
-  return clamp(v * (1 - Math.min(.6, isP(n) ? G.te.eff(n, 'trade') || 0 : 0)) + (G.pr ? G.pr.sea(n, z) : 0), 0, .95); };
+  return clamp(v * (1 - Math.min(.6, isP(n) ? G.te.eff(n, 'trade') || 0 : 0)) + (G.sg ? G.sg.block(n, z) : 0) + (G.pr ? G.pr.sea(n, z) : 0), 0, .95); };
 // Best way in from every sea: [share that arrives, next sea on the way]
 const ways = (n, seas) => { const D = {}, open = []; for (const z of seas) { D[z] = [1 - danger(n, z) * .5, null]; open.push(z); } const done = new Set();
   while (open.length) { let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]][0] > D[open[k]][0]) k = i; const a = open.splice(k, 1)[0]; if (done.has(a)) continue; done.add(a);

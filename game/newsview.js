@@ -3,6 +3,22 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 19, d: '1 January 2027', t: 'A living, changing map', l: [
+    ['Change how the map looks', 'Four map styles: command map, old parchment, war room table and satellite photo. Color the world by friendship, wealth or age. Look under the map filters.'],
+    ['Day, night and the seasons', 'Daylight sweeps across the map and the cities light up behind it. Snow creeps south in winter. Switch either one off under the map filters.'],
+    ['Wild things', 'Herds roam the land, whales the sea and cranes the sky. Zoom in to find them.'],
+    ['The whole world in your hand', 'Keep zooming out and the map becomes a globe. Turn it, and tap a place to fly there.'],
+    ['Watch the battle up close', 'Open a battle and choose Watch up close, or keep zooming in on it.'],
+    ['True stories', 'Every new campaign opens with a true story from its era. Read them again under All pages, True stories.'],
+    ['Lighter on your device', 'The game uses less memory, and long campaigns take half the room.']] },
+  { n: 18, d: '1 January 2027', t: 'War has many faces', l: [
+    ['Sieges, blockades and rivers', 'Starve a city out or offer terms, ring ports with warships, lay minefields and blow bridges. Look under Sieges and blockades.'],
+    ['Tricks of war', 'Burn your land and retreat, hunt a beaten army, keep captured tanks, and place dummy armies.'],
+    ['Nerve, secrets and promises', 'Test a neighbor at the border, pay for one hidden project, and agree on rules of war, or break them.'],
+    ['Friends in need', 'Send tanks and planes to a friend at war, welcome volunteers and leaders in exile, and fight under one plan.'],
+    ['After the war', 'Exchange prisoners, build memorials on old battlefields and hold a victory parade.'],
+    ['Aces and special missions', 'Star pilots rise and fall, and small teams open forts or sink ships in port.'],
+    ['Play by your rules', 'Choose which ways to win count, change the game settings, and play on after the end.']] },
   { n: 17, d: '1 January 2027', t: 'Money makes the world go round', l: [
     ['Your economy', 'See what every country makes in a year. Set taxes, army, schools, health, welfare and police, and mind your debt. Your finance minister runs it until you move a slider. Open it under Nation.'],
     ['Big business', 'Giant companies grow in every nation and open branches abroad. Support them, tax them or break them up, under Nation, Economy.'],

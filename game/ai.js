@@ -142,11 +142,11 @@ const thinkWar = n => {
     if (aims(n).some(b => b != a && b.how == 'war' && b.y < a.y && !G.atWar(n, b.x)) && G.rnd() < .7) continue;
     if (G.pol.gov(n) == 'dem' && G.rnd() < .6) continue; if (G.sm.rule('guard', a.x) && G.rnd() < .5 + p.honour * .4) continue; if (!G.isP(a.x) && G.mn.guards(a.x).some(g => g != n && !G.allied(g, n) && G.strength(g) > G.strength(n) * .7) && G.rnd() < .45) continue;
     if (G.isP(a.x) && G.hi.plus(a.x, 'shield') && G.rnd() < .85) continue; const r = warOdds(n, a.x), tied = G.allied(n, a.x) || G.nap(n, a.x); if (!G.reach(n, a.x) && !a.sea) { if (G.rnd() > .15) continue; }
-    if (r > (G.isP(a.x) ? 1.05 : 1.6) - p.bold * .3 && G.rnd() < a.w * .36 * (tied ? 1 - p.honour : 1) * (busy ? .4 : 1) * (G.op(n, a.x) > 25 ? .4 : 1)) { G.declare(n, a.x); return; }
+    if (r > (G.isP(a.x) ? 1.05 : 1.6) + (G.gs ? G.gs.nerve() : 0) - p.bold * .3 && G.rnd() < a.w * .36 * (G.gs ? G.gs.heat() : 1) * (tied ? 1 - p.honour : 1) * (busy ? .4 : 1) * (G.op(n, a.x) > 25 ? .4 : 1)) { G.declare(n, a.x); return; }
   }
   // seize a chance against a weak, disliked neighbour
   if (busy || S().ten < 35) return;
-  for (const x of G.powers()) if (x != n && !G.allied(n, x) && !G.nap(n, x) && !G.canWar(n, x) && !G.hi.plus(x, 'shield') && G.op(n, x) < -35 && G.reach(n, x) && warOdds(n, x) > 1.9 - p.bold * .5 && G.rnd() < .04 * p.bold) { G.declare(n, x); return; }
+  for (const x of G.powers()) if (x != n && !G.allied(n, x) && !G.nap(n, x) && !G.canWar(n, x) && !G.hi.plus(x, 'shield') && G.op(n, x) < -35 && G.reach(n, x) && warOdds(n, x) > 1.9 + (G.gs ? G.gs.nerve() : 0) - p.bold * .5 && G.rnd() < .04 * p.bold * (G.gs ? G.gs.heat() : 1)) { G.declare(n, x); return; }
   // promised wars
   for (const t of S().tre) for (const c of t.cl) if (G.live(c) && c.k == 'war' && c.from == n && !G.canWar(n, c.x) && G.rnd() < .25 + p.honour * .5) { G.declare(n, c.x, t.sec ? '' : ', as it had agreed'); return; }
 };
@@ -206,7 +206,7 @@ const war = n => {
   const mine = MAP.R.map(r => r.id).filter(can); if (!mine.length) return;
   const going = {}; for (const m of s.mv) if (m.n == n) { const t = m.p[m.p.length - 1]; going[t] = (going[t] || 0) + G.ground(m.u); }
   const foes = [...E], tm = {}, wm = {}, nm = {}; // nobody else moves while these generals think, so what they see of others is looked up once
-  const threat = id => tm[id] ??= G.sum(RM[id].n.filter(isE).map(a => G.sum(foes.map(e => G.ground(R[a].st[e])))));
+  const threat = id => tm[id] ??= G.sum(RM[id].n.filter(isE).map(a => (G.tk ? G.tk.fake(a, n) : 0) + G.sum(foes.map(e => G.ground(R[a].st[e])))));
   // The player's generals never empty the home regions: two units where an enemy could land or march in, three in the capital, one where a neighbour dislikes us.
   const watch = f => wm[f] ??= watch0(f), watch0 = f => { if (n != me() || !G.isCore(f, n)) return 0; const c = P(n).cap == f ? 1 : 0; if (RM[f].n.some(isE) || RM[f].s.length && [...E].some(e => RM[f].s.some(a => R[a].c == e && G.canLand(e, n, G.nv.edge(a, f))))) return c ? Math.max(3, P(n).core.length < 3 ? Math.min(12, Math.ceil(G.sum([0, 1, 2].map(i => G.count(n, i))) * .35)) : 0) : 2; return RM[f].n.some(a => { const o = R[a].c; return o != n && !G.allied(n, o) && (!G.isP(o) || G.op(o, n) < 0); }) ? 1 + c : c; };
   { // generals who only defend still take back land that is ours

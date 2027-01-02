@@ -43,7 +43,7 @@ const powers = () => PID.filter(alive);
 // The ancient start: one game day is a month there, so soldiers are cheaper to raise and feed (by age), capitals have walls until gunpowder, and great powers leave the player alone at first.
 const OLDWAR = { unit: [1, .6, .6, .75, .9, 1], wall: 1.3, quiet: 730, tension: .4, exile: 60 };
 const thrift = () => cal ? OLDWAR.unit[age()] : 1, walls = (n, id) => cal && age() < 3 && isP(n) && POWERS[n].cap == id && S.r[id].c == n ? OLDWAR.wall : 1;
-const quietTill = () => (G.t0 || 0) + (S.hard === 0 ? 1461 : cal && (S.hard ?? 1) == 1 ? OLDWAR.quiet : 0);
+const quietTill = () => (G.t0 || 0) + (G.gs && G.gs.x('quiet') != null ? G.gs.x('quiet') * 365 : S.hard === 0 ? 1461 : cal && (S.hard ?? 1) == 1 ? OLDWAR.quiet : 0);
 const cost = (n, i) => MAKE[i].cost * (i < 4 ? thrift() : 1) * ((mod(n).cost || [])[i] || 1) * (G.te && S.n[n].te ? G.te.cost(n, i) : 1) * (G.pol ? G.pol.price(n, i) * (i < 4 ? G.sm.unit() : 1) : 1);
 // All regions of this game as one flat list, because looking them up by name hundreds of thousands of times a year was the slowest thing in the game.
 let flat = [], fr = null, fm = null; const RL = () => { if (fr !== S.r || fm !== MAP.R || flat.length != fm.length) { fr = S.r; fm = MAP.R; flat = fm.map(r => S.r[r.id]); } return flat; };
@@ -239,7 +239,7 @@ const endBattle = (id, won) => {
   const B = S.bat[id], R = S.r[id]; delete S.bat[id];
   const lead = B.att[0] && B.att.slice().sort((a, b) => ground(b.u) - ground(a.u))[0], n = lead && lead.n, was = R.c;
   if (won) {
-    for (const d of Object.keys(R.st)) if (B.att.some(a => atWar(a.n, d)) && units(R.st[d])) { const to = retreatTo(d, id), u = R.st[d]; if (to) { u[3] = Math.ceil(u[3] * .7); u.forEach((x, i) => st(to, d)[i] += x); } delete R.st[d]; }
+    for (const d of Object.keys(R.st)) if (B.att.some(a => atWar(a.n, d)) && units(R.st[d])) { const to = retreatTo(d, id), u = R.st[d]; if (to) { u[3] = Math.ceil(u[3] * .7); u.forEach((x, i) => st(to, d)[i] += x); (B.fl ||= []).push([d, to, u.slice()]); } delete R.st[d]; }
     const fromAir = was; capture(id, n);
     for (const a of B.att) a.u.forEach((x, i) => st(id, a.n)[i] += x);
     if (B.fought && (n == me() || was == me())) news(n == me() ? `You took ${rn(id)}.` : `${The(n)} took ${rn(id)} from you.`, n == me() ? 'good' : 'bad', [n, was]);
@@ -366,7 +366,7 @@ const settle = (n, by, how) => {
   kill(n); tidy();
 };
 const lose = by => { S.over = { win: 0, by, d: S.day }; S.q = []; story(`Your government fell to ${the(by)}.`); G.onOver && G.onOver(); };
-const checkWin = () => { if (S.over || S.won) return; const rivals = powers().filter(p => p != me() && boss(p) != me()); if (!rivals.length) { S.won = S.day; S.over = { win: 1, d: S.day }; S.q = []; story(`${The(me())} stands alone as the last great power.`); G.onOver && G.onOver(); } };
+const checkWin = () => { if (S.over || S.won || G.gs && !G.gs.may('con', S.me)) return; const rivals = powers().filter(p => p != me() && boss(p) != me()); if (!rivals.length) { S.won = S.day; S.over = { win: 1, d: S.day }; S.q = []; story(`${The(me())} stands alone as the last great power.`); G.onOver && G.onOver(); } };
 
 // ---------- treaties ----------
 const KIND = { land: 'Hand over a region', prom: 'Promise a region', ind: 'Send industry', oil: 'Send oil', men: 'Send troops', pay: 'Pay money', war: 'Declare war', nap: 'Non-aggression', ally: 'Alliance', peace: 'Peace', vote: 'A summit vote' };
@@ -515,6 +515,6 @@ const fresh = (player, seed = Math.floor(Math.random() * 1e9)) => {
 };
 const load = o => { S = G.mn.fill(G.hi.fill(G.sm.fill(G.pol.fill(o)))); G.ru.fill(S); G.te.fill(S); G.te.settle(); G.bl.fill(S); G.nv.fill(S); G.nv.begin(); if (G.cw) { G.cw.fill(S); G.nk.fill(S); } if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };
 
-Object.assign(G, { storm, ashore, spare, walls, quietTill, warTen, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
+Object.assign(G, { capture, storm, ashore, spare, walls, quietTill, warTen, yn: (d = S ? S.day : G.t0 || 0) => cal && d < OFF ? yt(cy(d)) : String(date(d).getUTCFullYear()), setCal, span, lin, unlin, cy, lifeAt, rate, dayAt, yt, age, DAYMS, warFooting, hard, rnd, pick, clamp, sum, date, year, dateText, isP, nm, the, The, rn, adjv, mod, N, alive, powers, cost, regs, adj, bySea, dist, isCore, st, units, ground, atWar, enemies, op, tr, addOp, addTr, live, T, clausesOf, boss, allied, nap, allies, openAllies, shareFoe, access, mil, indOf, strength, side, atPeace, prodMod, output, upkeep, flow, net, count, oil, navyOf, navySide, seaRatio, landMul, canLand, resting, guards, homeLost, news, story, stop, addWar, kill, dueLand, odds, ratio, airAt, legDays, route, tripDays, order, assault, recall, retreat, canWar, truce, tension, reach, declare, answerCall, peace, settle, give, KIND, mutual, sign, clauseText, summary, hurt, leak, leakChance, leakYear, payPromise, quit, breach, stakes, courtCost, court, gift, spy, spyCost, day, pace, fresh, load, lose, bestMuster, checkWin, tidy });
 return G;
 })();

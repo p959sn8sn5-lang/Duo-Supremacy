@@ -11,6 +11,7 @@ globalThis.SPYJOBS = {
   pay: { t: 'Pay the ministers', d: 'They become 18% more loyal to you.', c: 10, net: 30, days: 45, p: .6, op: -15, min: 1 },
   rails: { t: 'Cut the railways', d: 'Their troops fight 10% worse for 3 months.', c: 12, net: 40, days: 45, p: .5, op: -20, tens: 1, war: 1 },
   blast: { t: 'Blow up a factory', d: 'Their richest region loses a sixth of its industry, and one of its buildings is damaged.', c: 15, net: 40, days: 60, p: .42, op: -30, tens: 2, pow: 1 },
+  blind: { t: 'Blind their lookouts', d: 'Their watchtowers and radar see nothing for six weeks. Strike then.', c: 10, net: 30, days: 30, p: .55, op: -15, war: 1 },
   silo: { t: 'Disarm their missiles', d: 'The silo with the most missiles loses them all, and needs months to get new ones.', c: 15, net: 45, days: 60, p: .45, op: -30, tens: 2 },
   project: { t: 'Sabotage their giant project', d: 'It falls back by about a tenth.', c: 25, net: 45, days: 90, p: .42, op: -30, tens: 2, pow: 1 },
   lies: { t: 'Feed them a false plan', d: 'They will not attack you for 18 months.', c: 20, net: 50, days: 60, p: .5, op: -20, pow: 1, peace: 1 },
@@ -53,7 +54,7 @@ const sight = () => { // every region where the player knows the troops
   const k = S().day + '|' + ver + me() + S().mv.length, m = me(); if (memo && memo.s == S() && memo.k == k) return memo.v; const v = new Set(), ok = {}; const friend = c => ok[c] ??= c == m || G.allied(m, c), full = {};
   for (const r of MAP.R) { const R = S().r[r.id], id = r.id; if (friend(R.c)) { v.add(id); r.n.forEach(a => v.add(a)); } else if (full[R.c] ??= intel(m, R.c) >= SEE.army) v.add(id);
     for (const n in R.st) if (friend(n)) { const u = R.st[n]; if (ground(u)) { v.add(id); adj(id).forEach(a => v.add(a)); } if (u[3] && n == m) for (const a of adj(id)) { v.add(a); RM[a].n.forEach(b => v.add(b)); } } } // planes look two regions far
-  for (const s of sats(m)) circle(s.aim, s.g).forEach(id => v.add(id)); memo = { s: S(), k, v }; return v; };
+  for (const s of sats(m)) circle(s.aim, s.g).forEach(id => v.add(id)); if (G.tk) G.tk.spotted().forEach(id => v.add(id)); memo = { s: S(), k, v }; return v; };
 const fog = () => !(globalThis.MV && MV.lay && MV.lay.fog === 0);
 const intel = (n, c) => c == n || G.allied(n, c) ? 100 : coded(n, c) ? Math.max(60, net(n, c)) : net(n, c);
 const sees = (id, n) => !fog() || (n || S().r[id].c) == 'XEN' || n && (n == me() || G.allied(me(), n) || intel(me(), n) >= SEE.army) || sight().has(id);
@@ -72,6 +73,7 @@ const why = (n, a, k, o) => { // '' when this spy can start this mission
   if (J.pow && !isP(c) || J.min && isP(c)) return 'Not here.'; if (J.war && !G.atWar(n, c)) return 'Only in a war.'; if (J.peace && G.atWar(n, c)) return 'Not in a war.'; if (k == 'pay' && (G.boss(c) || G.atWar(n, c))) return G.boss(c) ? `${The(G.boss(c))} decides for it.` : 'Not in a war.';
   if (J.coup) { if (G.boss(c)) return `${The(G.boss(c))} decides for it.`; if (POL.gov(c) == POL.gov(n)) return 'They already have your type of government.'; if (N(c).sta >= 55) return `Their stability is ${Math.round(N(c).sta)}. It must be below 55.`; }
   if (k == 'project' && !(G.te && G.te.k(c) && G.te.k(c).pp > 0 && G.te.proj(c))) return 'They are not building one now.'; if (k == 'steal' && G.te && !G.te.canSteal(n, c).length) return 'They know nothing you could start now.';
+  if (k == 'blind' && !(G.tk && regs(c).some(id => G.bl.lv(id, 'watch')))) return 'They have no lookouts.';
   if (k == 'silo' && !silos(c).length) return 'They have no missiles ready.';
   if (k == 'codes' && coded(n, c)) return 'You read their codes already.'; if (k == 'lies' && lied(c, n)) return 'They still believe the last one.'; if (k == 'letter' && !others(n, c).length) return 'There is nobody to blame.';
   if (net(n, c) < J.net) return `Needs a network of ${J.net}%.`; if (at(n, c).some(b => b.m && b.m.k == k)) return 'Another spy is doing this.'; return N(n).inf < J.c ? `You need ${J.c} influence.` : ''; };
@@ -92,6 +94,7 @@ const DO = {
   pay: (n, c) => { N(c).loy[n] = clamp((N(c).loy[n] || 0) + 18, 0, 95); return `The ministers of ${the(c)} took the money. It is now ${Math.round(N(c).loy[n])}% loyal to you.`; },
   rails: (n, c) => { X().cut[c] = S().day + 91; return `The railways of ${the(c)} are cut. Its troops fight 10% worse for 3 months.`; },
   blast: (n, c) => { const id = blast(n, c); return id ? `A factory in ${G.rn(id)} burned down.` : 'The factory had closed before they came.'; },
+  blind: (n, c) => { G.tk.blind(n, c); return `The lookouts of ${the(c)} see nothing for the next six weeks.`; },
   silo: (n, c) => { const id = silos(c)[0]; if (!id) return 'The silos were empty.'; S().r[id].mt = S().day; return `The missiles in ${G.rn(id)} will not fly. ${The(c)} needs months to replace them.`; },
   project: (n, c) => { const k = G.te.k(c), P = G.te.proj(c), x = Math.min(k.pp, G.te.pcost(c) * (.07 + .08 * roll())); k.pp -= x; return `${P ? P.low[0].toUpperCase() + P.low.slice(1) : 'The giant project'} of ${the(c)} falls back by ${Math.round(x / G.te.pcost(c) * 100)}%.`; },
   lies: (n, c) => { X().lie[c + n] = S().day + 548; return `${The(c)} believes your false plan. It will not attack you for 18 months.`; },
@@ -99,7 +102,7 @@ const DO = {
   codes: (n, c) => { X().code[n + c] = S().day + 1095; return `You can read the codes of ${the(c)} for 3 years.`; },
   coup: (n, c) => { POL.setGov(c, POL.gov(n), ' after a coup'); N(c).sta = clamp(N(c).sta - 8, 5, 100); if (isP(c)) { G.addOp(c, n, 35); G.addTr(c, n, 10); } else N(c).loy[n] = clamp((N(c).loy[n] || 0) + 35, 0, 95); return `The coup in ${the(c)} worked. Its new rulers know who helped them.`; },
 };
-const HITS = { blast: c => `A factory in your country burned down.`, steal: () => 'Somebody photographed your research.', letter: (n, m) => `A letter turned up that made trouble between you and ${the(m.o)}.`, rails: () => 'Your railways were cut. Your troops fight 10% worse for 3 months.', silo: () => 'Somebody broke the missiles in one of your silos.', project: () => 'Saboteurs set back your giant project.', codes: () => '', safe: () => '', lies: () => '' };
+const HITS = { blast: c => `A factory in your country burned down.`, steal: () => 'Somebody photographed your research.', letter: (n, m) => `A letter turned up that made trouble between you and ${the(m.o)}.`, rails: () => 'Your railways were cut. Your troops fight 10% worse for 3 months.', blind: () => 'Your lookouts and radar are blind for six weeks.', silo: () => 'Somebody broke the missiles in one of your silos.', project: () => 'Saboteurs set back your giant project.', codes: () => '', safe: () => '', lies: () => '' };
 const finish = (n, a) => {
   const m = a.m, c = a.at, J = SPYJOBS[m.k]; delete a.m; if (!alive(c) || !alive(n)) return; const mine = n == me(), ok = roll() < m.p; let bad = !pro(n) && roll() < (ok ? m.r * .25 : m.r);
   if (J.coup && (POL.gov(c) == POL.gov(n) || G.boss(c))) { if (mine) tell(`The coup in ${the(c)} is called off. It is not needed any more.`, '', [n]); return; }

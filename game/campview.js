@@ -15,14 +15,14 @@ let U = null, box = null, kept = false, hold = false, told = false, sure = '', n
 // ---------- keeping and opening ----------
 const parse = t => { try { const s = JSON.parse(t); return s && s.v == 1 && s.r && s.n ? s : null; } catch { return null; } };
 const running = () => G.S && !G.S.ch && !G.S.over && !hold ? G.S : null;
-const active = () => { const s = parse(get(KEY)); return s && !s.over ? s : null; };
+const active = () => { const s = parse(get(KEY)); return s && (!s.over || G.gs && G.gs.open(s)) ? s : null; };
 const about = (s, o = {}) => { const n = NG.saved(s); return { id: s.cid, of: o.of || s.cid, at: o.at || Date.now(), day: s.day, tp: s.tp || 0, name: n[0].toUpperCase() + n.slice(1), date: G.cast.when(s)[0], from: s.cast && s.cast.w || 1936, old: isOld(s) ? 1 : 0, mine: Object.keys(s.r).filter(k => s.r[k].c == s.me), ...(o.back ? { back: 1 } : {}) }; };
 const list = () => { const l = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith(PRE)) continue; const t = localStorage.getItem(k); try { const m = JSON.parse(t.slice(0, t.indexOf('\n'))); if (m && m.id == k.slice(PRE.length)) l.push(m); } catch {} } } catch {} return l.sort((a, b) => b.at - a.at); };
 const body = id => { const t = get(PRE + id); return t ? t.slice(t.indexOf('\n') + 1) : null; };
 const store = (s, o) => put(PRE + s.cid, plain(JSON.stringify(about(s, o)) + '\n' + JSON.stringify(s)));
 const room = () => { const ok = put('cp-room', 'x'.repeat(ROOM)); drop('cp-room'); return ok; };
 // Write the running game down now. False when the phone did not take it.
-const flush = () => { const s = running(); if (!s) return true; s.cid ||= newId(); return put(KEY, JSON.stringify(s)); };
+const flush = () => { const s = running(); if (!s) return true; s.cid ||= newId(); const t = JSON.stringify(s); return put(KEY, plain(t)) || put(KEY, t); };
 // Put the current campaign with the waiting ones. '' = nothing worth keeping, an id = kept, null = could not be kept.
 const park = () => { if (!flush()) return null; const s = active(); if (!s) return ''; if (s.tp < 20 && s.day - (s.t0 || 0) < 31) return ''; /* opened by mistake: under 20 seconds and a month. In doubt it is kept */ s.cid ||= newId(); if (get(PRE + s.cid)) s.cid = newId(); return store(s) ? s.cid : (drop(PRE + s.cid), null); };
 const FULL = 'There is no room for another campaign on this phone. Save a backup, then remove a campaign you no longer play.';
@@ -44,7 +44,7 @@ const backup = async () => { let f, n; try { const o = pack(); n = o.camps.lengt
   const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); put(LAST, String(Date.now())); say(`Backup sent to your downloads as “${esc(f.name)}”, with ${many(n, 'campaign')}.`); };
 // A file can come from anywhere, so look at it before it goes near the saves.
 const MARK = /<\s*\/?\s*(script|iframe|object|embed|svg|img|image|style|link|meta|base|form|input|button|video|audio|math|a)\b|<[^>]*\bon\w+\s*=/i, word = /^[\w-]{1,24}$/;
-const sound = s => { if (!s || s.v != 1 || s.over || s.ch || !word.test(s.me) || !Number.isFinite(s.day) || !s.r || !s.n || !s.n[s.me] || Object.keys(isOld(s) ? OLD : NEW).some(k => !s.r[k]) || Object.keys(s.n).some(k => !word.test(k)) || s.cast && !WORLDS[s.cast.w] || !(s.tp == null || Number.isFinite(s.tp))) return false; if (MARK.test(JSON.stringify(s))) return false; const own = s.cast && s.cast.own; return !(own && /[<>"]/.test(Object.values(own).concat(own.flag ? Object.values(own.flag).flat() : []).filter(x => typeof x == 'string').join(''))); };
+const sound = s => { if (!s || s.v != 1 || s.over && !(G.gs && G.gs.open(s)) || s.ch || !word.test(s.me) || !Number.isFinite(s.day) || !s.r || !s.n || !s.n[s.me] || Object.keys(isOld(s) ? OLD : NEW).some(k => !s.r[k]) || Object.keys(s.n).some(k => !word.test(k)) || s.cast && !WORLDS[s.cast.w] || !(s.tp == null || Number.isFinite(s.tp))) return false; if (MARK.test(JSON.stringify(s))) return false; const own = s.cast && s.cast.own; return !(own && /[<>"]/.test(Object.values(own).concat(own.flag ? Object.values(own.flag).flat() : []).filter(x => typeof x == 'string').join(''))); };
 const merge = keep => { const J = t => { try { return JSON.parse(t); } catch { return null; } }; for (const k in keep) { const v = keep[k]; if (!/^duo[\w-]{0,30}$/.test(k) || SKIP.has(k) || k.startsWith(PRE) || typeof v != 'string' || MARK.test(v)) continue; const old = get(k);
   if (k == 'duo-books') { const a = J(old), b = J(v); if (!Array.isArray(b)) continue; const l = Array.isArray(a) ? a : []; for (const x of b) if (x && x.hb && l.length < 8 && !l.some(y => y.id == x.id)) l.push(x); while (l.length && JSON.stringify(l).length > 4e5) l.pop(); put(k, JSON.stringify(l)); }
   else if (k == 'duo-feats') { const b = J(v); if (b && typeof b == 'object' && !Array.isArray(b)) { const now = G.hb.store(); for (const f in b) if (f == '_w') now._w = { ...b._w, ...now._w }; else now[f] ||= b[f]; G.hb.keep(); } }

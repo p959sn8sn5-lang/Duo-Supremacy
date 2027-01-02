@@ -36,7 +36,7 @@ const title = (n, g, f) => { const ag = G.age(), w = ag < 3 ? FAM[n] : WHO[n], t
 const K0 = copy({ u: UNITS.map(u => [u.name, u.one]), m: MAKE.map(m => m.name), g: GOVS, b: BUILD, r: BRANCH, f: FLEETS }); let shown = 5;
 const dress = ag => { shown = ag; const o = ag < 5, a = ag - 1; UNITS.forEach((u, i) => { [u.name, u.one] = o ? OLDUNITS[ag][i] : K0.u[i]; MAKE[i].name = u.name; }); MAKE[4].name = o && ag < 4 ? 'Workshops' : K0.m[4]; MAKE[5].name = o ? 'Fleet' : K0.m[5];
   for (const g in GOVS) { Object.assign(GOVS[g], copy(K0.g[g])); if (o) { [GOVS[g].name, GOVS[g].adj, GOVS[g].title] = OLDGOVS[g]; } } for (const b in BRANCH) BRANCH[b] = o ? OLDBRANCH[b] : K0.r[b];
-  for (const b in BUILD) { BUILD[b].name = K0.b[b].name; BUILD[b].d = K0.b[b].d; const v = o && OLDBUILD[b] && OLDBUILD[b][ag < 4 ? 0 : 1]; if (v) { BUILD[b].name = v[0]; if (v[1]) BUILD[b].d = v[1]; } }
+  for (const b in BUILD) { if (!K0.b[b]) continue; BUILD[b].name = K0.b[b].name; BUILD[b].d = K0.b[b].d; const v = o && OLDBUILD[b] && OLDBUILD[b][ag < 4 ? 0 : 1]; if (v) { BUILD[b].name = v[0]; if (v[1]) BUILD[b].d = v[1]; } }
   for (const f in FLEETS) { const q = OLDFLEETS[f]; FLEETS[f].name = o && q ? q.name[a] : K0.f[f].name; FLEETS[f].d = o && q ? q.d : K0.f[f].d; } };
 // ---------- fleets ----------
 const comp = (t, n) => { const a = G.age(), F = OLDFLEETS[t] || OLDFLEETS.battle, w = {}, x = F.x[a - 1], ok = k => G.nv.canBuild(k, n); for (const k in F.s[a - 1]) { const c = F.s[a - 1][k]; if (ok(k)) w[k] = (w[k] || 0) + c; else w[x] = (w[x] || 0) + Math.max(1, Math.round(c * clamp(SHIPS[k].cost / SHIPS[x].cost * .7, .7, 2))); }
