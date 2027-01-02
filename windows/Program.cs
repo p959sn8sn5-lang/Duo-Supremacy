@@ -185,7 +185,6 @@ class Window : Form {
   }
   void Finish() { if (done) return; done = true; BeginInvoke((Action)Close); }
 }
-}
 
 // The second window, for another monitor. The game opens it empty, writes into it and closes it.
 class Second : Form {
@@ -207,4 +206,5 @@ class Second : Form {
     c.WindowCloseRequested += (s, e) => Close();
     return c;
   }
+}
 }
