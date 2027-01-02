@@ -41,3 +41,6 @@ After turning the phone, iOS can leave the page about 82 points too short. `tool
 
 ## NOT tested
 The app compiles on a GitHub Mac but has never run on a phone. The home screen version opens on a real Duo. The checks use Chrome with Duo sizes and a stand-in for the phone's files.
+
+## Room on the phone
+`sw.js` keeps art, music and voices packed (gzip, nothing is lost). Pieces of ages that were played, then left alone for two weeks and not used by a saved campaign, leave the phone and come back with the next game of that age. Ages that were never played stay, so they start without internet. `YEARS` in `tools/pack.js` says which years a piece is for; give new era files a line there. A file without a line always stays.

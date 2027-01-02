@@ -46,6 +46,8 @@ if (native) {
   navigator.storage?.persist?.().catch(() => {});
   navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { setTimeout(() => r.active?.postMessage('music'), 4000); setInterval(look, 15 * 60e3); addEventListener('online', look); document.addEventListener('visibilitychange', () => document.hidden || look()); }).catch(() => {});
   // A new version is on the phone. On the start screen it opens at once; in a game the player chooses when, and the save carries on.
+  // Which ages are being played: the open game first, then every saved campaign. sw.js lets go of pictures and music of the others after a while.
+  const ages = () => { try { if (!G.S || !document.getElementById('start').hidden) return; const y = CP.list().map(m => /(\d+)( BC)?\D*$/.exec(m.date)).map(x => x ? x[2] ? -x[1] : +x[1] : NaN); navigator.serviceWorker.controller?.postMessage({ ages: [G.cy(), ...y] }); } catch {} }; setTimeout(ages, 45e3); setInterval(ages, 5 * 60e3);
   const look = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
   const show = () => { if (document.getElementById('fresh')) return; const st = document.getElementById('start'); if (!st || !st.hidden) return location.reload();
     const b = document.createElement('button'); b.id = 'fresh'; b.textContent = 'New version: tap to update'; b.onclick = () => location.reload(); document.body.append(b); };
