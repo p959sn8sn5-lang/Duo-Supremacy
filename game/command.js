@@ -45,7 +45,7 @@ const make = (n, t, o = {}) => {
   if (o.real) { const [nm, f, b, , ks, lv, s] = o.real; Object.assign(c, { nm, f, b, s, lv, real: 1, sk: ks.slice(), lk: p.look }); used.push(G.ru.WHO[n] + nm); }
   else if (!o.human && y > R.machines && roll() < clamp(.12 + (y - R.machines) * .005, .12, .5)) Object.assign(c, { ai: 1, nm: pick(MIND) + ' ' + Math.floor(2 + roll() * 97), f: 0, b: Math.floor(y), s: Math.floor(roll() * 1e9), lk: 'pale', lv: 2, sk: [pick(sk)] });
   else { const f = roll() < clamp((y - 1950) * .006, 0, .45) ? 1 : 0; let nm = ''; for (let i = 0; i < 40; i++) { let l = pick(p.l); if (f && p.fem) l = p.fem(l); const a = pick(f ? p.f : p.m); nm = (p.first ? l + ' ' + a : a + ' ' + l).replace(/-/g, ' '); if (!used.includes(G.ru.WHO[n] + nm)) break; } used.push(G.ru.WHO[n] + nm); Object.assign(c, { nm, f, b: Math.floor(y - 40 - roll() * 14), s: Math.floor(roll() * 1e9), lk: p.mix ? pick(p.mix) : p.look, lv: roll() < .3 ? 2 : 1, sk: [pick(sk)] }); }
-  c.xp = R.xp[c.lv - 1]; return c; };
+  if (G.os) G.os.teach(c); c.xp = R.xp[c.lv - 1]; return c; };
 const slots = (n, t) => t == 'land' ? isP(n) ? R.slots : 1 : Math.min(2, Math.ceil(G.nv.of(n).filter(G.nv.count).length / 3));
 const base = n => { const k = N(n), c = POWERS[n] && POWERS[n].cap; return c && S().r[c].c == n ? c : k.mus || G.bestMuster(n); };
 const join = c => { M().l.push(c); if (c.t == 'land') c.at = base(c.n); else { const f = spare(c.n)[0]; c.at = f ? f.id : null; } bump(); return c; };
@@ -57,7 +57,7 @@ const fill = s => { if (!s || s.cm || G.S != s) return s; s.cm = { rs: (s.seed0 
 let ver = 0, memo = null; const bump = () => { ver++; memo = null; G.nv && G.nv.touch(); };
 const ready = n => { const k = S().day + '|' + ver; if (!memo || memo.k != k || memo.s != S()) memo = { k, s: S(), m: {} }; return memo.m[n] ||= M().l.filter(c => c.n == n && c.t == 'land' && c.at && fit(c)); };
 const ctx = (id, role, sea) => ({ role, sea, ter: RM[id].t });
-const gain = (c, x) => R.base * c.lv + sum(c.sk.map(k => K[k].s == 'land' && K[k].f(x) ? K[k].v : 0));
+const gain = (c, x) => (G.os ? G.os.plus(c, x.role) : 0) + R.base * c.lv + sum(c.sk.map(k => K[k].s == 'land' && K[k].f(x) ? K[k].v : 0));
 const lead = (n, id, role, sea) => { const l = ready(n); let b = null, v = -1; for (const c of l) if (c.at == id || ADJ[id].has(c.at)) { const g = gain(c, ctx(id, role, sea)) + (c.at == id ? .001 : 0); if (g > v) v = g, b = c; } return b; };
 // How much better unit type i of country n fights in region id. 1 is normal.
 const mul = (n, id, role, i, sea, from) => { if (!S() || !S().cm || n == 'XEN') return 1; const c = lead(n, id, role, sea); if (!c) return 1; const x = ctx(id, role, sea); x.i = i; let v = 1 + gain(c, x); if (c.sk.includes('sup')) { const s = G.su.mul(n, from && G.access(n, S().r[from].c) ? from : id); if (s < 1) v *= (1 + s) / 2 / s; } return v; };

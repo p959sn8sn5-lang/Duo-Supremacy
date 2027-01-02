@@ -1,0 +1,67 @@
+// The officer school, generals with a mind of their own, and what an army learns from its last war.
+// Loads after know.js and everything that wraps G.gl.mul. command.js asks teach() for each new commander and plus() for what a character is worth. Rules and words only, the page is in officersview.js.
+// S.os = { s: {t: subject, y: since, o: subject graduates know now, g: best graduate waiting, n: year of the next one}, ls: {general: 1 on a short leash}, m: {general: [+1 trusted or -1 sulking, until]},
+//   d: day of the last refusal, b: day a general last went alone, go: [{i: general, f: region, d: day}], t: {power: {kind: losses}}, l: {power: [[kind, level, year]]} }. Years are life years (G.lifeAt), so "three years" means the same in every age.
+'use strict';
+globalThis.COURSES = {
+  hit: { t: 'Attack', ic: 'swords', d: 'Fast marches and the punch of tanks.', land: ['fast', 'arm'] },
+  hold: { t: 'Defence', ic: 'shield', d: 'Trenches, patience and full stores.', land: ['wall', 'sup'] },
+  wild: { t: 'Hard country', ic: 'mount', d: 'Mountains, forests, jungle and desert.', land: ['rough', 'heat'] },
+  city: { t: 'Guns and cities', ic: 'tower', d: 'Artillery and the siege of cities.', land: ['city', 'gun'] },
+  sea: { t: 'The sea', ic: 'ship', d: 'Landings, and admirals who know their trade.', land: ['land'], sea: ['car', 'bold', 'hunt', 'amph'] } };
+globalThis.TEMPER = { // share: of a hundred. a, d: how much better the troops attack and defend. no: refuses an attack with a smaller chance than this
+  calm: { t: 'Loyal', share: 40, a: 0, d: 0, no: 0, x: 'Does what you order, no more and no less.' },
+  proud: { t: 'Proud', share: 20, a: .04, d: .04, no: .25, x: 'Fights 4% better. May refuse a hopeless attack, and leaves if you insist twice.' },
+  wary: { t: 'Careful', share: 20, a: 0, d: .07, no: .38, x: 'Defends 7% better. May refuse an attack that will probably fail.' },
+  hot: { t: 'Hot-headed', share: 20, a: .07, d: 0, no: 0, x: 'Attacks 7% better. After a victory this general may go on without asking you.' } };
+globalThis.LESSONS = {
+  hit: { t: 'Attack with a plan', was: 'lost in attacks', d: 'Attacks' }, hold: { t: 'Dig in sooner', was: 'lost holding the line', d: 'Defence' },
+  city: { t: 'Street by street', was: 'lost attacking cities', d: 'Attacks on cities' }, hill: { t: 'Know the hills', was: 'lost in hills, mountains and forests', d: 'Fighting in hills, mountains and forests' },
+  heat: { t: 'Water and quinine', was: 'lost in jungle and desert', d: 'Fighting in jungle and desert' }, sea: { t: 'Land where they don’t look', was: 'lost in landings', d: 'Landings from the sea' } };
+globalThis.OSRULE = { c: 8, years: 3, next: 4, star: 8, keep: 30, most: 4, lv: 2, each: .05, min: 4, gap: 60, lone: 90, will: .4, odds: .55, sulk: .06, trust: .05, mood: 120 }; // years: until the first class. star: the school is good enough for two stars. keep: years a lesson is remembered. each: for each level. min: losses that teach something. gap, lone: days between refusals, and between attacks nobody ordered
+G.os = (() => {
+const { RM, N, sum, rn, isP, alive, atWar, atPeace, ground, the, The, clamp } = G, S = () => G.S, me = () => G.S.me, K = OSRULE, R = id => S().r[id], has = () => S() && S().os, yr = () => G.lifeAt(), C = G.cm;
+const X = () => S().os ||= { ls: {}, m: {}, go: [], t: {}, l: {} }, hash = s => Math.imul((s | 0) ^ 0x9E3779B9, 0x85EBCA6B) >>> 9, mine = c => c && c.n == me();
+// ---------- the school ----------
+const school = () => has() && has().s || null, subject = () => { const s = school(); return s ? yr() - s.y >= K.years ? s.t : s.o || '' : ''; }, left = () => { const s = school(); return s ? Math.max(0, K.years - (yr() - s.y)) : 0; };
+const whyPick = k => { const s = school(); return s && s.t == k ? 'They learn this now' : N(me()).inf < K.c ? `Needs ${K.c} influence` : ''; };
+const pick = k => { if (!COURSES[k] || whyPick(k)) return false; const o = subject(), s = school(); N(me()).inf -= K.c; X().s = { t: k, y: yr(), o, f: s ? s.f : yr(), g: s && s.g || null, n: yr() + K.years }; return true; };
+const teach = c => { if (c.n != me() || c.real || c.ai) return c; const k = subject(), L = k && COURSES[k][c.t]; if (!L || hash(c.s) % 10 > 8) return c; c.sk = [L[hash(c.s + 5) % L.length]]; if (yr() - school().f >= K.star && c.lv < 2) c.lv = 2; c.os = k; return c; };
+const grad = () => { const s = school(); if (!s || yr() < s.n || !subject()) return; s.n = yr() + K.next; const t = s.t == 'sea' && C.of(me(), 'sea').length && s.g && s.g.t == 'land' ? 'sea' : 'land'; let c = null; for (let i = 0; i < 9 && !(c && c.os); i++) c = C.make(me(), t, { human: 1 }); if (!c) return; c.lv = Math.max(2, c.lv); c.xp = CRULE.xp[c.lv - 1]; const first = !s.g; s.g = c; if (first) G.news(`${C.full(c)} is the best of this year at your officer school, and waits for a command.`, 'good', [me()]); };
+// The graduate takes the place of somebody, who retires.
+const swap = id => { const s = school(), o = C.get(+id); if (!s || !s.g || !mine(o) || o.t != s.g.t) return null; const c = s.g, at = o.at, man = o.man; s.g = null; C.choose({ p: [c], at }, 0); if (c.t == 'sea') c.at = null; C.lose(o, 'old'); if (c.t == 'sea') C.post(c, at); if (man) c.man = 1; return c; };
+// ---------- characters ---------- the same general always has the same one, so nothing is saved
+const temper = c => { if (!c || c.t != 'land' || c.ai) return 'calm'; let v = hash(c.s) % 100; for (const k in TEMPER) if ((v -= TEMPER[k].share) < 0) return k; return 'calm'; };
+const mood = c => { const m = has() && has().m[c.id]; return m && m[1] > S().day ? m[0] : 0; }, leashed = c => !!(has() && has().ls[c.id]);
+const plus = (c, role) => { if (c.t != 'land') return 0; const T = TEMPER[temper(c)], h = has(); if (!h || c.n != me()) return role == 'a' ? T.a : T.d; const m = mood(c); return (leashed(c) ? 0 : role == 'a' ? T.a : T.d) + (m > 0 ? K.trust : m < 0 ? -K.sulk : 0); };
+const leash = c => { const x = X(); if (x.ls[c.id]) delete x.ls[c.id]; else x.ls[c.id] = 1; G.nv && G.nv.touch(); };
+const auto = id => (G.min ? G.min.runs(id) : S().gen > 0) || G.bp && G.bp.busy(id);
+// A reckless order. Asked once for each attack, on the day after it was given.
+const coming = () => { const o = {}; for (const m of S().mv) { if (m.n != me() || m.back || m.os || m.i != m.p.length - 2 || !ground(m.u)) continue; const to = m.p[m.p.length - 1]; if (atWar(me(), R(to).c)) (o[to] ||= []).push(m); } return o; };
+const chance = (to, L) => { const B = S().bat[to]; return G.odds(to, [...L.map(m => ({ n: m.n, u: m.u, from: m.p[m.i], sea: G.bySea(m.p[m.i], to) })), ...B ? B.att.map(a => ({ n: a.n, u: a.u, sea: a.sea, from: a.from })) : []], R(to).c, 40).win; };
+const balk = () => { const L = coming(); for (const to in L) { const ms = L[to]; if (auto(ms[0].p[ms[0].i])) continue; const c = C.lead(me(), to, 'a', G.bySea(ms[0].p[ms[0].i], to)), T = c && TEMPER[temper(c)]; if (!c || !T.no || leashed(c)) continue; for (const m of ms) m.os = 1; if (S().day - (has() && has().d || -999) < K.gap || S().q.length > 1) continue; const w = chance(to, ms); if (w >= T.no) continue; X().d = S().day; G.stop({ k: 'balk', g: c.id, to, w: Math.round(w * 100) / 100, m: ms.map(m => m.id) }); return; } };
+const answer = (e, h) => { const c = C.get(e.g); if (!c) return ''; const x = X(), d = S().day; if (h == 'no') { for (const id of e.m) if (S().mv.some(m => m.id == id && !m.back)) G.recall(id); x.m[c.id] = [1, d + K.mood]; return `${C.full(c)} thanks you, and the troops turn round.`; }
+  if (h == 'fire') { if (c.lv > 2) N(me()).sta = clamp(N(me()).sta - 4, 0, 100); C.lose(c, 'fired'); return c.lv > 2 ? 'The army is quiet about it. Too quiet.' : 'A new general takes over.'; }
+  if (temper(c) == 'proud' && mood(c) < 0) { C.lose(c, 'quit'); return 'The attack goes on, without the general who was to lead it.'; } x.m[c.id] = [-1, d + K.mood]; return `${C.full(c)} salutes and says nothing more.`; };
+// A hot-headed winner goes on alone once the troops are rested.
+const lone = (id, B) => { if (!B || !B.fought || !B.att.some(a => a.n == me()) || R(id).c != me() || auto(id)) return; const c = C.lead(me(), id, 'a', B.att.some(a => a.sea)); if (!c || temper(c) != 'hot' || leashed(c) || S().day - (has() && has().b || -999) < K.lone || G.rnd() > K.will) return; X().go.push({ i: c.id, f: id, d: S().day + 13 }); };
+const march = () => { const x = has(), d = S().day, L = x.go.filter(g => g.d <= d); if (!L.length) return; x.go = x.go.filter(g => g.d > d); for (const g of L) { const c = C.get(g.i), n = me(), u0 = R(g.f).st[n]; if (!c || leashed(c) || !u0 || ground(u0) < 4 || S().bat[g.f] || G.resting(g.f, n) || auto(g.f) || C.lead(n, g.f, 'a') != c) continue; const u = u0.slice(0, 4); u[3] = 0; u[0] = Math.max(0, u[0] - 2);
+  const t = RM[g.f].n.filter(a => atWar(n, R(a).c) && !S().bat[a]).map(a => [a, G.odds(a, [{ n, u, from: g.f }], R(a).c, 40).win + R(a).ind * .01]).filter(q => q[1] >= K.odds).sort((a, b) => b[1] - a[1])[0]; if (!t) continue; const m = G.order(n, g.f, t[0], u); if (!m) continue; m.os = 1; x.b = d; G.news(`${C.full(c)} did not wait for your order, and attacks ${rn(t[0])}. You can still call the troops back.`, 'war', [n]); } };
+// ---------- what the last war taught ----------
+const F = { city: 1.3, hill: .6, heat: .8, sea: 1.5 }; // how much each counts beside plain attack and defence
+const count = (id, B, won, was) => { if (!B || !B.fought) return; const ter = RM[id].t, hill = /mountain|hills|forest/.test(ter), heat = /jungle|desert/.test(ter), T = X().t, add = (n, k, v) => { if (v > 0 && isP(n)) { const t = T[n] ||= {}; t[k] = Math.round(((t[k] || 0) + v) * 10) / 10; } }, all = (n, v, a, sea) => { if (!v) return; const f = a == won ? .6 : 1; add(n, a ? 'hit' : 'hold', v * f); if (a && ter == 'city') add(n, 'city', v * F.city); if (hill) add(n, 'hill', v * F.hill); if (heat) add(n, 'heat', v * F.heat); if (a && sea) add(n, 'sea', v * F.sea); };
+  const L = B.att.length ? B.att : B.an ? [{ n: B.an, u: [1, 0, 0, 0] }] : [], t = sum(L.map(a => ground(a.u) + .5)) || 1; for (const a of L) all(a.n, (B.la || 0) * (ground(a.u) + .5) / t, true, a.sea); all(was, B.ld || 0, false); };
+const known = n => has() && has().l[n] || [], level = (n, k) => { const l = known(n).find(l => l[0] == k); return l ? l[1] : 0; }, top = n => { const t = has() && has().t[n] || {}; return Object.keys(t).filter(k => LESSONS[k]).sort((a, b) => t[b] * (level(n, b) >= K.lv ? .3 : 1) - t[a] * (level(n, a) >= K.lv ? .3 : 1)); };
+const learn = (n, k) => { const L = X().l[n] ||= [], o = L.find(l => l[0] == k); if (o) { o[1] = Math.min(K.lv, o[1] + 1); o[2] = yr(); } else L.push([k, 1, yr()]); if (L.length > K.most) L.splice(L.indexOf(L.slice().sort((a, b) => a[2] - b[2])[0]), 1); return LESSONS[k].t; };
+const after = () => { const x = has(); if (!x) return; for (const n in x.l) { const l = x.l[n].filter(l => yr() - l[2] < K.keep); if (l.length < x.l[n].length && n == me()) G.news('Nobody in your army remembers the old war any more. What it taught is forgotten.', '', [n]); if (l.length) x.l[n] = l; else delete x.l[n]; }
+  for (const n of Object.keys(x.t)) { if (!alive(n)) { delete x.t[n]; continue; } if (!atPeace(n)) continue; const t = x.t[n], v = (t.hit || 0) + (t.hold || 0), L = top(n); if (v < K.min || !L.length) { delete x.t[n]; continue; } if (n != me()) { learn(n, L[0]); delete x.t[n]; continue; } if (S().q.length > 1) continue; G.stop({ k: 'lesson', o: L.slice(0, 3).map(k => [k, Math.max(1, Math.round(t[k] / (F[k] || 1)))]) }); delete x.t[n]; } };
+const fight = (n, role, id) => { const L = S().os && S().os.l[n]; if (!L) return 1; let v = 1; const t = RM[id] && RM[id].t; for (const [k, l] of L) if (k == 'hit' ? role == 'a' : k == 'hold' ? role == 'd' : k == 'city' ? role == 'a' && t == 'city' : k == 'hill' ? /mountain|hills|forest/.test(t) : k == 'heat' ? /jungle|desert/.test(t) : role == 'a' && S().bat[id] && S().bat[id].att.some(a => a.n == n && a.sea)) v += K.each * l; return v; };
+if (G.gl) { const m0 = G.gl.mul; G.gl.mul = (n, i, role, id) => m0(n, i, role, id) * fight(n, role, id); }
+if (G.pc) { const n0 = G.pc.note; G.pc.note = (id, won, B, was) => { n0(id, won, B, was); if (G.peeking) return; try { count(id, B, won, was); if (won && !S().wt) lone(id, B); } catch (e) { console.error('officers', e); } }; }
+if (C) Object.assign(C.WHY, { quit: 'laid down the command', fired: 'was dismissed' });
+// ---------- time ----------
+const day = () => { const s = S(); if (s.over || G.peeking || !isP(me()) || !alive(me())) return; if (!s.wt) { if (s.mv.length && s.mv.some(m => m.n == me() && !m.os)) balk(); if (s.os && s.os.go.length) march(); } if (s.os && s.day % 15 == 4) { if (!s.wt) grad(); after(); for (const i in s.os.m) if (s.os.m[i][1] <= s.day) delete s.os.m[i]; for (const i in s.os.ls) if (!C.get(+i)) delete s.os.ls[i]; } };
+const d0 = G.day; G.day = (...a) => { const r = d0(...a); day(); return r; };
+(G.advice ||= []).push(['officers', n => { const s = n == me() && school(); return s && s.g ? { k: 'do', w: 30, t: `${C.full(s.g)} waits for a command`, d: 'The best graduate of your officer school can replace one of your generals.', a: 'osch', b: 'Officer school' } : null; }]);
+return { X, school, subject, left, whyPick, pick, teach, grad, swap, temper, mood, leashed, leash, plus, coming, chance, balk, answer, lone, march, count, known, level, top, learn, after, fight, day, K };
+})();

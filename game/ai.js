@@ -203,7 +203,7 @@ const month = () => {
 // ---------- commanding armies ----------
 const war = n => {
   const s = S(), R = s.r, E = new Set(G.enemies(n).filter(G.alive)); if (!E.size) return;
-  const hold = n == me() && s.gen < 2, may = a => !hold && !(n == me() && G.min) || n == me() && G.min && G.min.may(a), over = (f, a) => !(n == me() && G.min && R[a].o != n && !G.min.sail() && G.bySea(f, a)), isE = id => E.has(R[id].c), bold = n == me() ? G.min ? G.min.bold() : .6 : G.isP(n) ? P(n).bold : .25;
+  const hold = n == me() && s.gen < 2 && !(G.bos && G.bos.wins()), may = a => !hold && !(n == me() && G.min) || n == me() && G.min && G.min.may(a), over = (f, a) => !(n == me() && G.min && R[a].o != n && !G.min.sail() && G.bySea(f, a)), isE = id => E.has(R[id].c), bold = n == me() ? G.min ? G.min.bold() : .6 : G.isP(n) ? P(n).bold : .25;
   const army = id => R[id].st[n], can = id => army(id) && !(n == me() && G.bp && G.bp.busy(id)) && !(n == me() && G.min && !G.min.runs(id)) && !(s.bat[id] && R[id].c == n) && G.units(army(id));
   const mine = MAP.R.map(r => r.id).filter(can); if (!mine.length) return;
   const going = {}; for (const m of s.mv) if (m.n == n) { const t = m.p[m.p.length - 1]; going[t] = (going[t] || 0) + G.ground(m.u); }

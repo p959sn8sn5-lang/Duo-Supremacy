@@ -8,7 +8,7 @@ let pick = {};
   const wrow = w => `<div class="sor on"><em>${art(w.k == 'hit' ? 'swords' : 'back')}</em><button class="flat sot" data-a="go:${w.k == 'hit' ? w.to : w.f[0]}"><b>${O.text(w)}</b><small>${O.state(w)}</small></button>${btn('Cancel', 'sodrop:' + w.i, 'flat')}</div>`;
   V.orders = () => { const w = O.waits(), l = S().sto ? S().sto.log : []; return `${back()}<h2>Standing orders</h2><p class="sm dim">Your staff follows these without asking you. Everything else stays your choice.</p><div class="sog"><div><h3>At war</h3>${O.list('war').map(row).join('')}</div><div><h3>At home</h3>${O.list('home').map(row).join('')}
     <h3>Orders that wait</h3>${w.length ? w.map(wrow).join('') : '<p class="sm dim">Tap one of your armies or an enemy region on the map, then “When…”. Your troops attack or leave once it happens.</p>'}${l.length ? `<h3>What your staff did</h3>${l.slice(0, 8).map(e => `<div class="row sm"><span>${e.t}</span><span class="dim" style="flex:none">${G.dateText(e.d)}</span></div>`).join('')}` : ''}</div></div>
-    <div class="btns">${G.min ? btn('Your ministers', 'mins', 'flat') : ''}</div>`; };
+    <div class="btns">${G.min ? btn('Your advisors', 'mins', 'flat') : ''}</div>`; };
   // ---------- an order that waits ----------
   const own = id => { const t = S().r[id].st[me()]; return !!t && G.ground(t) > 0; }, foes = id => G.adj(id).filter(a => { const c = S().r[a].c; return c != me() && !G.allied(c, me()) && !G.access(me(), c); }).sort((a, b) => atWar(me(), S().r[b].c) - atWar(me(), S().r[a].c)).slice(0, 8);
   const start = id => { const mine = own(id), f = mine ? foes(id) : []; pick = { id, k: mine && !f.length ? 'back' : 'hit', to: mine ? f[0] : id, f: mine ? [id] : O.near(id), c: '', x: null }; };

@@ -3,6 +3,16 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 28, d: '1 January 2027', t: 'Generals and advisors who run things for you', l: [
+    ['Generals run a whole war', 'One switch for each war, or for every new one. They move the armies, fleets and planes and call reserves, as carefully or boldly as you like. Take it back at any time in the War room.'],
+    ['Seven more advisors', 'Laws and people, the decision tree, companies and food, other nations, faith and culture, health and disasters, voyages and space. Switch each on or off.'],
+    ['The Control tab', 'See who runs every department, war, army and fleet, and take it back or hand it over with one click.'],
+    ['Officers with a mind of their own', 'Open an officer school, learn from the last war, hear from generals who refuse a bad attack, and prepare one bold night.'],
+    ['Quit game', 'The main menu, the pause menu and the end screen of the Windows game now have it.'],
+    ['Learn from how I play', 'Settings, Gameplay. Off until you turn it on. It notes where you get stuck in a report you can save. Nothing is sent.'],
+    ['Save battery and Speed test', 'Settings, Video. The test suggests the best settings for your PC or phone.'],
+    ['Peace conference repaired', 'Making a beaten country pay and choosing who gets a region did nothing in a campaign. They work again.'],
+  ] },
   { n: 27, d: '1 January 2027', t: 'Clear borders and a faster clock', l: [
     ['Clear borders', 'Every country has a crisp line in its own color, neighbors no longer look alike, and armies stand back from the border.'],
     ['What needs to be done', 'Rest the mouse on a reminder, the envelope or an alert sign and a list shows what to do. A click on a line goes there. On the phone, press and hold.'],
