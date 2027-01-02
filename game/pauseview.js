@@ -7,7 +7,7 @@ const b = (t, a, c = '') => `<button class="${c}" data-a="${a}">${t}</button>`, 
 const view = () => { const s = S(), n = s.me, mine = NG.mine ? NG.saved(s) : G.nm(n), P = pc(), ch = !!s.ch, hard = U.pairs[0][1][s.hard ?? 1];
   return `<button hidden data-a="back" aria-label="Back"></button><div class="pmh">${U.face(n)}<div><h2>${mine.replace(/^./, q => q.toUpperCase())}</h2><p>${G.cast.when(s)[0]}<i></i>${ch ? 'Challenge' : hard}<i></i><span class="good">Saved</span></p></div></div>
   <div class="pm">${b('Resume', 'resume', 'go w')}
-  ${cap('Campaign')}${ch ? b('New game', 'new', 'w') : `${b('Campaigns and backup', 'cp:open', 'w')}${b('Rewind', 'rw:open', globalThis.GS ? '' : 'w')}${globalThis.GS ? b('Campaign rules', 'gs') : ''}${b('New game', 'new', 'w')}`}
+  ${cap('Campaign')}${ch ? (s.over ? '' : b('Save game', 'rw:save')) + b('New game', 'new', s.over ? 'w' : '') : `${s.over ? '' : b('Save game', 'rw:save')}${b('Rewind', 'rw:open', s.over ? 'w' : '')}${b('Campaigns and backup', 'cp:open', 'w')}${globalThis.GS ? b('Campaign rules', 'gs') : ''}${b('New game', 'new', globalThis.GS ? '' : 'w')}`}
   ${cap('Options')}${P ? b('Settings', 'set:open') + b('Sound', 'set:Sound') + '<button data-dk="keys">Keys</button><button class="words" data-dk="full">' + (document.fullscreenElement ? 'Leave full screen' : 'Full screen') + '</button>' : b('Settings', 'set:open') + b('Sound', 'fsound')}
   ${cap('Help')}${b('How to play', 'help')}${b('Encyclopedia', 'fenc')}${b('What’s new', 'news')}${b('About', 'about')}
   <hr>${b('Main menu', 'main', 'w')}</div>`; };

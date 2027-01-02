@@ -1,0 +1,25 @@
+// Checks the rules of mend.js in all five starts, and an old save. node tools/mend.js
+const F=require('./mods'),cp=require('child_process'),g=require('path').resolve(__dirname,'../game');
+const old=cp.execFileSync('node',['-e',`for(const f of ${JSON.stringify(F.filter(f=>f!='mend'))})require('${g}/'+f+'.js');G.fresh('JAP',5);for(let i=0;i<500;i++){G.day();G.S.q=[]}process.stdout.write(JSON.stringify(G.S))`],{maxBuffer:1e8});
+for(const f of F)require('../game/'+f+'.js');let said=[],bad=0;const text=(t,w)=>{if(typeof t!='string'||/undefined|NaN|null|\[object|  |—/.test(t)){bad++;console.log('BAD TEXT',w,t)}};G.onNews=t=>{said.push(t)};const M=G.md,K=MENDR,ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',t,x)},clean=()=>!/NaN|null|Infinity|undefined/.test(JSON.stringify(G.S.md)),keep=()=>{const s=JSON.stringify(G.S);return()=>G.load(JSON.parse(s))},run=n=>{for(let i=0;i<n&&!G.S.over;i++){G.day();G.S.q=[];G.S.mail=[]}};
+{const d=JSON.parse(old);G.load(d);ok('old save starts without it',!d.md);run(500);ok('and plays on',clean()&&!!G.S.md);const t=JSON.stringify(G.S);G.load(JSON.parse(t));run(40);ok('saved and loaded',clean())}
+for(const[w,n]of[[-336,'CTG'],[1936,'USA'],[1950,'FRA'],[2000,'CHN'],[2040,'GER']]){
+w==1936?G.fresh(n,4):G.fresh(n,4,{w});run(70);G.N(n).inf=150;G.S.war=[];G.S.bat={};const x=M.X();Object.assign(x,{nd:[],bt:{},pl:[],cu:[],w:{},mem:{}});if(G.S.ec)G.ec.K(n).m=G.ec.gdp(n)*.5;const a=G.powers().filter(p=>p!=n&&!G.boss(p)&&!G.allied(n,p)).sort((p,q)=>G.indOf(p)-G.indOf(q))[2],m=G.mn.lesser().find(m=>G.alive(m)&&!G.boss(m)),id=G.regs(a).sort((p,q)=>G.S.r[q].ind-G.S.r[p].ind)[0];
+// disaster
+const R=G.S.r[id];G.od.hit(id,1);const i0=R.ind;G.S.od.log.push({d:G.S.day,k:'quake',t:'x',id});G.S.day++;M.look();const c=M.caseOf(a);ok(w+' a disaster is noticed',!!c);M.look();G.S.day++;M.look();ok(w+' only once',M.X().nd.filter(y=>y.id==id).length==1);
+{const k=keep(),c=M.caseOf(a);G.N(a).op[n]=-60;c.by={};const p=M.X().mem,b=G.powers().find(q=>q!=a&&q!=n),o=G.op(a,n),ob=G.op(b,n),rich=G.S.ec?G.ec.K(n).m:0;ok(w+' food',M.help(n,c,'f')&&(!G.S.ec||G.ec.K(n).m<rich)&&(G.S.r[id].ind>i0||!G.S.od.rb.length));ok(w+' doctors',M.help(n,c,'d')&&!M.help(n,c,'d')&&G.N(n).inf<150);ok(w+' a rival doesn’t forget',G.op(a,n)>o+15&&M.owes(a,n)==2&&G.op(b,n)>ob,`${Math.round(o)} to ${Math.round(G.op(a,n))}`);
+// they come back
+let t=0;for(let i=0;i<20;i++){const c2={n,id:G.regs(n)[0],k:'flood',d:G.S.day,by:{}};M.answer(c2);if(c2.by[a])t++}ok(w+' and comes to you one day',t>8&&t<20,t+' of 20, '+(said.filter(s=>/not forgotten/.test(s))[0]||''));said.forEach(s=>text(s,'news'));k()}
+{const k=keep(),E=G.hi.EV.od_aid,c={w:a,id,k:'quake'};E.show(c).flat(2).forEach(y=>typeof y=='number'||y==null||text(y,'aid'));const o=M.owes(a,n);M.X().nd=[];E.do(n,c,0);ok(w+' the old question counts too',M.owes(a,n)==o+2);G.S.q=[];k()}
+// sick
+if(G.il){const k=keep();G.il.X().o=null;G.il.begin(id);const o=G.il.now();for(const r of G.regs(a))o.r[r]=.2;run(0);G.il.tick;const v=o.r[id];G.S.day++;const was=M.sick(n).some(s=>s[0]==a);ok(w+' doctors for the sick',was&&M.nurse(n,a)&&G.il.now().r[id]<v&&!M.nurse(n,a)&&M.sick(n).some(s=>s[0]==a));k()}
+// a war is lost
+{const k=keep();G.addWar(n,a);M.wars();for(const r of G.regs(a))G.S.r[r].ind*=.5;G.peace(n,a,'none');said=[];M.wars();ok(w+' a beaten rival',M.beaten(n).includes(a),said[0]);k()}
+{const q=G.mn.lesser().filter(z=>G.alive(z)&&!G.boss(z))[1],k=keep();G.addWar(n,q);G.pol.fate(q,n,'free');ok(w+' a small one set free',M.beaten(n).includes(q)||!G.alive(q));k()}
+M.down(a,n,G.indOf(a)*.5);for(const r of G.regs(a)){G.S.r[r].ind*=.66}G.N(a).op[n]=-60;G.N(a).base[n]=-60;G.S.war=[];const C=M.cost(n,a),b0=M.X().bt[a].x,ind=G.indOf(a),o=-60,me=G.S.ec?G.ec.gdp(n):1;ok(w+' can be rebuilt',!M.whyPlan(n,a),`${M.say(C.v)} a month, ${Math.round(C.v*12000/me)/10}% of GDP a year, share ${C.q.toFixed(2)}`);const p=M.start(n,a);ok(w+' started',!!p&&!M.start(n,a));
+for(let i=0;i<K.plan.months&&M.plan(a);i++){if(G.S.ec)G.ec.K(n).m+=C.v*2;M.work()}ok(w+' industry is back',G.indOf(a)>ind+b0*C.q*.9,`${ind.toFixed(1)} to ${G.indOf(a).toFixed(1)}`);ok(w+' a friend and a customer',G.op(a,n)>o+25&&M.customers(n).some(c=>c.n==a)&&M.grateful(a,n)&&!!G.canWar(a,n),`${o} to ${Math.round(G.op(a,n))}, ${M.say(M.cash(n))} a month`);
+{const k=keep();G.S.war=[];M.X().bt={};M.down(a,n,2);const z=M.start(n,a);if(z){G.addWar(n,a);M.work()}ok(w+' war ends a plan',!M.plan(a));k()}
+// offered to the player
+{const E=G.hi.EV.md_offer,c={z:a};M.X().cu=[];G.S.war=[];M.X().bt[n]={d:G.S.day,by:a,x:3};E.show(c).flat(2).forEach(y=>typeof y=='number'||text(y,'offer'));for(const i of[0,1]){const k=keep();if(G.S.ec)G.ec.K(a).m=G.ec.gdp(a);E.do(n,c,i);ok(w+' offer answer '+i,clean()&&(i?1:!!M.plan(n)));if(!i){const v=G.indOf(n);M.work();if(G.indOf(n)<=v)bad++,console.log('FAIL no bricks')}k()}delete M.X().bt[n]}
+run(900);ok(w+' three years alone',clean(),`${M.X().nd.length} disasters, ${Object.keys(M.X().bt).length} beaten, ${M.X().pl.length} plans`)}
+console.log(bad?bad+' FAILED':'all good');process.exit(bad?1:0);

@@ -1,0 +1,7 @@
+// pictures of the title and the ends: TITLE=1 node tools/title.js open,upright,closed,side [title|cont|win|lose|tech|war]
+require('./fin')((process.argv[2]||'open').split(','),async(p,n)=>{const ok=(process.argv[3]||'title').split(','),s=async k=>{await p.screenshot({path:`/tmp/t-${n}-${k}.png`});console.log(n,k)};
+if(ok.includes('title')){await p.waitForTimeout(3200);await s('title')}if(ok.join()=='title')return;
+await p.evaluate(()=>{const a=document.querySelector('[data-a=tvnew]');a&&a.click()});if(ok.includes('setup')){await p.waitForTimeout(200);await s('setup')}await p.evaluate(()=>{document.querySelector('[data-a="ngyear:1936"]')?.click();document.querySelector('[data-a="choose:GER"]').click();document.querySelector('[data-a=begin]').click()});await p.waitForTimeout(600);
+if(ok.includes('war')){await p.evaluate(()=>{MV.goTo('BER',1.3);G.declare('GER','POL');UI.v=null});await p.waitForTimeout(900);await s('war')}
+if(ok.includes('cont')){await p.reload();await p.waitForTimeout(3600);await s('cont');await p.evaluate(()=>document.querySelector('[data-a=cont]').click());await p.waitForTimeout(400)}
+for(const[k,o]of Object.entries({win:{win:1,d:3000},lose:{win:0,by:'SOV',d:2100},tech:{win:1,tech:1,by:'GER',d:36500}}))if(ok.includes(k)){await p.evaluate(([k,o])=>{if(k=='win')for(const r of MAP.R)if(Math.random()<.5)G.S.r[r.id].c='GER';G.S.q=[];G.S.over=o;TV.hide();document.querySelector('[data-a="tab:home"]').click()},[k,o]);await p.waitForTimeout(3000);await s(k)}});

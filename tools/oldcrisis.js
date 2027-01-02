@@ -1,0 +1,5 @@
+// Loads a save made before civil wars and standoffs. node tools/oldcrisis.js <older game folder>
+const cp=require('child_process'),o=require('path').resolve(process.argv[2]),F=['map','data','sim','politics','summit','history','minors','paths','decisions','rulers','tech','buildings','supply','navy','unique','odd'],L=(d,l)=>l.filter(f=>require('fs').existsSync(require('path').resolve(__dirname,d,f+'.js'))).map(f=>`require('${d}/${f}.js')`).join(';');
+const js=cp.execFileSync('node',['-e',L(o,[...F,'ai','spies','rivals'])+`;G.fresh('GER',5);for(let i=0;i<900;i++){G.day();G.S.q=[]}process.stdout.write(JSON.stringify(G.S))`],{maxBuffer:1e8});
+for(const f of[...F,'civil','nuke','ai','spies'])require('../game/'+f+'.js');const d=JSON.parse(js);if(d.cw)throw Error('not old');G.load(d);if(G.S.cw.spa)throw Error('Spain would start late');const a=G.S.day;G.N('FRA').sup.com=40;G.S.war=[];const w=G.cw.start('FRA','com');for(let i=0;i<900&&!G.S.over;i++){G.day();G.S.q=[];if(i==100)G.load(JSON.parse(JSON.stringify(G.S)))}
+console.log('old save ok',a,'->',G.S.day,'civil war',w?G.S.story.filter(x=>/civil war in France/i.test(x.t)).map(x=>x.t).join(' '):'did not start');

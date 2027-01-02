@@ -1,0 +1,5 @@
+// pictures of chosen states: node tools/fin.js name... (env P=GER K=zoom ID=region)
+const S={open:[951,669,{right:84,bottom:34}],upright:[669,951,{top:82,bottom:34}],closed:[461,678,{top:82,bottom:34}],side:[678,461,{right:82,bottom:21}]};
+module.exports=(names,fn)=>require('./shot')(async open=>{for(const n of names){const[w,h,i]=S[n],p=await open(w,h),c=await p.context().newCDPSession(p);await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,left:0,right:0,bottom:0,...i}});await p.waitForTimeout(200);await fn(p,n);await p.context().close()}});
+if(require.main==module)module.exports((process.argv[2]||'open').split(','),async(p,n)=>{const C=process.env.P||'GER';await p.evaluate(C=>{const b=document.querySelector(`[data-a="go0"]`);b&&b.click();const x=document.querySelector(`[data-a="choose:${C}"]`);x&&x.click();document.querySelector('[data-a=begin]').click()},C);await p.waitForTimeout(500);
+for(const k of (process.env.K||'.9,1.8,3').split(',')){await p.evaluate(([k,id])=>{MV.goTo(id,+k)},[k,process.env.ID||'BER']);await p.waitForTimeout(700);await p.screenshot({path:`/tmp/f-${n}-${k}.png`})}});

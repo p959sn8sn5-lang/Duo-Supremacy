@@ -1,0 +1,31 @@
+// Puts commanders and peace conferences into the game. node add-command.js <folder with game/ and tools/>. Safe to run twice; writes nothing if a place can't be found.
+const fs=require('fs'),p=require('path'),root=process.argv[2],here=p.join(__dirname,'..');const E=[
+['game/index.html','<script src="unique.js"></script>','<script src="unique.js"></script><script src="command.js"></script><script src="peace.js"></script>'],
+['game/index.html','<script src="mapview.js"></script>','<script src="mapview.js"></script><script src="staffview.js"></script>'],
+['game/sim.js',"? a.from : id)) }));","? a.from : id) * (G.cm ? G.cm.mul(a.n, id, 'a', i, a.sea, a.from) : 1)) }));"],
+['game/sim.js',"* G.su.mul(n, id)) }));","* G.su.mul(n, id) * (G.cm ? G.cm.mul(n, id, 'd', i) : 1)) }));"],
+['game/sim.js',"  G.onBattle && G.onBattle(id, won, B);","  if (G.pc) G.pc.note(id, won, B, was); if (G.cm) G.cm.ended(id, won, B, was);\n  G.onBattle && G.onBattle(id, won, B);"],
+['game/sim.js',"  if (!alive(n)) return; const left = regs(n);","  if (!alive(n) || G.pc && G.pc.waiting(n)) return; const left = regs(n);"],
+['game/sim.js',"  if (big == me()) { stop({ k: 'victory', n }); return; }","  if (G.pc && G.pc.call(n)) return; // several winners: peace.js\n  if (big == me()) { stop({ k: 'victory', n }); return; }"],
+['game/sim.js',"  if (dom == 1) month(mon);","  if (G.cm) G.cm.tick();\n  if (dom == 1) month(mon);"],
+['game/sim.js',"if (G.od) G.od.month(mon);","if (G.od) G.od.month(mon); if (G.cm) G.cm.month(); if (G.pc) G.pc.month();"],
+['game/sim.js',"if (G.od) G.od.fill(S); S.war.push(","if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); S.war.push("],
+['game/sim.js',"if (G.od) G.od.fill(S); return S; };","if (G.od) G.od.fill(S); if (G.cm) G.cm.fill(S), G.pc.fill(S); return S; };"],
+['game/navy.js',"? era(k, f.n || me()) : a == 'hunt' || a == 'raid' ? G.te.mul(f.n || me(), a) : 1))) * (.4 + .6 * f.hp);","? era(k, f.n || me()) : a == 'hunt' || a == 'raid' ? G.te.mul(f.n || me(), a) : 1))) * (.4 + .6 * f.hp) * (G.cm ? G.cm.sea(f, a) : 1);"],
+['game/navy.js',"const win = pa > pb * 1.25 ? 1 : pb > pa * 1.25 ? -1 : 0;","const win = pa > pb * 1.25 ? 1 : pb > pa * 1.25 ? -1 : 0; if (G.cm) G.cm.seaEnded(A, B, la, lb, win);"],
+['game/battle.js',"  const mix = l =>","  if (G.cm) add('Commanders', G.cm.vs(B, id, own), a((s, i) => G.cm.mul(s.n, id, 'a', i, s.sea, s.from)) / d((s, i) => G.cm.mul(s.n, id, 'd', i)));\n  const mix = l =>"],
+['game/mapview.js',"  // names\n","  if (globalThis.CV) CV.map(c, { cam, sx, sy, onS, um });\n  // names\n"],
+['game/ui.js',"MV.sel = e.x && RM[e.x] ? e.x : null;","MV.sel = e.x && RM[e.x] ? e.x : null; if (globalThis.CV) CV.marks(e);"],
+['game/ui.js',"\nconst said0 = n =>","\nglobalThis.CV && CV.screens({ V, A, Q, btn, bar, back, go, render, say, ui, list, fold, save: () => save() });\nconst said0 = n =>"],
+['game/ui.js','<div class="card" id="gens">',"${globalThis.CV ? CV.home() : ''}<div class=\"card\" id=\"gens\">"],
+['game/ui.js','<div class="card"><h3>Its job</h3>',"${globalThis.CV ? CV.fleet(f) : ''}<div class=\"card\"><h3>Its job</h3>"],
+['game/ui.js',"  if (own == m && G.N(m).mus != id) h +=","  if (globalThis.CV) h += CV.region(id);\n  if (own == m && G.N(m).mus != id) h +="],
+['game/ui.js',"${fold('pown', ","${globalThis.CV ? CV.power(n) : ''}${fold('pown', "],
+['game/ui.js',"notes.push('your planes help');","notes.push('your planes help'); if (globalThis.CV && CV.note(id, me())) notes.push(CV.note(id, me()));"],
+['game/ui.js','["Map filters", ','["Commanders", "A general leads every battle in their region and next to it. An admiral leads one fleet. See them under Home."], ["Peace conferences", "When several countries win a war together, they share out the land. Take too much and an ally may walk out."], ["Map filters", '],
+['game/sound.js',"call: () => big('callup'),","call: () => big('callup'), conf: () => big('summit'), cdr: e => big(e.why == 'old' ? 'ruler' : 'bad'),"],
+['tools/autoplay.js',"require('../game/unique.js');","require('../game/unique.js');if(!process.env.NOCMD){require('../game/command.js');require('../game/peace.js')}"],
+['tools/autoplay.js',"if(e.k=='call')","if(e.k=='conf')G.pc.apply(e.T);if(e.k=='call')"],
+];
+let bad=0;const T={};for(const[f,a,b]of E){const t=T[f]??=fs.readFileSync(p.join(root,f),'utf8');if(t.includes(b)){console.log('already there',f);continue}const k=t.split(a).length-1;if(k!=1){bad++;console.log('BY HAND',f,'found',k,'times:',a.slice(0,80));continue}T[f]=t.replace(a,()=>b)}
+if(bad)console.log('Nothing was written.');else{for(const f in T)fs.writeFileSync(p.join(root,f),T[f]);for(const f of['command.js','peace.js','staffview.js'])fs.copyFileSync(p.join(here,f),p.join(root,'game',f));console.log('All edits are in.')}

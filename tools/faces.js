@@ -1,0 +1,4 @@
+// Contact sheet of random portraits. node tools/faces.js out.png [first seed]
+require('../game/portrait.js');const fs=require('fs'),{chromium}=require('playwright-core');const L=['pale','pale','south','east','brown','deep'],G=['dem','com','aut','mon','dem','fas'];let h='',s=+process.argv[3]||1;
+for(let r=0;r<5;r++)for(let i=0;i<12;i++){const k=s++;h+=FACE.svg({s:k*7919,f:i%3==2?1:0,age:38+(k*13)%44,look:L[i%6],gov:G[(r+i)%6],year:[1940,1940,1975,1990,2040][r],tint:['#3f8f83','#8d4a3c','#b9853b','#8a6bb0','#4a7fc1','#7d9a3e'][i%6],mood:[0,.8,-.8][k%3]})}
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}),p=await b.newPage({viewport:{width:1560,height:740}});await p.setContent('<style>body{margin:4px;background:#101c22;display:flex;flex-wrap:wrap;gap:4px}svg{width:125px;height:142px}</style>'+h);await p.screenshot({path:process.argv[2]});await b.close()})();

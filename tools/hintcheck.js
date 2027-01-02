@@ -1,0 +1,11 @@
+// Every button on the PC has a hint, and no hint is broken.  node tools/hintcheck.js [page,page...]   Lists buttons without one.
+const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const srv=http.createServer((q,r)=>fs.readFile(path.join(__dirname,'../game',q.url=='/'?'index.html':q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(q.url)]||'text/html'});r.end(d||'')})).listen(0);
+const pages=(process.argv[2]||'tab:world,tab:home,tab:lab,tab:navy,tab:politics,tab:treaties,econ,market,spies,prod,cons').split(',');let fail=0;
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4']});
+await Promise.all(['-336','1936','2000','2040'].map(async y=>{const c=await b.newContext({viewport:{width:1600,height:900}});await c.addInitScript(()=>{for(const[k,v]of[['duo-news','999'],['duo-tales','off'],['duo-guide','done'],['duo-title','off'],['duo-pc','1']])localStorage.setItem(k,v)});
+const p=await c.newPage();await p.goto('http://localhost:'+srv.address().port+'/',{waitUntil:'load'});await p.waitForTimeout(1500);
+const r=await p.evaluate(async([y,pages])=>{const w=t=>new Promise(r=>setTimeout(r,t));document.querySelector(`[data-a="ngyear:${y}"]`).click();document.querySelector('[data-a=begin]').click();await w(1500);let n=0,has=0;const miss={},bad={};
+for(const a of pages){G.S.q.length=0;DU.act(a);await w(150);document.querySelectorAll('#app [data-a],#app [data-ct],#app [title]').forEach(b=>{const k=b.dataset.ct||b.dataset.a||b.title;let t='';n++;try{t=CMD.find(b)}catch(e){bad[k]=e.message}if(/undefined|NaN|\[object/.test(t))bad[k]=t.slice(0,200);if(t)has++;else miss[k]=b.textContent.trim().slice(0,30)})}return{n,has,miss,bad}},[y,pages]);
+const B=Object.entries(r.bad);if(B.length)fail=1;console.log(`${B.length?'FAIL':'ok  '} ${y}: ${r.has} of ${r.n} have a hint. Without: ${Object.entries(r.miss).map(x=>x.join(' = ')).join('; ')||'none'}`);B.forEach(x=>console.log('  BROKEN',...x))}));
+await b.close();srv.close();process.exit(fail)})();

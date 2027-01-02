@@ -1,0 +1,1 @@
+const s=require('sharp');const [,,o,w,c,...f]=process.argv;(async()=>{const b=await Promise.all(f.map(x=>s(x).resize(+w).toBuffer()));const h=(await s(b[0]).metadata()).height;await s({create:{width:w*c,height:h*Math.ceil(f.length/c),channels:3,background:"#555"}}).composite(b.map((x,i)=>({input:x,left:i%c*w,top:Math.floor(i/c)*h}))).png().toFile(o)})()

@@ -88,17 +88,17 @@ const held = n => { const w = X().w; return WK.filter(k => w[k] && S().r[w[k].id
 const fits = (id, at) => at == 'coast' ? RM[id].s.length > 0 : at == 'high' ? /hill|mountain/.test(RM[id].t) : at == 'city' ? S().r[id].ind >= 2 || RM[id].t == 'city' : true;
 const sites = (n, k) => { const cap = POWERS[n].cap, near = id => RM[id].n.some(a => isP(S().r[a].c) && S().r[a].c != n && !allied(n, S().r[a].c)), taken = new Set(WK.filter(x => X().w[x]).map(x => X().w[x].id)), v = id => S().r[id].ind + (isCore(id, n) ? 6 : 0) + (id == cap ? 2 : 0) - (near(id) ? 5 : 0) - (taken.has(id) ? 4 : 0); return regs(n).filter(id => S().r[id].o == n && !S().bat[id] && fits(id, WONDERS[k].at)).sort((a, b) => v(b) - v(a)); };
 const open = k => !X().w[k] && G.year() >= G.lin(WONDERS[k].y), whyNot = (n, k) => X().w[k] ? 'Already built' : G.year() < G.lin(WONDERS[k].y) ? `From ${G.yt(WONDERS[k].y)}` : boss(n) ? 'You answer to another power' : !sites(n, k).length ? { coast: 'Needs a coast', high: 'Needs hills or mountains', city: 'Needs a region with 2 industry' }[WONDERS[k].at] || 'No safe place' : '';
-let fee = null; // the same for everyone while one day is counted, so it is worked out once
-const price = n => { let b = fee; if (b == null) { const l = G.still(() => powers().map(G.net)).filter(x => x > 0); b = Math.max(20, K.price * sum(l) / (l.length || 1)); if (fee === undefined) fee = b; } return b * (1 + K.held * held(n).length); };
+let nets = {}, fee = null; // the same for everyone while one day is counted, so it is worked out once
+const price = n => { let b = fee; if (b == null) { const L = powers(), v = G.still(() => L.map(G.net)), l = v.filter(x => x > 0); if (fee === undefined) L.forEach((p, i) => nets[p] = v[i]); b = Math.max(20, K.price * sum(l) / (l.length || 1)); if (fee === undefined) fee = b; } return b * (1 + K.held * held(n).length); };
 const left = n => { const w = P(n).wd, out = G.net(n) * P(n).sh; return w ? out > 0 ? (1 - w.pr) * price(n) / out : 999 : 0; }; // months
 const begin = (n, k, id) => { if (whyNot(n, k) || !fits(id, WONDERS[k].at) || S().r[id].c != n) return false; const p = P(n), o = p.wd; p.wd = { k, id, pr: o && o.k == k ? o.pr : 0, d: S().day }; return true; };
 const cancel = n => { P(n).wd = null; }, share = (n, v) => { P(n).sh = clamp(v, .05, .5); };
 const rivals = k => powers().filter(n => P(n).wd && P(n).wd.k == k);
 const consol = (n, w) => { const id = rich(n), v = Math.round(w.pr * price(n) / G.cost(n, 4) * 5) / 10; if (id && v > 0) S().r[id].ind += v; return v; };
-const built = (n, w) => { if (fee) fee = undefined; const W = WONDERS[w.k]; X().w[w.k] = { id: w.id, n, d: S().day }; P(n).wd = null; S().sm.p[n] = (S().sm.p[n] || 0) + 3; const t = `${The(n)} finished ${low(W.t)} in ${rn(w.id)}.`; G.news(t, n == me() ? 'good' : '', [n]); G.story(t); deed(n, 5, 'build', `${W.t} was finished`);
+const built = (n, w) => { if (fee) fee = undefined, nets = {}; const W = WONDERS[w.k]; X().w[w.k] = { id: w.id, n, d: S().day }; P(n).wd = null; S().sm.p[n] = (S().sm.p[n] || 0) + 3; const t = `${The(n)} finished ${low(W.t)} in ${rn(w.id)}.`; G.news(t, n == me() ? 'good' : '', [n]); G.story(t); deed(n, 5, 'build', `${W.t} was finished`);
   for (const r of rivals(w.k)) { const v = consol(r, P(r).wd); P(r).wd = null; if (r == me()) G.news(`${The(n)} finished ${low(W.t)} before you. Your workers turned what they had into ${v} industry.`, 'bad', [n]); } };
 const low = t => t.replace(/^The /, 'the ');
-const work = n => { const p = P(n), w = p.wd; if (!w) return; if (S().r[w.id].c != n) { p.wd = null; if (n == me()) G.news(`You lost ${rn(w.id)}, and the building site of ${low(WONDERS[w.k].t)} with it.`, 'bad', [n]); return; } if (S().bat[w.id]) return; w.pr += G.net(n) * p.sh / 30.4 / price(n); if (w.pr >= 1) built(n, w); else if (w.pr > .6 && !w.told && n != me()) { w.told = 1; if (P(me()).wd && P(me()).wd.k == w.k) G.news(`${The(n)} is ahead of you with ${low(WONDERS[w.k].t)}.`, 'bad', [n]); } };
+const work = n => { const p = P(n), w = p.wd; if (!w) return; if (S().r[w.id].c != n) { p.wd = null; if (n == me()) G.news(`You lost ${rn(w.id)}, and the building site of ${low(WONDERS[w.k].t)} with it.`, 'bad', [n]); return; } if (S().bat[w.id]) return; const cost = price(n); w.pr += (nets[n] ?? G.net(n)) * p.sh / 30.4 / cost; if (w.pr >= 1) built(n, w); else if (w.pr > .6 && !w.told && n != me()) { w.told = 1; if (P(me()).wd && P(me()).wd.k == w.k) G.news(`${The(n)} is ahead of you with ${low(WONDERS[w.k].t)}.`, 'bad', [n]); } };
 const plan = n => { const p = P(n), war = !atPeace(n); p.sh = war ? .05 : .14; if (p.wd || war || boss(n) || G.net(n) < 1.5 || rnd() > .035) return; const l = WK.filter(k => open(k) && !whyNot(n, k)); if (l.length) { const k = l.sort((a, b) => hash(n + a + X().t0) - hash(n + b + X().t0))[0]; begin(n, k, sites(n, k)[0]); } };
 
 // ---------- one-time powers ----------
@@ -108,10 +108,10 @@ const targets = (n, k) => ACES[k].on == 'foe' ? enemies(n).filter(x => alive(x) 
 const tough = x => N(x).sta > 70 ? .5 : 1; // a steady country shrugs off half
 const use = (n, k, x) => { const p = P(n), A = ACES[k]; if (!aces(n).includes(k) || A.on && !targets(n, k).includes(x)) return ''; p.used[k] = S().day; let t = `${The(n)} used its one-time power: ${A.t.toLowerCase()}.`;
   if (A.days && !A.on) p.on[k] = S().day + A.days;
-  if (k == 'phone') { G.tension(-25); for (const o of powers()) if (o != n && !atWar(o, n)) { G.addOp(o, n, 12); G.addTr(o, n, 8); } }
+  if (k == 'phone') { G.tension(-25, 'A direct line between leaders'); for (const o of powers()) if (o != n && !atWar(o, n)) { G.addOp(o, n, 12); G.addTr(o, n, 8); } }
   if (k == 'dark') { const q = tough(x); P(x).on.hit = S().day + A.days; P(x).hit = q; G.hi.buff(x, 'prod', 1 - .3 * q, A.days / 365); G.addOp(x, n, -25); t = `The lights went out in ${the(x)}. ${The(n)} was behind it.`; }
   if (k == 'truth') { N(x).sta = Math.max(5, N(x).sta - 15 * tough(x)); for (const o of powers()) if (o != x) { G.addTr(o, x, -12); G.addOp(o, x, -6); } G.addOp(x, n, -15); t = `The secrets of ${the(x)} are in every newspaper.`; }
-  if (k == 'lance') { const id = big(x), u = S().r[id].st[x]; let c = 0; for (let i = 0; i < 4; i++) { const d = Math.floor(u[i] / 2); u[i] -= d; c += d; } G.tension(5); t = `A beam from the sky hit ${rn(id)}. ${The(x)} lost ${c} units.`; }
+  if (k == 'lance') { const id = big(x), u = S().r[id].st[x]; let c = 0; for (let i = 0; i < 4; i++) { const d = Math.floor(u[i] / 2); u[i] -= d; c += d; } G.tension(5, 'A new weapon was used'); t = `A beam from the sky hit ${rn(id)}. ${The(x)} lost ${c} units.`; }
   if (k == 'dawn') { N(n).sta = Math.max(90, N(n).sta); for (const id of regs(n)) if (isCore(id, n)) S().r[id].ind = Math.round(S().r[id].ind * 11.5) / 10; }
   G.news(t, x == me() ? 'bad' : n == me() ? 'good' : atWar(n, me()) ? 'bad' : '', x ? [n, x] : [n]); G.story(t); return t; };
 const think = n => { for (const e of offer(n)) pickAce(n, AK.filter(k => ACES[k].era == e)[hash(n + e + X().t0) % 2]); const war = enemies(n).filter(isP), l = aces(n); if (!l.length) return; for (const k of l) { const t = ACES[k].on ? targets(n, k).filter(x => atWar(n, x)) : []; let go = 0;
@@ -143,7 +143,7 @@ const te0 = G.te.mul; G.te.mul = (n, k) => te0(n, k) * (k == 'sup' ? 1 + fx(n, '
 if (G.fr) { const v0 = G.fr.voice; G.fr.voice = n => v0(n) + fx(n, 'vote'); }
 
 // ---------- time ----------
-const tick = () => { const g = X(), d = S().day; fee = undefined; for (const n of powers()) { work(n); if (S().over) { fee = null; return; } } fee = null; drill(); if (d % 5 == 1) { dig(); for (const n of powers()) if (n != me()) think(n); } if (d >= g.next) turn(); };
+const tick = () => { const g = X(), d = S().day; fee = undefined; nets = {}; for (const n of powers()) { work(n); if (S().over) { fee = null; nets = {}; return; } } fee = null; nets = {}; drill(); if (d % 5 == 1) { dig(); for (const n of powers()) if (n != me()) think(n); } if (d >= g.next) turn(); };
 const month = () => { const jan = G.date().getUTCMonth() == 0; firsts(); for (const n of powers()) { count(n); learn(n, .7, K.up[1]); const w = fx(n, 'warm'); if (w) for (const m of G.mn.lesser()) if (!atWar(m, n)) G.mn.warm(m, n, w, 70);
     const q = G.te.k(n), j = fx(n, 'proj'); if (j && q.pb && q.pp > 0 && G.te.proj(n)) q.pp = Math.min(G.te.pcost(n) * .999, q.pp + G.net(n) * q.pb * j); if (jan && N(n).sta >= 60 && atPeace(n)) deed(n, 1, 'build', 'A steady, peaceful year'); if (n != me()) plan(n); } };
 const waiting = () => { const p = P(me()); return p.dl + offer(me()).length; };

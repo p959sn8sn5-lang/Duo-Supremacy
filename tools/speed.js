@@ -1,0 +1,7 @@
+// How long the player waits for things: starting, panels, days, saving. Slowed processor. node tools/speed.js [slow=4]
+const slow=+process.argv[2]||4;process.env.ANY=1;require('./shot')(async open=>{for(const yr of ['-336','2000']){const p=await open(951,669),c=await p.context().newCDPSession(p);await c.send('Emulation.setCPUThrottlingRate',{rate:slow});await p.reload({waitUntil:'load'});await p.waitForTimeout(1500);const o={};
+o.load=await p.evaluate(()=>Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd));await p.evaluate(y=>document.querySelector(`[data-a="ngyear:${y}"]`).click(),yr);await p.waitForTimeout(600);
+Object.assign(o,await p.evaluate(async()=>{const r={},T=async(n,f)=>{const t=performance.now();await f();r[n]=Math.round(performance.now()-t)};await T('begin',()=>document.querySelector('[data-a=begin]').click());globalThis.TU&&TU.stop();UI.play=false;UI.v=null;G.S.q=[];
+const d=[];for(let i=0;i<400;i++){const t=performance.now();G.day();G.S.q=[];if(i>60)d.push(performance.now()-t)}d.sort((a,b)=>b-a);r.dayMid=+d[d.length>>1].toFixed(1);r.day95=+d[d.length*.05|0].toFixed(0);r.dayWorst=+d[0].toFixed(0);
+for(const t of [...document.querySelectorAll('#tabs [data-a]')].map(b=>b.dataset.a)){for(let i=0;i<2;i++)await T(t+(i?'':'1'),()=>document.querySelector(`#tabs [data-a="${t}"]`).click())}
+await T('region',()=>MV.onTap(G.regs(G.S.me)[0]));await T('draw',()=>MV.draw(0));await T('pagehide(save)',()=>dispatchEvent(new Event('pagehide')));return r}));console.log(yr,JSON.stringify(o));await p.context().close()}})

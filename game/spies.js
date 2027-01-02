@@ -40,7 +40,7 @@ const net = (n, c) => (X().net[n] || {})[c] || 0, setNet = (n, c, v) => { const 
 const log = (t, k = '') => { const l = X().log; l.push({ d: S().day, t, k }); if (l.length > 40) l.splice(0, 10); };
 const tell = (t, k = '', who = []) => { log(t, k); G.news(t, k, who); };
 // How hard it is to spy on a country, 5 to 80.
-const guard = c => { const g = POL.gov(c), home = isP(c) ? at(c, c) : []; return clamp(10 + G.sum(home.map(a => 8 + 4 * rank(a))) + (g == 'com' || g == 'fas' || g == 'aut' ? 8 : 0) + ((N(c).sta ?? 50) - 50) / 7 + (isP(c) ? 4 : -4), 5, 80); };
+const guard = c => { const g = POL.gov(c), home = isP(c) ? at(c, c).filter(a => !a.tw) : []; return clamp(10 + G.sum(home.map(a => 8 + 4 * rank(a))) + (g == 'com' || g == 'fas' || g == 'aut' ? 8 : 0) + ((N(c).sta ?? 50) - 50) / 7 + (isP(c) ? 4 : -4), 5, 80); };
 const tech = (n, id) => G.te && G.te.has ? !!G.te.has(n, id) : yr() >= SPYTECH[id] + (SPYTECH.late[n] ?? 10), gen = n => [3, 2, 1].find(g => tech(n, SATS[g].tech)) || 0;
 const sats = n => X().sat.filter(s => s.n == n), coded = (n, c) => (X().code[n + c] || 0) > S().day, lied = (c, n) => (X().lie[c + n] || 0) > S().day;
 const can = c => alive(c) && c != me();
@@ -84,7 +84,7 @@ const start = (n, a, k, o) => { if (why(n, a, k, o)) return false; const J = SPY
 const cancel = a => { delete a.m; };
 const secrets = (n, c) => S().tre.filter(t => t.sec && (t.a == c || t.b == c) && t.a != n && t.b != n && !t.known.includes(n) && t.cl.some(G.live));
 const learn = (n, t, c) => { t.known.push(n); if (n == me()) { log(`Found a secret treaty between ${the(t.a)} and ${the(t.b)}.`, 'good'); G.stop({ k: 'spy', w: 'heard', t: t.id, c }); } else if (!G.boss(n) && G.hurt(t).some(h => h.who == n) && roll() < .3) G.leak(t, n); };
-const planText = c => { const p = G.ai.plan(c); return p == me() ? 'They are planning to attack you.' : p ? `Their generals are studying maps of ${the(p)}.` : 'They plan no attack for now.'; };
+const planText = c => { const f = G.da && G.da.story(c); if (f) return f; const p = G.ai.plan(c); return p == me() ? 'They are planning to attack you.' : p ? `Their generals are studying maps of ${the(p)}.` : 'They plan no attack for now.'; };
 const blast = (n, c) => { const id = regs(c).sort((a, b) => S().r[b].ind - S().r[a].ind)[0]; if (!id) return ''; S().r[id].ind = Math.max(0, S().r[id].ind * .84); const b = S().r[id].b, k = b && Object.keys(b).sort((x, y) => b[y] - b[x])[0]; if (k && !--b[k]) delete b[k]; return id; };
 const silos = c => G.bl ? regs(c).filter(id => G.bl.loaded(id) > 0).sort((a, b) => G.bl.loaded(b) - G.bl.loaded(a)) : [];
 // What a mission that worked does. Returns the news for the one who ordered it.
@@ -105,31 +105,31 @@ const DO = {
 };
 const HITS = { blast: c => `A factory in your country burned down.`, steal: () => 'Somebody photographed your research.', letter: (n, m) => `A letter turned up that made trouble between you and ${the(m.o)}.`, rails: () => 'Your railways were cut. Your troops fight 10% worse for 3 months.', blind: () => 'Your lookouts and radar are blind for six weeks.', silo: () => 'Somebody broke the missiles in one of your silos.', project: () => 'Saboteurs set back your giant project.', codes: () => '', safe: () => '', lies: () => '' };
 const finish = (n, a) => {
-  const m = a.m, c = a.at, J = SPYJOBS[m.k]; delete a.m; if (!alive(c) || !alive(n)) return; const mine = n == me(), ok = roll() < m.p; let bad = !pro(n) && roll() < (ok ? m.r * .25 : m.r);
+  const m = a.m, c = a.at, J = SPYJOBS[m.k]; delete a.m; if (!alive(c) || !alive(n)) return; const mine = n == me(), ok = roll() < (a.tw == c ? .06 : m.p); a.fl = ok ? 0 : (a.fl || 0) + 1; let bad = !pro(n) && roll() < (ok ? m.r * .25 : m.r);
   if (J.coup && (POL.gov(c) == POL.gov(n) || G.boss(c))) { if (mine) tell(`The coup in ${the(c)} is called off. It is not needed any more.`, '', [n]); return; }
   if (ok) { a.k = Math.min(5.9, a.k + .45); const t = DO[m.k](n, c, m); if (mine) { tell(`${a.c}: ${t}`, 'good', [n]); }
     if (c == me() && HITS[m.k]) { const t = HITS[m.k](c, m), sure = bad || roll() < guard(c) / 90; if (t) tell(t + (sure ? ` It was ${the(n)}.` : ' Nobody knows who did it.'), 'bad', [me()]); X().hit[n] = S().day; }
-    if (m.k != 'coup' && m.k != 'safe') setNet(n, c, net(n, c) - 8); if (m.k == 'coup') { G.tension(2); setNet(n, c, 60); } }
+    if (m.k != 'coup' && m.k != 'safe') setNet(n, c, net(n, c) - 8); if (m.k == 'coup') { G.tension(2, 'A coup'); setNet(n, c, 60); } }
   else { a.k = Math.min(5.9, a.k + .1); setNet(n, c, net(n, c) - 12); if (mine && !bad) tell(`${a.c} could not do it: “${J.t}” in ${the(c)} failed. Nobody noticed.`, '', [n]); }
   if (bad) caught(n, a, J); touch(); };
 // A spy is caught by the country it works in.
 const caught = (n, a, J) => {
-  const c = a.at, m = me(), o = J ? J.op : -5; if (isP(c)) { G.addOp(c, n, o); if (G.rv) G.rv.hurt(c, n, 'plot'); } else N(c).loy[n] = clamp((N(c).loy[n] || 0) + o * .6, 0, 95); if (J && J.tens) { G.tension(J.tens); for (const p of G.powers()) if (p != n && p != c) G.addTr(p, n, -2 * J.tens); }
+  if (n == me() && G.da && G.da.silent(a, a.at)) return; const c = a.at, m = me(), o = J ? J.op : -5; if (isP(c)) { G.addOp(c, n, o); if (G.rv) G.rv.hurt(c, n, 'plot'); } else N(c).loy[n] = clamp((N(c).loy[n] || 0) + o * .6, 0, 95); if (J && J.tens) { G.tension(J.tens, 'A spy was caught'); for (const p of G.powers()) if (p != n && p != c) G.addTr(p, n, -2 * J.tens); }
   setNet(n, c, net(n, c) * .55); delete a.m; const what = J ? ` during “${J.t}”` : '';
   if (n == m) { a.jail = Math.max(1, S().day); a.at = c; log(`${a.c} was caught in ${the(c)}${what}.`, 'bad'); X().auto ? settle(a, N(n).inf > 40 ? 'buy' : 'deny') : G.stop({ k: 'spy', w: 'lost', i: a.i, c, j: J ? J.t : '' }); return; }
-  if (c == m) { X().a[n] = of(n).filter(b => b != a); const j = { i: a.i, n, a, d: S().day }; X().jail.push(j); log(`Your people caught a spy from ${the(n)}${what}.`, 'good'); X().auto ? judge(j.i, 'swap') : G.stop({ k: 'spy', w: 'got', i: a.i, n, j: J ? J.t : '' }); return; }
-  X().a[n] = of(n).filter(b => b != a); if (isP(c) && J && roll() < .5) G.news(`${The(c)} caught a spy from ${the(n)}.`, '', [c, n]); };
+  if (c == m) { X().a[n] = of(n).filter(b => b != a); const j = { i: a.i, n, a, d: S().day }; X().jail.push(j); log(`Your people caught a spy from ${the(n)}${what}.`, 'good'); X().auto ? judge(j.i, G.da && G.da.room(c, n) ? 'turn' : 'swap') : G.stop({ k: 'spy', w: 'got', i: a.i, n, j: J ? J.t : '' }); return; }
+  X().a[n] = of(n).filter(b => b != a); if (G.da) G.da.ai(c, n, a); if (isP(c) && J && roll() < .5) G.news(`${The(c)} caught a spy from ${the(n)}.`, '', [c, n]); };
 const BUY = 15, held = c => X().jail.find(j => j.n == c);
 // What to do about your own spy in a foreign prison.
-const settle = (a, how) => { const c = a.at, n = boss(a), out = () => { delete a.jail; a.at = n; a.d = S().day; touch(); }; if (!a.jail) return '';
+const settle = (a, how) => { const c = a.at, n = boss(a), out = () => { delete a.jail; if (G.da) G.da.back(a, c); a.at = n; a.d = S().day; touch(); }; if (!a.jail) return '';
   if (how == 'buy' && N(n).inf >= BUY) { N(n).inf -= BUY; out(); const t = `${a.c} is home. ${The(c)} took ${BUY} influence for it.`; tell(t, 'good', [n]); return t; }
   if (how == 'swap' && held(c)) { X().jail = X().jail.filter(j => j != held(c)); G.addOp(c, n, 6); out(); const t = `Two spies crossed a bridge at dawn. ${a.c} is home.`; tell(t, 'good', [n]); return t; }
   if (how == 'deny') { X().a[n] = of(n).filter(b => b != a); G.addOp(c, n, 8); const t = `You said you never heard of ${a.c}. The network in ${the(c)} is weaker.`; tell(t, '', [n]); return t; } return ''; };
 // What to do about a foreign spy you hold.
 const judge = (i, how) => { const j = X().jail.find(j => j.i == i), m = me(); if (!j || how == 'keep') return ''; const n = j.n; X().jail = X().jail.filter(x => x != j); let t = '';
   if (how == 'swap') { G.addOp(n, m, 10); N(m).inf = Math.min(150, N(m).inf + 8); t = `You sent the spy back to ${the(n)}. You gain 8 influence, and they owe you one.`; }
-  if (how == 'trial') { G.addOp(n, m, -12); G.tension(1); for (const p of G.powers()) if (p != n && p != m) { G.addTr(p, n, -7); G.addOp(p, n, -4); } t = `The trial was in every newspaper. Every power trusts ${the(n)} less.`; }
-  if (how == 'turn') { if (roll() < .35 + guard(m) * .006) { setNet(n, m, net(n, m) * .25); setNet(m, n, net(m, n) + 25); X().lie[n + m] = Math.max(X().lie[n + m] || 0, S().day + 365); t = `The spy now works for you. Your network in ${the(n)} grows by 25%, and they believe what you tell them: no attack on you for a year.`; } else { G.addOp(n, m, -8); t = `The spy said yes, and was gone the next morning.`; } }
+  if (how == 'trial') { G.addOp(n, m, -12); G.tension(1, 'A double agent'); for (const p of G.powers()) if (p != n && p != m) { G.addTr(p, n, -7); G.addOp(p, n, -4); } t = `The trial was in every newspaper. Every power trusts ${the(n)} less.`; }
+  if (how == 'turn' && G.da) t = G.da.turn(j); else if (how == 'turn') { if (roll() < .35 + guard(m) * .006) { setNet(n, m, net(n, m) * .25); setNet(m, n, net(m, n) + 25); X().lie[n + m] = Math.max(X().lie[n + m] || 0, S().day + 365); t = `The spy now works for you. Your network in ${the(n)} grows by 25%, and they believe what you tell them: no attack on you for a year.`; } else { G.addOp(n, m, -8); t = `The spy said yes, and was gone the next morning.`; } }
   if (how == 'home') { G.addOp(n, m, 4); t = `The spy was put on a train.`; } tell(t, how == 'turn' && t.includes('gone') ? 'bad' : 'good', [m]); touch(); return t; };
 const turnOdds = () => .35 + guard(me()) * .006;
 
@@ -144,10 +144,10 @@ const limit = n => { const g = gen(n); return g ? SATS[g].max : 0; }, order = (n
 const pay = n => { const b = S().sp && S().sp.bld[n]; return b ? Math.min(Math.max(1, G.output(n) * BUILD), b.left + .01) : 0; }, wait = n => { const b = X().bld[n]; return b ? Math.max(1, Math.ceil(b.left / Math.max(1, G.output(n) * BUILD))) : 0; };
 const launch = n => { const b = X().bld[n], K = SATS[b.g], x = X(); delete x.bld[n]; const first = !x.first; if (roll() < K.fail * ((x.fly = x.fly || {})[n] ? .6 : 1)) { const t = first && !x.boom ? `${The(n)} tried to launch a spy satellite. The rocket exploded.` : `A rocket with a satellite of ${the(n)} exploded.`; x.boom = 1; if (n == me()) { tell('Your rocket exploded, and the satellite with it.', 'bad', [n]); G.stop({ k: 'spy', w: 'boom' }); } else G.news(t, '', [n]); return; }
   x.fly[n] = 1; x.sat.push({ i: ++x.id, n, g: b.g, aim: b.aim, d: S().day, e: S().day + Math.round(K.yrs * 365 * (.85 + roll() * .3)) }); touch();
-  if (first) { x.first = n; const t = `${The(n)} launched the first spy satellite in history.`; G.news(t, 'leak', [n]); G.story(t); G.tension(1); G.stop({ k: 'spy', w: 'first', n }); } else if (n == me()) tell(`Your ${K.name.toLowerCase()} is in orbit over ${G.rn(b.aim)}.`, 'good', [n]); };
+  if (first) { x.first = n; const t = `${The(n)} launched the first spy satellite in history.`; G.news(t, 'leak', [n]); G.story(t); G.tension(1, 'The first spy satellite'); G.stop({ k: 'spy', w: 'first', n }); } else if (n == me()) tell(`Your ${K.name.toLowerCase()} is in orbit over ${G.rn(b.aim)}.`, 'good', [n]); };
 const aim = (i, id) => { const s = X().sat.find(s => s.i == i); if (s && RM[id]) { s.aim = id; touch(); } };
 const huntWhy = (n, s) => G.jk && G.jk.ban(n) ? G.jk.ban(n) + '.' : !tech(n, 'asat') ? 'Needs satellite hunters, a later technology.' : (X().hunt || {})[n] > S().day ? `The next rocket is ready in ${Math.ceil((X().hunt[n] - S().day) / 30)} months.` : N(n).inf < HUNT ? `You need ${HUNT} influence.` : G.allied(n, s.n) ? 'They are your ally.' : '', huntOdds = s => s.g == 3 ? .45 : .75;
-const hunt = (n, i) => { const x = X(), s = x.sat.find(s => s.i == i); if (!s || huntWhy(n, s)) return ''; N(n).inf -= HUNT; (x.hunt = x.hunt || {})[n] = S().day + 180; const war = G.atWar(n, s.n); if (!war) { G.addOp(s.n, n, -30); G.tension(5); for (const p of G.powers()) if (p != n && p != s.n) G.addTr(p, n, -5); }
+const hunt = (n, i) => { const x = X(), s = x.sat.find(s => s.i == i); if (!s || huntWhy(n, s)) return ''; N(n).inf -= HUNT; (x.hunt = x.hunt || {})[n] = S().day + 180; const war = G.atWar(n, s.n); if (!war) { G.addOp(s.n, n, -30); G.tension(5, 'A satellite was shot down'); for (const p of G.powers()) if (p != n && p != s.n) G.addTr(p, n, -5); }
   if (roll() > huntOdds(s)) { const t = `${The(n)} fired at a satellite of ${the(s.n)} and missed.`; G.news(t, s.n == me() ? 'bad' : '', [n, s.n]); return 'The rocket missed.'; } x.sat = x.sat.filter(q => q != s); if (G.jk) G.jk.wreck(s, n); let t = `${The(n)} shot down a satellite of ${the(s.n)}.`;
   if (!G.jk && x.sat.length && roll() < .2) { const v = pick(x.sat); x.sat = x.sat.filter(q => q != v); t += ` The wreckage destroyed one of ${the(v.n)} as well.`; } G.news(t, n != me() && t.includes(the(me())) ? 'bad' : 'leak', [n, s.n]); if (!x.hunted) { x.hunted = 1; G.story(t); } touch(); return t; };
 // Where a country would like to look: at its enemies, then at those it fears or dislikes.
@@ -182,7 +182,7 @@ const month = () => { const x = X(), m = me(), d = S().day;
       for (const a of w[c]) if (!pro(n) && !a.m && !(c == m && d - (x.hit['c' + n] ?? -999) < 400) && roll() < (.002 + g / 5000) * (1.25 - rank(a) * .12)) { if (c == m) x.hit['c' + n] = d; caught(n, a, null); break; } }
     for (const c of G.powers()) if (c != n && (net(n, c) >= SEE.hear || coded(n, c))) for (const t of secrets(n, c)) if (roll() < (coded(n, c) ? .5 : .1)) { learn(n, t, c); break; } }
   for (const n of G.powers()) if (!G.boss(n) && (n != m || x.auto)) chief(n);
-  for (const o of G.powers()) if (o != m && !G.boss(o) && !G.atWar(o, m) && !G.boss(m) && d - (x.said[o] ?? -9999) > 800 && G.ai.plan(o) == m && (intel(m, o) >= SEE.plan || sats(m).some(s => circle(s.aim, s.g).has(POWERS[o].cap)))) { const a = (N(o).aims || []).find(a => a.x == m && !a.off); if (a && a.y - yr() > .7) continue; x.said[o] = d; const sat = intel(m, o) < SEE.plan; log(`Warning: ${the(o)} plans to attack you.`, 'bad'); G.stop({ k: 'spy', w: 'warn', n: o, sat }); }
+  for (const o of G.powers()) if (o != m && !G.boss(o) && !G.atWar(o, m) && !G.boss(m) && d - (x.said[o] ?? -9999) > 800 && G.ai.plan(o) == m && (intel(m, o) >= SEE.plan && !(G.da && G.da.blind(o)) || sats(m).some(s => circle(s.aim, s.g).has(POWERS[o].cap)))) { const a = (N(o).aims || []).find(a => a.x == m && !a.off); if (a && a.y - yr() > .7) continue; x.said[o] = d; const sat = intel(m, o) < SEE.plan; log(`Warning: ${the(o)} plans to attack you.`, 'bad'); G.stop({ k: 'spy', w: 'warn', n: o, sat }); }
   const g = gen(m); if (g && (x.told || 0) < g && !G.boss(m)) { x.told = g; G.stop({ k: 'spy', w: 'new', g }); } touch(); };
 // How easily decisions abroad (decisions.js) are found out: a good network hides them.
 const hide = c => 1 - net(me(), c) / 140;

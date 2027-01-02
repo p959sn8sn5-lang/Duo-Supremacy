@@ -1,0 +1,2 @@
+// st.js FILE [every]: short table of long games
+const [,,f,k=0]=process.argv;for(const l of require('fs').readFileSync(f,'utf8').split('\n').filter(l=>l[0]=='{')){const j=JSON.parse(l);console.log('##',j.p,j.style,j.seed,j.end,'wars',j.wars+'/'+j.won,'freed',j.freed||0,'left',j.left);if(+k)j.trace.filter((_,i)=>i%k==0||i>j.trace.length-3).forEach(t=>console.log('  ',t.replace(/^(\d+)/,(_,y)=>'y'+(y-1831)).replace(/inf.*? all/,'all').slice(0,150)))}

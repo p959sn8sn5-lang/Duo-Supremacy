@@ -1,0 +1,4 @@
+// Every country in every starting year starts, plays some days, saves and loads. node tools/worlds.js [days] [year]
+for(const m of require('./mods'))require('../game/'+m+'.js');const D=+process.argv[2]||120;let bad=0;
+for(const w of process.argv[3]?[+process.argv[3]]:[1936,1950,2000,2040]){const[a,b]=G.cast.list(w),dead=[];for(const n of[...a,...b])try{G.fresh(n,7,{w});for(let d=0;d<D&&!G.S.over;d++){G.day();G.S.q.length=0}G.load(JSON.parse(JSON.stringify(G.S)));if(!G.alive(n)||G.boss(n)||G.S.over)dead.push(n);else if(!(G.output(n)>0)||!isFinite(G.N(n).inf)||/undefined|NaN/.test(JSON.stringify(G.S.story))){bad++;console.log('BAD',w,n,G.output(n))}}catch(e){bad++;console.log('BAD',w,n,e.stack.split('\n').slice(0,3).join('|'))}console.log(w,a.length+b.length,'countries, fell or beaten early:',dead.join()||'none')}
+console.log(bad?'PROBLEM '+bad:'all good')

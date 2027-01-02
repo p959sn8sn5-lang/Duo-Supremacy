@@ -1,0 +1,7 @@
+// A war with battles on land, in the air and at sea. node tools/fight.js
+require('./shot')(async open=>{for(const[w,h]of[[951,669],[466,678]]){const p=await open(w,h);await p.click('[data-a="begin"]');await p.waitForTimeout(300);
+const r=await p.evaluate(()=>{const s=G.S;UI.v=null;G.N('GER').aims=[];for(const n of['POL','FRA']){G.declare('GER',n)}
+for(const[a,b,u]of[['SIL','POZ',[5,2,2,0]],['RHI','LOR',[3,2,1,0]],['EPR','WAR',[2,0,0,0]]]){if(!s.r[b])continue;s.r[a].st.GER=[1,0,0,3];s.r[b].st[s.r[b].c]||=[2,0,0,0];if(b=='LOR')s.r[b].st.FRA=[5,1,2,3];s.bat[b]={d:s.day,att:[{n:'GER',u,from:a,sea:false}],xa:0,xd:0,a0:0,d0:0}}
+for(let i=0;i<3;i++){G.day();s.q=[]}MV.cam.k=2.6;MV.goTo('BER');const t=Object.keys(s.bat);window.B0=t;return t.map(i=>[i,BT.odds(i).q.toFixed(2),BT.odds(i).word])});console.log(w,JSON.stringify(r));
+await p.click('#play');await p.waitForTimeout(700);await p.evaluate(()=>{G.S.q=[]});await p.screenshot({path:`/tmp/f${w}a.png`});await p.waitForTimeout(900);await p.evaluate(()=>{const s=G.S,i=Object.keys(s.bat)[0];if(i){MV.goTo(i,4);MV.onBat(i)}});await p.waitForTimeout(1100);await p.screenshot({path:`/tmp/f${w}b.png`});
+await p.evaluate(()=>{MV.cam.k=2.4;MV.goSea('BAL');G.onSea({z:'BAL',a:'GER',b:'POL',la:1,lb:3,win:1});});await p.waitForTimeout(1500);await p.screenshot({path:`/tmp/f${w}c.png`});await p.evaluate(()=>{MV.goTo('BER',1.5);BT.missile('BER','PAR',false);});await p.waitForTimeout(900);await p.screenshot({path:`/tmp/f${w}d.png`})}})

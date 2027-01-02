@@ -1,0 +1,5 @@
+// How much of the world is damaged, and how it heals. Plays by itself. node tools/living.js   Also loads a save from before the living map.
+for(const m of require('./mods'))require('../game/'+m+'.js');
+for(const[p,seed,w,y]of[['RMA',3,-336,12],['GER',5,1936,9]]){G.fresh(p,seed,{w});G.S.gen=2;const d0=G.S.day;let top=0,bad=0;const log=[];while(G.S.day-d0<y*365&&!G.S.over){G.day();while(G.S.q.length){const e=G.S.q.shift();if(e.k=='victory')G.pol.fate(e.n,p,'vassal');if(e.k=='conf')G.pc.apply(e.T)}const v=Object.entries(G.S.lm.d);for(const[i,d]of v)if(!(d[0]>0&&d[0]<=1)||!G.RM[i])bad++;if((G.S.day-d0)%365==0)log.push(v.length+'/'+(v.length?Math.max(...v.map(x=>x[1][0])).toFixed(2):0)+'/'+Object.keys(G.S.lm.s).length)}
+console.log(p,w,'each year: damaged regions/worst/scarred',log.join(' '),'bad',bad,'words',Object.keys(G.S.lm.d).slice(0,3).map(i=>G.lm.word(i)).join(' | '));
+const o=JSON.parse(JSON.stringify(G.S));delete o.lm;const id=MAP.R[3].id;o.r[id].raz=o.day-100;G.load(o);console.log('old save:',G.lm.dmg(id),G.lm.word(id));for(let i=0;i<40&&!G.S.over;i++){G.day();G.S.q=[]}console.log('still runs, day',G.S.day,'size of S.lm',JSON.stringify(G.S.lm).length)}

@@ -4,8 +4,8 @@ const S = () => G.S, W = WX, ME = () => S().me, p100 = v => Math.round(v * 100) 
 const now = k => k ? W[k].n : 'Fair weather';
 const LEG = [CLEAR, ...['deep', 'snow', 'mud', 'wet', 'rain', 'heat', 'dust', 'storm'].map(k => [W[k].c, k == 'storm' ? 'Storms at sea' : W[k].n])];
 // ---- map ----
-let pats = {}, kk = ['', '']; const shown = v => v.mode == 'wea' || v.mode == 'own' && v.lay.wea;
-const key = v => { if (!shown(v)) return ''; const d = G.we.id() + '|' + day(); if (kk[0] != d) kk = [d, MAP.R.map(r => G.we.kind(r.id)[0] || '').join('')]; return kk[1]; };
+let pats = {}, kk = ['', ''], beat = -1, whose = null; const shown = v => v.mode == 'wea' || v.mode == 'own' && v.lay.wea;
+const key = v => { if (!shown(v)) return ''; const d = G.we.id() + '|' + day(), b = globalThis.LANDBEAT ? LANDBEAT() : performance.now() / 8000 | 0, w = v.mode + MAP.R.length; if (kk[0] != d && (b != beat || whose != w || kk[2] != S())) beat = b, whose = w, kk = [d, MAP.R.map(r => G.we.kind(r.id)[0] || '').join(''), S()]; return kk[1]; };
 const tone = id => { const k = G.we.kind(id); return k ? W[k].c : CLEAR[0]; };
 const mark = (c, k) => pats[k] ||= (() => { const s = document.createElement('canvas'), n = s.width = s.height = 72, q = s.getContext('2d'), P = [[9, 12], [38, 7], [61, 20], [24, 31], [47, 38], [8, 52], [33, 59], [62, 57]]; q.lineCap = 'round';
   if (W[k].cold) { q.fillStyle = '#fff'; P.push([17, 44], [52, 51], [43, 22], [22, 66], [68, 38]); P.forEach(([x, y], i) => { q.globalAlpha = (k == 'deep' ? .5 : .32) - i % 3 * .1; q.beginPath(); q.arc(x, y, (k == 'deep' ? 2.3 : 1.8) - i % 3 * .5, 0, 7); q.fill(); }); }

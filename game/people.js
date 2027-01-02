@@ -51,7 +51,7 @@ const free = (n, w, how = '') => { if (whyFree(n, w, how)) return false; const l
 // Help for people who live under a rival.
 const whyArm = (n, id) => { const c = S().r[id].c; return c == n || !people(id) ? 'Nobody here is waiting for help' : allied(n, c) || boss(n) == c ? 'You are allied with their ruler' : helped(id) ? 'Help is already arriving there' : N(n).inf < K.aid ? `Needs ${K.aid} influence` : ''; };
 const arm = (n, id) => { if (whyArm(n, id)) return null; pay(n, K.aid); const R = S().r[id], c = R.c, seen = rnd() < K.aidSeen; X().aid[id] = { by: n, at: c, u: S().day + K.aidDays }; R.un = clamp((R.un || 0) + 15, 0, 90); const w = people(id); if (w && alive(w)) like(w, n, 6);
-  if (seen && !atWar(n, c)) { G.addOp(c, n, -18); G.tension(1); } if (c == me()) G.news(seen ? `${The(n)} is sending weapons to the resistance in ${rn(id)}.` : `Somebody is sending weapons to the resistance in ${rn(id)}.`, 'bad', seen ? [n, c] : [c]); return { seen }; };
+  if (seen && !atWar(n, c)) { G.addOp(c, n, -18); G.tension(1, 'Weapons for a resistance'); } if (c == me()) G.news(seen ? `${The(n)} is sending weapons to the resistance in ${rn(id)}.` : `Somebody is sending weapons to the resistance in ${rn(id)}.`, 'bad', seen ? [n, c] : [c]); return { seen }; };
 const resist = () => { const g = X(), s = S(), hard = {}; for (const id in g.aid) if (!helped(id)) delete g.aid[id];
   for (const r of MAP.R) { const R = s.r[r.id], n = R.c, w = people(r.id); if (!w) continue; const k = hand(n, w), two = guard(r.id) > 1, a = helped(r.id), wel = camp(n, 'wel') / 100; let u = R.un || 0;
     if (R.o != n) { if (u < K.occupied) u = Math.min(K.occupied, u + K.occRise * (k == 'hard' ? 1.5 : .6)); } // land held in a war that is not over

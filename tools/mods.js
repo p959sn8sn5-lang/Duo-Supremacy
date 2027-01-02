@@ -1,0 +1,3 @@
+// The rule files of the game in the order index.html loads them, without the screen, picture and sound files. NO=weather,odd leaves files out.
+const no=(process.env.NO||'').split(',').concat(process.env.NOODD?['odd']:[],process.env.NOWEA?['weather']:[],process.env.NOMARKET?['market']:[],process.env.NORV?['rivals']:[],process.env.NOCW?['civil','nuke']:[],process.env.NOCMD?['command','peace']:[]),VIEW=/^(portrait|modelart|models|battle|mapview|guide|newgame|ui|desk|deskui|keys|sound|soundfx|cmd.*|.*win|.*view|.*art)$/;
+module.exports=[...require('fs').readFileSync(__dirname+'/../game/index.html','utf8').matchAll(/<script[^>]* ?src="([\w]+)\.js"/g)].map(m=>m[1]).filter(f=>!VIEW.test(f)&&!no.includes(f));

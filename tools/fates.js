@@ -1,0 +1,5 @@
+// How each power does when nobody plays it well: who falls by which year. node tools/fates.js YEARS LEVEL SEED0 SEEDS [POWERS,...]. NORV=1 to compare.
+require('./rules')({skip:process.env.NORV?['rivals']:[]});
+const[,,y=14,lv=1,s0=1,n=2,ps]=process.argv,out={},al={},free=[];let att=0,won={};for(const p of ps?ps.split(','):G.PID)for(let s=+s0;s<+s0+ +n;s++){G.fresh(p,s*7919+13);G.S.gen=2;if(G.rv)G.rv.setLevel(lv);while(G.S.day<y*365&&!G.S.over){G.day();while(G.S.q.length){const e=G.S.q.shift();if(e.k=='attacked'&&G.isP(e.by))att++;if(e.k=='victory')G.pol.fate(e.n,p,'vassal');if(e.k=='call')G.answerCall(p,e.v,e.agg,true)}}
+ (out[p]??=[]).push(G.S.over?(G.S.over.win?'won ':G.S.over.pol?'pol '+G.S.over.by+' ':G.S.over.tech?'tech ':'fell ')+G.year().toFixed(0):'ok');for(const q of G.PID)if(q!=p&&(!G.alive(q)||G.boss(q)))al[q]=(al[q]||0)+1;free.push(G.powers().filter(q=>!G.boss(q)).length)}
+console.log(process.env.NORV?'without':'level '+lv,JSON.stringify(out),'computer powers gone',JSON.stringify(al),'free left',free.join(),'attacks on player',att);

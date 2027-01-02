@@ -1,0 +1,14 @@
+// Checks worn-out armies. node tools/refill.js [year] [POWER]
+const F=require('./mods');for(const f of F)require('../game/'+f+'.js');const[,,y=1936,n='GER']=process.argv;let bad=0;const ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',t,v?'':JSON.stringify(x))};
+const run=d=>{for(let i=0;i<d;i++){G.day();G.S.q=[]}},R=G.rf,M=G.am,tot=()=>G.sum([0,1,2].map(i=>G.count(n,i)));
+G.fresh(n,4,{w:+y});G.S.gen=2;run(5);for(const x of G.regs(n).length<3?G.adj(G.regs(n)[0]).slice(0,3):[])G.S.r[x].c=G.S.r[x].o=n;const big=G.regs(n).filter(id=>!M.at(id,n).length);for(const id of big.slice(0,3))G.st(id,n)[0]+=5;let a=M.best(n)||M.of(n)[0];if(!a){const id=G.regs(n)[0];G.st(id,n)[0]+=6;a=M.make(n,id)}ok('an army',a&&a.at,a);
+ok('nobody is worn at the start',!R.worn().length,R.worn());const u=G.st(a.at,n),b4=a.u;
+// a battle that costs half of them: the end of the battle tells the strength before
+a.hi=Math.max(a.hi||0,b4,8);const cut=()=>{const s=G.st(a.at,n);for(let i=0;i<3;i++)s[i]=0;s[0]=2};cut();a.u=2;
+ok('worn after losses',R.worn().includes(a),[a,R.full(a)]);ok('there is a rest place or a reason',R.haven(a)===null||G.access(n,G.S.r[R.haven(a)[0]].c));
+const t0=tot(),r=R.all();ok('fresh troops set off',r[0]>0,[r,R.sources]);ok('nobody is lost when they leave',tot()==t0,[t0,tot()]);ok('not twice',R.lack(a)==Math.max(0,R.full(a)-a.u-R.coming(a)));const r2=R.all();ok('asking again sends only what is missing',r2[0]<=r[2],[r,r2]);
+let d=0;while(d++<200&&R.worn().length)run(1);console.log('     full again after',d,'days',a.u,'of',R.full(a));ok('full again',!R.worn().length,R.worn().map(a=>[a.nm,a.u,a.hi]));run(10);ok('sending ends by itself',!G.S.rf.on,G.S.rf);
+const h=R.haven(a);if(h){a.u=M.of(n).includes(a)?a.u:0;const z=R.rest(a);ok('they march to rest',z&&G.S.mv.some(m=>m.n==n&&m.p[m.p.length-1]==z[0]),z);run(Math.round(h[1])+40);ok('they arrive',a.at==h[0]||!M.of(n).includes(a)||!!a.b||a.v,[a,h])}
+G.load(JSON.parse(JSON.stringify(G.S)));delete G.S.rf;run(200);ok('old saves run on',!!G.S.day);const s=G.S;ok('only marks of its own',!s.rf||Array.isArray(s.rf.one));// a real battle: what the army had before is remembered
+G.fresh(n,6,{w:+y});G.S.gen=2;run(3);const br=G.regs(n).flatMap(f=>G.adj(f).filter(t=>{const c=G.S.r[t].c;return c!=n&&c!='XEN'&&G.alive(c)&&!G.allied(n,c)&&!G.bySea(f,t)}).map(t=>[f,t]))[0];if(br){const[f,t]=br,c=G.S.r[t].c;G.st(f,n)[0]+=8;G.st(t,c)[0]+=6;let b=G.am.at(f,n)[0]||G.am.make(n,f);b.u=Math.min(G.am.size(n),G.ground(G.st(f,n)));const was=b.u;if(!G.atWar(n,c))G.declare(n,c);G.S.q=[];G.order(n,f,t,G.st(f,n).map((x,i)=>i==3?0:x));let d=0,hit=0;while(d++<250){run(1);if(G.S.bat[t])hit=1;else if(hit)break}const q=G.am.get(b.i);ok('a battle was fought',hit);ok('strength is remembered',!q||q.hi>=Math.min(was,q.u),[was,q]);console.log('     before',was,'after',q?q.u+' of '+R.full(q):'lost')}
+console.log(bad?bad+' PROBLEMS':'all good');process.exit(bad?1:0);

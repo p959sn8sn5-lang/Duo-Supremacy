@@ -1,0 +1,11 @@
+// How smooth dragging the map is. Real finger drag through the page's own frames with a slowed processor. node tools/scroll.js [slow=4] [play]
+const slow=+process.argv[2]||4,play=process.argv.includes('play');
+process.env.ANY=1;require('./shot')(async open=>{for(const yr of ['-336','2000','2040'])for(const k of [1,1.6,3]){const p=await open(951,669),cdp=await p.context().newCDPSession(p);await p.evaluate(y=>document.querySelector(`[data-a="ngyear:${y}"]`).click(),yr);await p.evaluate(()=>document.querySelector('[data-a=begin]').click());await p.waitForTimeout(700);
+await p.evaluate(([k,play])=>{globalThis.TU&&TU.stop();for(let i=0;i<300;i++){G.day();G.S.q=[]}UI.v=null;MV.cam.k=k;MV.goTo('GRE' in G.RM?'GRE':'ITA');MV.draw(0);const d=MV.draw,T=window.T=[];let j=0;UI.play=false;const raf=t=>{T.push(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);window.JS=[];const q=window.requestAnimationFrame;window.requestAnimationFrame=f=>q(t=>{const a=performance.now();f(t);if(f!=raf)JS.push(performance.now()-a)});
+ // what the page's own frame costs
+ if(play){UI.play=true;setInterval(()=>{if(G.S.q.length){G.S.q=[];UI.v=null;UI.play=true}},30)}},[k,play]);
+await cdp.send('Emulation.setCPUThrottlingRate',{rate:slow});await p.waitForTimeout(600);await p.evaluate(()=>{T.length=0;JS.length=0;
+ const o=window.LT=[];new PerformanceObserver(l=>{for(const e of l.getEntries())o.push(Math.round(e.duration))}).observe({entryTypes:['longtask']})});
+const ev=(t,x,y)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t=='touchEnd'?[]:[{x,y}]});
+const t0=Date.now();for(let s=0;s<3;s++){await ev('touchStart',520,330);for(let i=1;i<=26;i++){await ev('touchMove',520-i*16,330-i*2);await new Promise(r=>setTimeout(r,14))}await ev('touchEnd')}
+await p.waitForTimeout(300);const r=await p.evaluate(()=>{const d=T.slice(1).map((t,i)=>t-T[i]).sort((a,b)=>a-b);return{frames:d.length,median:+d[d.length>>1].toFixed(1),p95:+d[d.length*.95|0].toFixed(0),worst:+d[d.length-1].toFixed(0),over50:d.filter(x=>x>50).length,long:LT.length,script:JS.sort((a,b)=>b-a).slice(0,1).concat(JS[JS.length*.05|0],JS[JS.length>>1]).map(x=>+x.toFixed(0)).join('/')}});console.log(yr,'zoom',k,JSON.stringify(r),'in',Date.now()-t0);await p.context().close()}})

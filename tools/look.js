@@ -1,0 +1,12 @@
+// Pictures of the PC screen and the phone. node tools/look.js YEAR POWER W H out page,page..   page: map, tab:home, a data-a, or js:...
+const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+const srv=http.createServer((q,r)=>fs.readFile(path.join(__dirname,'../game',q.url=='/'?'index.html':q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(q.url)]||'text/html'});r.end(d||'')})).listen(0);
+const [,,year,pow,w,h,out,pages]=process.argv,phone=+w<1000;
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox',...(phone?[]:['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'])]});
+const c=await b.newContext(phone?{viewport:{width:+w,height:+h},deviceScaleFactor:1.5,hasTouch:true,isMobile:true}:{viewport:{width:+w,height:+h}});
+await c.addInitScript(()=>{for(const[k,v]of[['duo-news','999'],['duo-tales','off'],['duo-guide','done'],['duo-pc','1']])try{localStorage.setItem(k,v)}catch{}});if(!process.env.TITLE)await c.addInitScript(()=>{try{localStorage.setItem('duo-title','off')}catch{}});
+const p=await c.newPage();p.on('console',m=>console.log('LOG',m.type(),m.text().slice(0,600)));p.on('pageerror',e=>console.log('PAGE ERROR',e.message,(e.stack||'').split('\n').slice(1,4).join(' ')));await p.goto('http://localhost:'+srv.address().port+'/',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1200);
+if(process.env.TITLE){await p.waitForTimeout(1500);await p.screenshot({path:`${out}-title.png`})}
+if(!process.env.NOBEGIN){await p.evaluate(y=>{const b=document.querySelector(`[data-a="ngyear:${y}"]`);b&&b.click()},year);await p.waitForTimeout(200);if(process.env.TITLE)await p.screenshot({path:`${out}-start.png`});await p.evaluate(n=>{const b=document.querySelector(`[data-a="choose:${n}"]`);b&&b.click()},pow);await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('[data-a=begin]').click());await p.waitForTimeout(1500)}
+for(const g of (pages||'map').split(';;')){if(g.startsWith('js:'))await p.evaluate(g.slice(3));else if(g!='map')await p.evaluate(a=>{let b=document.querySelector(`[data-a="${a}"]`);if(!b){b=document.createElement('button');b.dataset.a=a;document.body.append(b)}b.click()},g);await p.waitForTimeout(700);await p.screenshot({path:`${out}-${g.replace(/\W+/g,'').slice(0,20)}.png`})}
+await b.close();srv.close()})();

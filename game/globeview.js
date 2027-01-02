@@ -21,7 +21,7 @@ const close = k => { if (!on) return; on = full = false; fly = null; past = 1; i
 const hand = t => { if (!on) return false; if (camNow() != cam0 || S().over) { close(0); return false; } const now = performance.now(), b = [MV.free.x, MV.free.w, MV.free.h, innerWidth].join(); if (b != size) { size = b; dirty = true; }
   if (fly) { const q = clamp((now - fly.t) / 480, 0, 1), e = q * q * (3 - 2 * q); lon = fly.a[0] + fly.d[0] * e; tilt = fly.a[1] + fly.d[1] * e; z = fly.a[2] + fly.d[2] * e; r = goal(); dirty = true; if (q == 1) { const k = fly.k; close(k); return false; } }
   const g = goal(); if (Math.abs(g - r) > .4) { r += (g - r) * (still() ? 1 : .22); dirty = true; }
-  if (sunny() && now - sunAt > 80 && globalThis.UI && UI.play && !UI.held) { sunAt = now; SK.tick && SK.tick(); dirty = true; }
+  if (sunny() && now - sunAt > 160 && globalThis.UI && UI.play && !UI.held) { sunAt = now; SK.tick && SK.tick(); dirty = true; }
   if (now - looked > 1500 && now - moved > 400) { looked = now; const k = keyOf(); if (k != skinKey) { skinKey = k; ball.dress(); } dirty = true; }
   if (!dirty) return false; dirty = false; ball.lon = lon; ball.tilt = tilt; return true; };
 let moved = 0; const turn = (dx, dy) => { lon -= dx / r; tilt = clamp(tilt + dy / r, -1.25, 1.25); moved = performance.now(); dirty = true; };

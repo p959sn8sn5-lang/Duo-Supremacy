@@ -19,8 +19,8 @@ const X = () => S().fr ||= { s: null, j: {}, ask: -9e9 };
 // ---------- what each country is good at ---------- read from its own land on the map, so it works in every starting year
 let kinds = {}, kk = ''; const kind = m => { if (G.kept && G.kept.kind == kinds && kinds[m]) return kinds[m];
   const k = S().seed0 + '|' + me() + '|' + Object.keys(MINORS).length + RM[MAP.R[0].id].ind; if (k != kk) kk = k, kinds = {}; if (G.kept) G.kept.kind = kinds;
-  if (kinds[m]) return kinds[m]; const all = Object.keys(MINORS).map(n => [n, POL.lands(n)]).filter(x => x[1].length), f = { ind: id => RM[id].ind, mil: id => RM[id].mp, sup: id => RM[id].s.length + RM[id].n.length * .5 };
-  const val = (l, k) => sum(l.map(f[k])) / (k == 'sup' ? Math.sqrt(l.length) : 1), avg = {}; for (const k in f) avg[k] = sum(all.map(x => val(x[1], k))) / (all.length || 1) || 1;
+  if (kinds[m]) return kinds[m]; const f = { ind: id => RM[id].ind, mil: id => RM[id].mp, sup: id => RM[id].s.length + RM[id].n.length * .5 };
+  const val = (l, k) => sum(l.map(f[k])) / (k == 'sup' ? Math.sqrt(l.length) : 1), avg = (G.kept || {}).kavg ||= (() => { const o = {}, all = Object.keys(MINORS).map(n => POL.lands(n)).filter(l => l.length); for (const k in f) o[k] = sum(all.map(l => val(l, k))) / (all.length || 1) || 1; return o; })();
   const own = POL.lands(m).length ? POL.lands(m) : G.regs(m); return kinds[m] = own.length ? Object.keys(f).sort((a, b) => val(own, b) / avg[b] - val(own, a) / avg[a])[0] : 'sup'; };
 
 // ---------- who stands with whom ----------
