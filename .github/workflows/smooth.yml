@@ -1,6 +1,6 @@
 # Measures how smooth the Windows game runs on a real Windows machine (no graphics card there, so this is the slowest case).
 name: Windows smoothness
-on: { workflow_dispatch: {}, push: { branches: [windows-game], paths: ['windows/smooth.js', 'windows/Program.cs', 'windows/shell.js', '.github/workflows/smooth.yml'] } }
+on: { workflow_dispatch: {}, push: { branches: [windows-game], paths: ['windows/smooth.js', 'windows/trace.js', 'windows/Program.cs', 'windows/shell.js', '.github/workflows/smooth.yml'] } }
 permissions: { contents: read }
 jobs:
   measure:
@@ -18,9 +18,7 @@ jobs:
       - shell: pwsh
         run: $s='${{ matrix.size }}'.Split('x'); Set-DisplayResolution -Width $s[0] -Height $s[1] -Force; Get-CimInstance Win32_VideoController | Select Name,CurrentHorizontalResolution,CurrentVerticalResolution; (Get-CimInstance Win32_Processor).Name
         continue-on-error: true
-      - run: node windows/smooth.js "windows/bin/Release/net48/Duo Supremacy.exe" ${{ matrix.size }} "plain=" "plain, no card=--disable-gpu" "plain, no direct composition=--disable-direct-composition" "plain, angle=--use-angle=swiftshader" "plain, no occlusion=--disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=CalculateNativeWinOcclusion" "card="
-        env: { YEARS: '1936' }
+      - run: node windows/trace.js "windows/bin/Release/net48/Duo Supremacy.exe" "plain=" "plain=noshell" "plain=nolabel" "plain=file"
         continue-on-error: true
-      - run: node windows/smooth.js "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ${{ matrix.size }} "Edge bare=" "Edge window="
-        env: { YEARS: '1936' }
+      - run: node windows/trace.js "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" "bare="
         continue-on-error: true
