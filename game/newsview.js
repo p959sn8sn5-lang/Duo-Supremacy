@@ -3,6 +3,16 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 32, d: '1 January 2027', t: 'Eight map styles and a cheat menu', l: [
+    ['Pick how your map looks', 'Eight styles, in the bar above the small map, or in the map filter on the phone.'],
+    ['Cheats', 'The key left of the 1 opens them, or the pause menu. Your campaign is kept under Rewind first, and a campaign with cheats earns no achievements.'],
+    ['Arms race in one picture', 'Your arsenal and a rival’s over the years, and who pulls ahead next.'],
+    ['Sort any list', 'Click the top of a column, or type a word to see only what fits.'],
+    ['Watch one number', 'Right-click any number to keep it in your top bar.'],
+    ['Wild stories about you', 'Deny them, laugh about them, or quietly help them along. And a village may declare itself a country. It is only a joke, until somebody sends an ambassador.'],
+    ['Small nations unite', 'Lesser nations can merge into one, and some get a very strange leader.'],
+    ['The clerk has more to say', 'Tips, units, buildings, laws and endings now have the new voice too.'],
+  ] },
   { n: 31, d: '1 January 2027', t: 'A sarcastic voice, scouts and war aims', l: [
     ['The game talks back', 'A tired clerk who has filed every war since the first one now comments on yours. Prefer it serious? Settings, Gameplay, The voice.'],
     ['No more waiting for the first of the month', 'The other countries now think up to three days ahead.'],

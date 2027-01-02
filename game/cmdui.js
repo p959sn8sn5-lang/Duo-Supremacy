@@ -15,7 +15,7 @@ const ART = {
 const art = (k, s = 20) => `<svg class="ca" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${ART[k] || ART.bulb}" fill="currentColor" fill-rule="evenodd"/></svg>`;
 
 // ---------- hints ----------
-const h = (t, d = '', rows = [], foot = '') => `<b>${t}</b>${d ? `<p>${d}</p>` : ''}${rows.length ? `<table>${rows.map(([k, v, c]) => `<tr><td>${k}</td><td class="${c == null ? '' : c ? 'good' : 'bad'}">${v}</td></tr>`).join('')}</table>` : ''}${foot ? `<p class="ft">${foot}</p>` : ''}`;
+const h = (t, d = '', rows = [], foot = '') => `<b>${t}</b>${(d = WIT.hint(t, d)) ? `<p>${d}</p>` : ''}${rows.length ? `<table>${rows.map(([k, v, c]) => `<tr><td>${k}</td><td class="${c == null ? '' : c ? 'good' : 'bad'}">${v}</td></tr>`).join('')}</table>` : ''}${foot ? `<p class="ft">${foot}</p>` : ''}`;
 const DAY = { a: 'a month' }, infl = n => 4 * (POWERS[n].infl || 1) * G.pol.infl(n);
 const tips = {
   flag: () => { const n = me(), r = G.ru.of(n), g = G.pol.GV(n); return h(esc(G.nm(n)), `${g.name}${r ? `, led by ${esc(r.t)} ${esc(r.n)}` : ''}`, [], 'Click for politics'); },

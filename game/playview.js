@@ -13,7 +13,7 @@ const keep = () => { if (!on || !D || !dirty) return; dirty = false; try { local
 const add = (o, k, n = 1) => { o[k] = Math.round(((o[k] || 0) + n) * 10) / 10; dirty = true; const l = Object.keys(o); if (l.length > 250) for (const x of l.sort((a, b) => o[a] - o[b]).slice(0, 125)) delete o[x]; };
 
 // ---------- what is open ----------
-const FULL = ['sets', 'camps', 'find', 'rewind', 'news', 'hb', 'tree', 'space', 'chs', 'dkeys', 'film', 'flagroom', 'sndp', 'tale'], shown = e => e && !e.hidden && e.offsetWidth > 0;
+const FULL = ['sets', 'cheats', 'camps', 'find', 'rewind', 'news', 'hb', 'tree', 'space', 'chs', 'dkeys', 'film', 'flagroom', 'sndp', 'tale'], shown = e => e && !e.hidden && e.offsetWidth > 0;
 const page = () => { if (!globalThis.G || !G.S || !$('start').hidden) return shown($('title')) || document.body.classList.contains('staged') ? 'title' : 'start'; for (const i of FULL) if (shown($(i))) return i; const v = UI.v, q = G.S.q && G.S.q[0]; if (q && !(v && v.k == 'menu')) return 'ask ' + word(q.k); const w = $('app').dataset.win; return w ? word(w) : v ? word(v.k) : $('app').classList.contains('slim') ? 'map' : 'tab-' + word(UI.tab); };
 const word = s => (String(s || '').match(/^[a-z][\w-]{0,18}/i) || ['?'])[0];
 // Only these actions keep their second half, because it is always a word from the game.

@@ -5,7 +5,8 @@
      W.lines([/^(.+) opens an embassy/, ['+ They brought their own chairs.', '$1 opens an embassy. It is mostly a balcony.'], .5]);   // news. '+ ...' is put behind the plain text, anything else takes its place ($1 works). Last: how often, 1 is always
      W.card('my_event', { a: ['A remark below the text.'], t: 'Another title', b: 'Another text', o: ['Another first answer', , 'Another third'] });     // questions, by event id, or by kind with an @ in front (@attacked, @offer, @year). All parts can be left out
      W.head(/^New government/, ['A remark.']);                       // messages without an id, by their title
-     W.table(BUILD, 'd', { fort: 'Concrete, mostly.' });             // a list of things with a text each
+     W.table(BUILD, 'd', { fort: '+ Concrete, mostly.' });           // a list of things with a text each. Without a field (null) the list itself holds the texts
+     W.hints({ Stability: 'A remark.' }); W.advice({ front: ['A remark.'] });   // hints by their title, the advisor by the name in G.advice
    });
    W.hush(/words/): texts that are never joked about. */
 'use strict';
@@ -28,12 +29,17 @@ const card = (e, r) => { if (!mode || !e || !Array.isArray(r)) return r; try {
   if (e.k == 'news' && !quiet(r[0] + ' ' + plain(r[1]))) { const t = plain(r[0]); for (const [re, v] of H) if (re.test(t)) { o[3] = note(txt(v, [e], h)) + (o[3] || ''); return o; } }
 } catch (x) { console.error('voice', x); } return r; };
 // A list of things with a text each: the other words are there only while the voice is on.
-const table = (T, f, W) => { if (!T) return; for (const k in W) { const o = T[k]; if (!o || typeof o != 'object' || !(f in o)) continue; const a = o[f], b = W[k]; if (typeof a != 'string') continue; Object.defineProperty(o, f, { get: () => mode ? b : a, set() {}, enumerable: true, configurable: true }); } };
+const text = (o, f, b) => { if (!o || typeof o != 'object' || typeof o[f] != 'string' || b == null) return; const a = o[f]; let now = a; try { Object.defineProperty(o, f, { get: () => mode && now === a ? b[0] == '+' ? a + b.slice(1) : b : now, set: v => { now = v; }, enumerable: true, configurable: true }); } catch {} }; // '+ ...' goes behind the plain text. When another file changes the text later, its own words win
+const table = (T, f, W) => { if (T) for (const k in W) f == null ? text(T, k, W[k]) : text(T[k], f, W[k]); };
+// Hints over the screen by their title, advice by the name its file gave it, and the last words of a game.
+const HI = {}, AD = {}, EN = {}; const hint = (t, d) => { const v = mode && typeof t == 'string' && HI[t]; return v && d ? `${d} <i class="wi">${v}</i>` : d; };
+const advise = r => { if (!mode || !r || !r.bad) return r; const day = Math.floor(G.S.day / 30), dress = (t, all) => { const v = t && AD[t.calm ? 'calmday' : t.id], h = hash(day + t.t); return v && (all || h % 3 == 0) ? { ...t, d: t.d + ' ' + v[h % v.length] } : t; }; return { ...r, bad: dress(r.bad, 1), up: dress(r.up, 1), rest: r.rest.map(t => dress(t)) }; };
+const over = h => { if (!mode || !G.S || !G.S.over) return h; const o = G.S.over, k = (o.win ? 'win' : 'lose') + (o.tech ? 'tech' : o.pol ? 'pol' : 'war'), v = EN[k]; return v ? h.replace('</p>', ' ' + v[hash(k + G.S.day) % v.length] + '</p>') : h; };
 const set = v => { mode = +v ? 1 : 0; memo.clear(); try { localStorage.setItem(KEY, String(mode)); } catch {} };
-const W = { lines: (...r) => L.push(...r), card: (k, o) => { C[k] = { ...C[k], ...o }; }, cards: o => { for (const k in o) W.card(k, Array.isArray(o[k]) || typeof o[k] == 'string' ? { a: o[k] } : o[k]); }, head: (re, v) => H.push([re, v]), heads: (...r) => H.push(...r), table, hush: r => QUIET.push(r) };
+const W = { lines: (...r) => L.push(...r), card: (k, o) => { C[k] = { ...C[k], ...o }; }, cards: o => { for (const k in o) W.card(k, Array.isArray(o[k]) || typeof o[k] == 'string' ? { a: o[k] } : o[k]); }, head: (re, v) => H.push([re, v]), heads: (...r) => H.push(...r), table, text, hints: o => Object.assign(HI, o), advice: o => Object.assign(AD, o), ends: o => Object.assign(EN, o), hush: r => QUIET.push(r) };
 const start = () => { for (const f of WITS) { try { f(W); } catch (x) { console.error('voice', x); } } WITS.length = 0; WITS.push = (...f) => { for (const g of f) { try { g(W); } catch (x) { console.error('voice', x); } } return 0; }; };
-if (globalThis.document && document.createElement && globalThis.addEventListener) { const s = document.createElement('style'); s.textContent = '.wit{margin:12px 0 2px;padding:7px 0 7px 12px;border-left:2px solid var(--mhi,var(--hi));font-style:italic;color:var(--mdim,var(--dim));line-height:1.4}'; document.head.append(s); }
-(globalThis.SCREENS ||= []).push(u => { start(); setTimeout(() => { for (const k in u.Q) { const f = u.Q[k]; if (typeof f == 'function' && !f.wit) { u.Q[k] = e => card(e, f(e)); u.Q[k].wit = 1; } } });
+if (globalThis.document && document.createElement && globalThis.addEventListener) { const s = document.createElement('style'); s.textContent = '.wit{margin:12px 0 2px;padding:7px 0 7px 12px;border-left:2px solid var(--mhi,var(--hi));font-style:italic;color:var(--mdim,var(--dim));line-height:1.4}.wi{opacity:.8}'; document.head.append(s); }
+(globalThis.SCREENS ||= []).push(u => { start(); setTimeout(() => { for (const k in u.Q) { const f = u.Q[k]; if (typeof f == 'function' && !f.wit) { u.Q[k] = e => card(e, f(e)); u.Q[k].wit = 1; } } if (u.V && u.V.over && !u.V.over.wit) { const f = u.V.over; u.V.over = (...a) => over(f(...a)); u.V.over.wit = 1; } if (G.av && !G.av.wit) { const f = G.av.ask; G.av.ask = (...a) => advise(f(...a)); G.av.wit = 1; } });
   (globalThis.SETS ||= []).push({ g: 'Gameplay', t: 'The voice', d: () => mode ? 'The game has opinions about you. Numbers and rules stay the same.' : 'Plain and serious.', o: [[1, 'Sarcastic'], [0, 'Serious']], get: () => mode, put: v => { set(v); if (G.S) u.render(); } }); });
-return { on, line, card, table, set, quiet, start, L, C, H, note, plain, W };
+return { on, line, card, hint, advise, over, table, text, HI, AD, EN, set, quiet, start, L, C, H, note, plain, W };
 })();
