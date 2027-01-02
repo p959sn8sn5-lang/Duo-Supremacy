@@ -18,3 +18,5 @@ jobs:
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
         continue-on-error: true
       - run: node windows/back.js "windows/bin/Release/net48/Duo Supremacy.exe"
+      - run: node windows/back.js "windows/bin/Release/net48/Duo Supremacy.exe" edge
+        continue-on-error: true
