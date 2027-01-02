@@ -17,6 +17,8 @@ node tools/check.js [folder for pictures]   # both Duo screens, offline, saves
 tools/publish.sh <game folder> "what changed"  # all in one: take in, pack, check, push, wait until live
 tools/update.sh <game folder>                # the same without publishing
 ```
+`tools/parts.js web` (run on GitHub, `web.yml`) writes `web/parts/`, small lists for the Windows game. Phones and browsers never load them.
+
 `pack.js` stops with a reason if something no longer fits. The version number is in `package.json`.
 
 ## On GitHub
