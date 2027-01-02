@@ -14,7 +14,8 @@ npm ci
 node tools/pack.js game            # playtest version, with the testing tools
 node tools/pack.js game --release  # App Store version, without "Try one now"
 node tools/check.js [folder for pictures]   # both Duo screens, offline, saves
-tools/update.sh <game folder>                # take in the newest game, pack, check; then commit and push
+tools/publish.sh <game folder> "what changed"  # all in one: take in, pack, check, push, wait until live
+tools/update.sh <game folder>                # the same without publishing
 ```
 `pack.js` stops with a reason if something no longer fits. The version number is in `package.json`.
 
