@@ -13,10 +13,10 @@ const seaOpen = (n, a, b) => G.nv ? G.nv.open(n, a, b) : !G.enemies(n).some(e =>
 // {id: [cost, from]} for every region supply can reach.
 const calc = n => G.still(() => calc0(n)), calc0 = n => {
   const way = {}, clear = (x, b) => way[G.nv ? G.nv.edge(x, b) : x + b] ??= seaOpen(n, x, b);
-  const D = {}, h = hub(n); if (!h) return D; D[h] = [0, null]; const open = [h], done = new Set();
+  const D = {}, h = hub(n); if (!h) return D; D[h] = [0, null]; const open = [h], row = [D[h]], done = new Set(); // row: the entry in D of each one in open
   while (open.length) {
-    let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]][0] < D[open[k]][0]) k = i; const a = open.splice(k, 1)[0]; if (done.has(a)) continue; done.add(a);
-    const put = (b, d) => { if (!done.has(b) && (!D[b] || d < D[b][0])) { D[b] = [d, a]; open.push(b); } }, d0 = D[a][0], sea = a.endsWith('~'), x = sea ? a.slice(0, -1) : a; // 'XXX~' is a ship off the coast of XXX
+    let k = 0; for (let i = 1, v = row[0][0]; i < row.length; i++) if (row[i][0] < v) v = row[k = i][0]; const a = open.splice(k, 1)[0]; row.splice(k, 1); if (done.has(a)) continue; done.add(a);
+    const put = (b, d) => { const o = D[b]; if (!o) { row.push(D[b] = [d, a]); open.push(b); } else if (d < o[0] && !done.has(b)) { o[0] = d; o[1] = a; row.push(o); open.push(b); } }, d0 = D[a][0], sea = a.endsWith('~'), x = sea ? a.slice(0, -1) : a; // 'XXX~' is a ship off the coast of XXX
     for (const b of RM[x].s) if (clear(x, b)) put(b + '~', d0 + dist(x, b) * .1 + 20);
     if (sea) { if (access(n, S().r[x].c)) put(x, d0 + 60); continue; }
     for (const b of RM[x].n) { const R = S().r[b], c = R.c; if (access(n, c)) put(b, d0 + dist(x, b) * (ROUGH[RM[b].t] || 1) * (isCore(b, n) ? .2 : R.o == c ? .4 : 1) * (R.raz ? 1.4 : 1) * (G.we ? G.we.haul(n, b) : 1) / G.bl.rail(x, b)); }

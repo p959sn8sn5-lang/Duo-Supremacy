@@ -20,7 +20,7 @@ const IND0 = {}; for (const r of MAP.R) IND0[r.id] = r.ind; const first = { ...I
 const X = () => { const s = S(); return s.mk ||= { pol: { o: 'auto', s: 'auto', f: 'auto' }, no: {}, rs: {}, n: {}, p: { o: 1, s: 1, f: 1 }, k: {}, hi: { o: [], s: [], f: [] }, h: {}, w: {}, say: {}, hun: {}, ev: s.day, sd: (s.seed0 || s.seed || 1) | 0, oil: 0 }; };
 const hash = s => { let h = X().sd; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 const countries = () => Object.keys(S().n).filter(alive), rule = (k, x) => G.sm.rule(k, x);
-let own = {}, pal = {}; const dm = {}, regs = n => own[n] || [], friend = (a, b) => { const m = pal[a] ||= {}; return m[b] ??= +allied(a, b); };
+let own = {}, pal = {}; let dm = {}; const regs = n => own[n] || [], friend = (a, b) => { const m = pal[a] ||= {}; return m[b] ??= +allied(a, b); };
 let raw = 0, C = null, CS = null; // C: what the last count found. It is not saved, `calc` makes it again.
 
 // ---------- what a country makes and needs ----------
@@ -33,30 +33,33 @@ const made = (g, id, n) => g == 'o' ? RM[id].oil : g == 's' ? (M.steel[id] || 0)
 const mills = n => isP(n) ? .5 + .5 * G.prodMod(n) : 1;
 const thrift = () => 1 / (1 + .01 * Math.max(0, yr() - 1945)), forge = n => thrift() * forge0(n), forge0 = n => { if (!isP(n)) return G.indOf(n) * .3 * .5 * (1 + .012 * (yr() - 1936)); const w = N(n).w, t = sum(w) || 1; return G.indOf(n) * .3 * G.prodMod(n) * M.forge * (w.reduce((a, x, i) => a + x * M.heavy[i], 0) / t || .3); };
 // Oil that factories, cars and ships want, on top of tanks and planes.
-const motor = n => (isP(n) ? G.output(n) * M.civil / (1 + G.output(n) / 250) : G.indOf(n) * .04) * (.5 + clamp((yr() - 1936) / M.motor, 0, 1)) * clamp(1 - (yr() - 2005) / 60, .25, 1) + (isP(n) ? G.navyOf(n) * M.ships : 0);
+const motor = n => (isP(n) ? (o => o * M.civil / (1 + o / 250))(G.output(n)) : G.indOf(n) * .04) * (.5 + clamp((yr() - 1936) / M.motor, 0, 1)) * clamp(1 - (yr() - 2005) / 60, .25, 1) + (isP(n) ? G.navyOf(n) * M.ships : 0);
 // ---------- seas and rails ----------
 const GATE = { 'IND-MED': ['EGY', 'the Suez Canal'], 'CAR-EPA': ['CEN', 'the Panama Canal'], 'MED-NAT': ['GIB', 'Gibraltar'], 'BAL-NSE': ['DEN', 'the Danish straits'] };
-const shut = (n, a, b) => { const g = GATE[[a, b].sort().join('-')]; return g && atWar(n, S().r[g[0]].c) ? g : null; };
+const GP = {}, shut = (n, a, b) => { const g = (GP[a] ||= {})[b] ??= GATE[[a, b].sort().join('-')] || 0; return g && atWar(n, S().r[g[0]].c) ? g : null; };
 // Share of the ships of country n that are lost in one sea.
-const danger = (n, z) => { const k = (C.war[n].length ? n : isP(n) ? n : '') + z; return dm[k] ??= danger0(n, z); };
+const danger = (n, z) => (dm[C.war[n].length || isP(n) ? n : ''] ||= {})[z] ??= danger0(n, z);
 let pn = null; const pals = n => pn ? pn[n] ||= G.nv.pals(n) : G.nv.pals(n);
 const danger0 = (n, z) => { const V = G.nv, es = enemies(n).filter(isP); let v;
   if (es.length) { const fr = [n, ...pals(n)], r = sum(es.map(e => V.at(e, z, 'raid'))), h = sum(fr.map(p => V.at(p, z, 'hunt'))), g = sum(es.map(e => V.at(e, z))), d = sum(fr.map(p => V.at(p, z))); v = r / (r + h * 1.1 + 1.5) * .8 + Math.max(0, (g - d) / (g + d + 1)) * .75; }
   else { const r = sum(C.fight.map(p => V.at(p, z, 'raid'))); v = r / (r + 4) * .22; }
   return clamp(v * (1 - Math.min(.6, isP(n) ? G.te.eff(n, 'trade') || 0 : 0)) + (G.sg ? G.sg.block(n, z) : 0) + (G.pr ? G.pr.sea(n, z) : 0), 0, .95); };
 // Best way in from every sea: [share that arrives, next sea on the way]
-const ways = (n, seas) => { const D = {}, open = []; for (const z of seas) { D[z] = [1 - danger(n, z) * .5, null]; open.push(z); } const done = new Set();
-  while (open.length) { let k = 0; for (let i = 1; i < open.length; i++) if (D[open[i]][0] > D[open[k]][0]) k = i; const a = open.splice(k, 1)[0]; if (done.has(a)) continue; done.add(a);
-    for (const b of SEAS[a][3]) { if (done.has(b) || shut(n, a, b)) continue; const v = D[a][0] * (1 - danger(n, b) * .5) * .985; if (!D[b] || v > D[b][0]) { D[b] = [v, a]; open.push(b); } } } return D; };
+const ways = (n, seas) => { if (C.war[n].length || isP(n)) return ways0(n, seas); const k = seas.join(); return same[k] ||= ways0(n, seas); }; let same = {}; // small countries at peace with the same coasts have the same ways
+const ways0 = (n, seas) => { const D = {}, open = [], row = []; for (const z of seas) { row.push(D[z] = [1 - danger(n, z) * .5, null]); open.push(z); } const done = new Set();
+  while (open.length) { let k = 0; for (let i = 1; i < row.length; i++) if (row[i][0] > row[k][0]) k = i; const a = open.splice(k, 1)[0], va = row.splice(k, 1)[0][0]; if (done.has(a)) continue; done.add(a);
+    for (const b of SEAS[a][3]) { if (done.has(b) || shut(n, a, b)) continue; const v = va * (1 - danger(n, b) * .5) * .985, o = D[b]; if (!o) { row.push(D[b] = [v, a]); open.push(b); } else if (v > o[0]) { o[0] = v; o[1] = a; row.push(o); open.push(b); } } } return D; };
 // Where trains from the capital can go: own land without limit, other countries a few regions deep.
-const rails = n => { const mine = regs(n), cap = isP(n) && mine.includes(POWERS[n].cap) ? POWERS[n].cap : mine.slice().sort((a, b) => S().r[b].ind + RM[b].mp - S().r[a].ind - RM[a].mp)[0], D = {}, foe = {}; if (!cap) return D; D[cap] = 0; const q = [cap];
-  while (q.length) { const a = q.shift(); for (const b of RM[a].n) { const c = S().r[b].c, d = c == n ? D[a] : D[a] + 1; if (c == 'XEN' || d > 5 || D[b] <= d || (foe[c] ??= atWar(n, c))) continue; D[b] = d; q.push(b); } } return D; };
-const noTrade = (a, b) => atWar(a, b) || !rule('trade') && ((X().no[a] || []).includes(b) || (X().no[b] || []).includes(a)) || C.war[b].some(e => friend(a, e)) || C.war[a].some(e => friend(b, e));
+const rails = n => { const mine = regs(n), cap = isP(n) && mine.includes(POWERS[n].cap) ? POWERS[n].cap : mine.slice().sort((a, b) => S().r[b].ind + RM[b].mp - S().r[a].ind - RM[a].mp)[0], D = new Int8Array(ON.length).fill(99), to = [], foe = {}; if (!cap) return { D, to }; const q = [IX[cap]]; D[q[0]] = 0; to.push(q[0]);
+  for (let i = 0; i < q.length; i++) { const a = q[i], l = NB[a]; for (let j = 0; j < l.length; j++) { const b = l[j], c = ON[b], d = c == n ? D[a] : D[a] + 1; if (d > 5 || D[b] <= d || c == 'XEN' || (foe[c] ??= atWar(n, c))) continue; if (D[b] == 99) to.push(b); D[b] = d; q.push(b); } } return { D, to }; };
+// The map as numbers, made new for every count: IX place of a region in MAP.R, NB its neighbours, ON who holds it. rails: D how many countries deep, 99 is out of reach; to: regions in the order they were reached.
+let IX = {}, NB = [], ON = []; const plot = () => { IX = {}; const R = S().r; MAP.R.forEach((r, i) => IX[r.id] = i); NB = MAP.R.map(r => RM[r.id].n.map(b => IX[b])); ON = MAP.R.map(r => R[r.id].c); };
+let free = false; const noTrade = (a, b) => atWar(a, b) || !free && ((X().no[a] || []).includes(b) || (X().no[b] || []).includes(a)) || C.war[b].some(e => friend(a, e)) || C.war[a].some(e => friend(b, e));
 
 // ---------- the count ----------
 const count = n => {
-  const mine = regs(n), rail = rails(n), home = mine.filter(id => id in rail), away = mine.filter(id => !(id in rail)), coast = new Set(home.flatMap(id => G.nv.RZ[id] || [])); let seas = [...coast]; if (!seas.length) seas = [...new Set(Object.keys(rail).filter(id => rail[id] < 3).flatMap(id => G.nv.RZ[id] || []))];
-  const way = ways(n, seas), c = { rail: new Set(), way, made: {}, need: {}, lost: {}, port: {} }; for (const id in rail) c.rail.add(S().r[id].c);
+  const mine = regs(n), rail = rails(n), home = mine.filter(id => rail.D[IX[id]] < 99), away = mine.length == home.length ? [] : mine.filter(id => rail.D[IX[id]] == 99), RZ = G.nv.RZ, coast = new Set(); for (const id of home) if (RZ[id]) for (const z of RZ[id]) coast.add(z); let seas = [...coast]; if (!seas.length) seas = [...new Set(rail.to.filter(i => rail.D[i] < 3).flatMap(i => RZ[MAP.R[i].id] || []))];
+  const way = ways(n, seas), c = { rail: new Set(), way, made: {}, need: {}, lost: {}, port: {} }; for (const i of rail.to) c.rail.add(ON[i]);
   for (const g of GK) { const src = {}; let here = 0, over = 0, lost = 0; for (const id of home) { const v = made(g, id, n); here += v; if (v) for (const z of G.nv.RZ[id] || []) src[z] = 1; }
     for (const id of away) { const v = made(g, id, n), eat = g == 'f' ? M.eat * RM[id].mp : 0, x = v - eat; if (x <= 0) continue; const a = Math.max(0, ...(G.nv.RZ[id] || []).map(z => (way[z] || [0])[0])); for (const z of G.nv.RZ[id] || []) src[z] = 1; over += x * a; lost += x * (1 - a); }
     c.made[g] = (here + over) * (g == 's' ? mills(n) : 1); c.lost[g] = lost; c.port[g] = Object.keys(src); }
@@ -69,21 +72,21 @@ const held = (n, g) => g == 'o' ? isP(n) ? G.bl.stock(n) : 0 : ((X().rs[n] || {}
 const minister = (n, g) => enemies(n).some(isP) || S().ten > 62 ? 'stock' : X().p[g] > 1.6 && held(n, g) > cap(n, g) * .5 && g != 'o' ? 'sell' : 'even';
 const policy = (n, g) => n == me() && X().pol[g] != 'auto' ? X().pol[g] : minister(n, g);
 const calc = () => {
-  for (const k in dm) delete dm[k]; own = {}; gr = {}; for (const r of MAP.R) (own[S().r[r.id].c] ||= []).push(r.id); pal = {};
+  dm = {}; same = {}; free = rule('trade'); plot(); own = {}; gr = {}; for (const r of MAP.R) (own[S().r[r.id].c] ||= []).push(r.id); pal = {};
   const x = X(), L = countries(); C = { c: {}, war: {}, fight: powers().filter(p => enemies(p).some(isP)), t: [], lane: {} }; CS = S();
-  for (const n of L) C.war[n] = enemies(n); pn = {}; for (const n of L) C.c[n] = count(n); pn = null;
+  for (const n of L) C.war[n] = enemies(n); pn = {}; G.still(() => { for (const n of L) C.c[n] = count(n); }); pn = null;
   const shutOut = {}, closed = (a, b) => { const m = shutOut[a] ||= {}; return m[b] ??= noTrade(a, b); };
   for (const g of GK) { const sell = {}, buy = {}, extra = {};
     for (const n of L) { const c = C.c[n], d = c.made[g] - c.need[g]; c[g] = { buy: 0, got: 0, sold: 0, paid: 0, earn: 0 };
       if (!isP(n)) { if (d > .02) sell[n] = d; else if (d < -.02) buy[n] = -d; continue; }
       const p = policy(n, g), h = held(n, g), full = cap(n, g), goal = full * (p == 'stock' ? 1 : p == 'even' ? .5 : 0), room = Math.max(0, goal - h), want = Math.min(room / 4, c.need[g] * .4 + .5);
       if (d >= 0) { const keep = Math.min(d, want), s = d - keep + (p == 'sell' && g != 'o' ? h / 5 : 0); if (s > .02) sell[n] = s; if (keep < want && p == 'stock') extra[n] = want - keep; } else { buy[n] = -d; if (p != 'sell') extra[n] = want * (p == 'stock' ? 1 : .4); } if (extra[n]) buy[n] ||= 0; }
-    const left = { ...sell }, sm = {}, san = n => n in sm ? sm[n] : sm[n] = rule('sanction', n), kind = {}; let D = 0, got = 0, reach = 0;
+    const sm = {}, san = n => n in sm ? sm[n] : sm[n] = rule('sanction', n), kind = {}, L2 = Object.keys(sell).map((s, i) => ({ s, i, p: isP(s), san: san(s), v: sell[s], port: C.c[s].port[g] })), left = L2.map(x => x.v), ask = left.map(() => 0); let D = 0, got = 0, reach = 0;
     for (const b in buy) { const c = C.c[b], price = GOODS[g].price * x.p[g], max = isP(b) ? G.output(b) * M.purse / (g == 'o' ? 1.6 : 2.4) / price : 1e9; let w = buy[b]; if (san(b)) w *= .35; D += buy[b] + (extra[b] || 0) * .6; w = Math.min(w, max); const e = san(b) ? 0 : Math.min(extra[b] || 0, max - w);
-      const from = []; for (const s in sell) { if (s == b || closed(s, b) || san(s) && !san(b) || san(b) && isP(s)) continue; const land = c.rail.has(s), best = land ? [1, null] : C.c[s].port[g].reduce((m, z) => c.way[z] && c.way[z][0] > m[0] ? [c.way[z][0], z] : m, [0, null]); if (best[0] < .12) continue; from.push({ s, a: best[0], z: best[1], f: best[0] * best[0] * (land ? 1.4 : 1) * (friend(s, b) ? 1.6 : 1) * (isP(b) && !isP(s) && G.mn.has(s, b, 't') ? 2.5 : 1) }); }
-      kind[b] = { w, e, from, r: sum(from.map(q => sell[q.s] * q.a)) / (sum(from.map(q => sell[q.s])) || 1) }; }
-    for (let k = 0; k < 6; k++) { if (k == 4) for (const b in kind) kind[b].w = Math.max(0, kind[b].w) + kind[b].e; const ask = {}; for (const b in kind) { const K = kind[b]; if (K.w < .01) continue; let t = 0; for (const q of K.from) t += left[q.s] * q.f; if (t <= 0) continue; for (const q of K.from) { q.q = K.w / Math.max(.3, q.a) * left[q.s] * q.f / t; ask[q.s] = (ask[q.s] || 0) + q.q; } }
-      for (const b in kind) { const K = kind[b]; for (const q of K.from) { if (!q.q) continue; const v = q.q * Math.min(1, left[q.s] / ask[q.s]); q.v = (q.v || 0) + v; K.w -= v * q.a; q.q = 0; q.take = v; } } for (const b in kind) for (const q of kind[b].from) { if (q.take) left[q.s] = Math.max(0, left[q.s] - q.take); q.take = 0; } }
+      const from = [], sb = san(b), pb = isP(b), way = c.way; let up = 0, all = 0; for (const o of L2) { const s = o.s; if (s == b || closed(s, b) || o.san && !sb || sb && o.p) continue; const land = c.rail.has(s); let a = land ? 1 : 0, z = null; if (!land) for (const p of o.port) { const w = way[p]; if (w && w[0] > a) a = w[0], z = p; } if (a < .12) continue; from.push({ s, i: o.i, a, z, f: a * a * (land ? 1.4 : 1) * (friend(s, b) ? 1.6 : 1) * (pb && !o.p && G.mn.has(s, b, 't') ? 2.5 : 1), q: 0, v: 0, take: 0 }); up += o.v * a; all += o.v; }
+      kind[b] = { w, e, from, r: up / (all || 1) }; }
+    const KL = Object.values(kind); for (let k = 0; k < 6; k++) { if (k == 4) for (const b in kind) kind[b].w = Math.max(0, kind[b].w) + kind[b].e; ask.fill(0); for (const K of KL) { if (K.w < .01) continue; let t = 0; for (const q of K.from) t += left[q.i] * q.f; if (t <= 0) continue; for (const q of K.from) { q.q = K.w / Math.max(.3, q.a) * left[q.i] * q.f / t; ask[q.i] += q.q; } }
+      for (const K of KL) for (const q of K.from) { if (!q.q) continue; const v = q.q * Math.min(1, left[q.i] / ask[q.i]); q.v += v; K.w -= v * q.a; q.q = 0; q.take = v; } for (const K of KL) for (const q of K.from) { if (q.take) left[q.i] = Math.max(0, left[q.i] - q.take); q.take = 0; } }
     for (const b in kind) for (const q of kind[b].from) if (q.v > .005) { const c = C.c[b][g], e = C.c[q.s][g], deal = isP(b) && !isP(q.s) && G.mn.has(q.s, b, 't') ? .85 : 1, pay = q.v * GOODS[g].price * x.p[g] * deal * (san(b) ? 2 : 1) * (rule('trade') ? .9 : 1); c.buy += q.v; c.got += q.v * q.a; c.paid += pay; e.sold += q.v; e.earn += pay * M.cut; got += q.v * q.a; C.t.push({ g, s: q.s, b, v: q.v, a: q.a, z: q.z }); if (q.z) { let z = q.z; for (let i = 0; z && i < 15; i++) { C.lane[z] = (C.lane[z] || 0) + q.v; z = (C.c[b].way[z] || [])[1]; } } }
     const wt = sum(Object.values(kind).map(K => K.w + .01)), all = sum(Object.values(sell)); reach = all * (sum(Object.values(kind).map(K => K.r * (K.w + .01))) / (wt || 1) || 1);
     C[g] = { D, S: all, got, reach: D ? reach : all, ratio: (D + 5) / ((D ? reach : all) + 5) }; }

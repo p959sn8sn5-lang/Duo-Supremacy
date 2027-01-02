@@ -47,7 +47,7 @@ const quietTill = () => (G.t0 || 0) + (G.gs && G.gs.x('quiet') != null ? G.gs.x(
 const cost = (n, i) => MAKE[i].cost * (i < 4 ? thrift() : 1) * ((mod(n).cost || [])[i] || 1) * (G.te && S.n[n].te ? G.te.cost(n, i) : 1) * (G.pol ? G.pol.price(n, i) * (i < 4 ? G.sm.unit() : 1) : 1);
 // All regions of this game as one flat list, because looking them up by name hundreds of thousands of times a year was the slowest thing in the game.
 let flat = [], fr = null, fm = null; const RL = () => { if (fr !== S.r || fm !== MAP.R || flat.length != fm.length) { fr = S.r; fm = MAP.R; flat = fm.map(r => S.r[r.id]); } return flat; };
-const regs = n => { const l = RL(), m = MAP.R, out = []; for (let i = 0; i < l.length; i++) if (l[i].c == n) out.push(m[i].id); return out; };
+const regs = n => { if (kept) { if (kept.regs) return kept.regs[n] ? kept.regs[n].slice() : []; if (kept.reg1) { const o = kept.regs = {}, l = RL(), m = MAP.R; for (let i = 0; i < l.length; i++) (o[l[i].c] ||= []).push(m[i].id); return o[n] ? o[n].slice() : []; } kept.reg1 = 1; } const l = RL(), m = MAP.R, out = []; for (let i = 0; i < l.length; i++) if (l[i].c == n) out.push(m[i].id); return out; };
 const adj = id => RM[id].n.concat(RM[id].s);
 const bySea = (a, b) => !RM[a].n.includes(b);
 const dist = (a, b) => { const A = RM[a], B = RM[b]; let dx = Math.abs(A.x - B.x); dx = Math.min(dx, MAP.W - dx); const lat = Math.cos((A.y + B.y) / 2 / MAP.H * 2.4 - 1.35); return Math.hypot(dx, A.y - B.y) * 11 * Math.max(.35, lat); };
@@ -80,8 +80,10 @@ const access = (n, c) => { if (!kept) return access0(n, c); const m = (kept.acce
 const openAllies = (n, viewer) => allies(n).filter(x => boss(n) == x || boss(x) == n || clausesOf(n, x, 'ally').some(({ t }) => !t.sec || t.a == viewer || t.b == viewer || t.known.includes(viewer)));
 
 // ---------- strength ----------
-const mil = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20; } for (const m of S.mv) if (m.n == n) v += m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20; return v; };
+const mil = n => { if (kept) { if (kept.mil1) return (kept.mil ||= mils())[n] || 0; kept.mil1 = 1; } let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20; } for (const m of S.mv) if (m.n == n) v += m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20; return v; };
 const indOf = n => keep('indOf', n, n => { let v = 0; for (const id of regs(n)) v += G.pol.eff(id, n); return v; });
+// Army strength of every country in one go, for when a second one is asked for.
+const mils = () => { const o = {}; for (const r of RL()) for (const n in r.st) { const u = r.st[n]; if (u) o[n] = (o[n] || 0) + (u[0] * 10 + u[1] * 28 + u[2] * 18 + u[3] * 20); } for (const m of S.mv) o[m.n] = (o[m.n] || 0) + (m.u[0] * 10 + m.u[1] * 28 + m.u[2] * 18 + m.u[3] * 20); return o; };
 const strength = n => kept ? keep('strength', n, strength0) : strength0(n), strength0 = n => mil(n) + indOf(n) * 5;
 const side = (n, viewer) => strength(n) + sum(openAllies(n, viewer).map(x => strength(x) * .6));
 const atPeace = n => { const l = S.war; for (let i = 0; i < l.length; i++) if (l[i].a == n || l[i].b == n) return false; return true; };
@@ -89,7 +91,7 @@ const prodMod = n => n == 'USA' && !G.t0 ? (atPeace(n) ? clamp(.38 + S.ten / 130
 const output = n => keep('output', n, n => indOf(n) * .3 * prodMod(n) * G.pol.prod(n) * G.sm.prod(n) * G.te.mul(n, 'prod') * hard(n, 'make'));  // per month
 const upkeep = n => mil(n) * .007 * thrift();
 const flow = (n, k) => { let v = 0; for (const t of T()) for (const c of t.cl) if (c.k == k && live(c)) { if (c.to == n) v += c.x; if (c.from == n) v -= c.x; } return v; };
-const tribute = n => { let v = 0; for (const p in S.n) { const b = S.n[p].pup; if (!b || b != n && p != n || !alive(p)) continue; const x = output(p) * .3; if (b == n) v += x; if (p == n) v -= x; } return v; };
+const pups = () => Object.keys(S.n).filter(p => S.n[p].pup && alive(p)), tribute = n => { let v = 0; for (const p of kept ? kept.pups ||= pups() : pups()) { const b = S.n[p].pup; if (b != n && p != n) continue; const x = output(p) * .3; if (b == n) v += x; if (p == n) v -= x; } return v; };
 const net = n => still(() => { const made = output(n); return Math.max(made * .25, made * (1 - G.nv.loss(n)) - upkeep(n) + flow(n, 'ind') + tribute(n) + G.mn.inc(n)); });
 const count = (n, i) => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[i]; } for (const m of S.mv) if (m.n == n) v += m.u[i]; return v; };
 const motors = n => { let v = 0; for (const r of RL()) { const u = r.st[n]; if (u) v += u[1] + u[3]; } for (const m of S.mv) if (m.n == n) v += m.u[1] + m.u[3]; return v; };
@@ -99,7 +101,7 @@ const navySide = (n, z) => S.nv ? G.nv.side(n, z) : navyOf(n) + sum(enemies(n).l
 const seaRatio = (n, foe, z) => { if (S.nv) return G.nv.share(n, foe, z); const a = navySide(n), b = navySide(foe); return a + b ? a / (a + b) : .5; };
 const canLand = (n, foe, z) => S.nv ? G.nv.canLand(n, foe, z) : navySide(foe) <= 2.5 * navySide(n) || navySide(foe) <= 2;   // a much bigger navy blocks landings
 const landMul = (n, foe, z) => { const p = (.6 * (1 - seaRatio(n, foe, z)) + .15) * (1 - Math.min(.65, S.nv ? G.nv.land(n, z) * .16 : 0)); return 1 - p * (mod(n).land ? .5 : 1); };
-const homeLost = n => { if (!isP(n)) return 0; const w = id => RM[id].ind + RM[id].mp * .3, c = POWERS[n].core; return sum(c.filter(id => S.r[id].c != n && S.r[id].c != 'XEN' && !(G.cw && G.cw.foe(n, S.r[id].c)) && !allied(n, S.r[id].c)).map(w)) / sum(c.map(w)); };
+const homeLost = n => { if (!isP(n)) return 0; const w = id => RM[id].ind + RM[id].mp * .3, c = POWERS[n].core; return sum(c.filter(id => S.r[id].c != n && S.r[id].c != 'XEN' && !(G.cw && G.cw.foe(n, S.r[id].c)) && !allied(n, S.r[id].c)).map(w)) / (sum(c.map(w)) || 1); };
 const winter = () => { const m = date().getUTCMonth(); return m == 11 || m < 2; };
 
 // ---------- news and stops ----------
@@ -448,12 +450,13 @@ const day = () => {
   S.day++; if (cal && G.old) { G.old.tick(); if (S.over) return; } { for (const n of powers()) { const k = N(n); if (k.lh == null) continue; if (atPeace(n) || boss(n) || homeLost(n) < POWERS[n].falls - 1e-6) { delete k.lh; if (n == me() && !atPeace(n)) news(cal && age() < 4 ? `${rn(POWERS[n].cap)} is yours again.` : 'Your home is safe again.', 'good', [n]); } else if (S.day - k.lh >= OLDWAR.exile) checkFall(n, atWar(n, S.r[POWERS[n].cap].c) || !taken(n).length ? S.r[POWERS[n].cap].c : S.r[taken(n)[0]].c); if (S.over) return; } }
   const d = date(), dom = d.getUTCDate(), mon = d.getUTCMonth();
   // production, every day
-  for (const n of powers()) {
-    const P = N(n), out = net(n) * Math.max(.1, 1 - G.te.spend(n) - G.bl.spend(n)) / 30.4, ws = G.lu && G.lu.ws(n) || P.w, yard = ws[5] && G.nv.busy(n), tot = sum(ws) - (yard ? 0 : ws[5]) || 1;
+  const L = powers(); let all = null; // what everyone makes, counted together because that is quicker, and again after a new factory: a vassal's counts for its overlord the same day
+  for (const n of L) {
+    all ||= still(() => { const o = {}; for (const p of L) o[p] = net(p); return o; }); const P = N(n), out = all[n] * Math.max(.1, 1 - G.te.spend(n) - G.bl.spend(n)) / 30.4, ws = G.lu && G.lu.ws(n) || P.w, yard = ws[5] && G.nv.busy(n), tot = sum(ws) - (yard ? 0 : ws[5]) || 1;
     for (let i = 0; i < 6; i++) { if (!ws[i] || i == 5 && !yard) continue; P.pr[i] += out * ws[i] / tot; if (i == 5) { G.nv.build(n); continue; } const c = cost(n, i);
       while (P.pr[i] >= c) {
         if (i < 4) { if (P.mp < UNITS[i].mp * G.te.men(n, i)) { P.pr[i] = c; break; } if (!P.mus || S.r[P.mus].c != n) P.mus = bestMuster(n); if (!P.mus) break; P.mp -= UNITS[i].mp * G.te.men(n, i); st(P.mus, n)[i]++; G.onUnit && G.onUnit(n, i, P.mus); }
-        else if (i == 4) { const c2 = regs(n).filter(id => S.r[id].o == n && (isCore(id, n) || RM[id].ind >= 1) && S.r[id].ind < (RM[id].ind * 2.2 + 1.5) * Math.max(1, 1 + (year() - 1945) / 45)); if (!c2.length) { P.pr[i] = 0; break; } S.r[pick(c2)].ind += 1; }
+        else if (i == 4) { const c2 = regs(n).filter(id => S.r[id].o == n && (isCore(id, n) || RM[id].ind >= 1) && S.r[id].ind < (RM[id].ind * 2.2 + 1.5) * Math.max(1, 1 + (year() - 1945) / 45)); if (!c2.length) { P.pr[i] = 0; break; } S.r[pick(c2)].ind += 1; all = null; }
         P.pr[i] -= c;
       } }
   }

@@ -79,7 +79,7 @@ const eff = (id, n) => { const R = S().r[id]; return R.ind * G.bl.plant(id) * (R
 const calm = (id, g) => { const R = S().r[id]; R.un = origin(id) == R.c ? 0 : g ? 60 : 45; };
 const raze = (id, n) => { const R = S().r[id], got = Math.max(0, R.ind * .8); R.ind = Math.round(R.ind * 2) / 10; R.raz = S().day + 1; delete R.b; R.un = Math.max(R.un || 0, 85); N(n).pr[4] += 0; N(n).loot = (N(n).loot || 0) + got * 6; return got; };
 const outrage = (n, v) => { for (const p of G.powers()) if (p != n) { G.addOp(p, n, -v); N(p).base[n] = (N(p).base[n] || 0) - v * .4; } N(n).sta = clamp(N(n).sta - (gov(n) == 'dem' ? 15 : 6), 0, 100); };
-const lands = n => MAP.R.map(r => r.id).filter(id => origin(id) == n);
+const lands = n => { const K = G.kept; if (!K) return MAP.R.map(r => r.id).filter(id => origin(id) == n); const t = K.lands ||= MAP.R.reduce((o, r) => ((o[origin(r.id)] ||= []).push(r.id), o), {}); return t[n] ? t[n].slice() : []; };
 // Bring a fallen country back on land that `by` holds.
 const revive = (n, by, how) => {
   const k = N(n), ids = lands(n).filter(id => S().r[id].c == by); if (!ids.length || G.alive(n)) return false; k.alive = 1; k.pup = how == 'vassal' ? by : null; k.sta = 50; if (!G.isP(n)) k.loy = how == 'rebel' ? {} : { [by]: 70 };
