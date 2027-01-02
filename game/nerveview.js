@@ -3,7 +3,7 @@
 globalThis.HW = (() => {
 const X = G.hw, K = X.K, S = () => G.S, me = () => G.S.me, { the, The, nm, rn } = G, pc = v => Math.round(v * 100) + '%', join = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; let U = null, share = .1;
 const guess = v => v > .7 ? 'very hopeful' : v > .5 ? 'hopeful' : v > .3 ? 'unsure' : 'worried';
-// ---------- region page: only on a neighbour's border ----------
+// ---------- region page: only on a neighbor's border ----------
 const card = id => { const m = me(), o = S().r[id].c, c = S().hw.cl; if (o == m || !G.isP(o)) return ''; if (c && c.o == o) return `<div class="card hot"><h3>Shots at the border</h3><p class="sm dim">${The(o)} and you are testing each other near ${rn(c.x)}. ${c.next < S().day + 500 ? `The next move comes on ${G.dateText(c.next)}.` : 'It is your move.'}</p></div>`; const e = X.edge(m, o); if (!e || !G.RM[id].n.some(a => S().r[a].c == m)) return ''; const no = X.whyNot(m, o); if (no == 'no' || /already/.test(no)) return '';
   const v = X.nerve(o, m); return `<div class="card"><h3>Test their nerve</h3><p class="sm dim">Start a small fight at the border. If they back down, you win ${K.prize} influence. If nobody does, it can grow into a war. Backing down costs you ${K.pride} stability.</p><p class="sm">${The(o)} looks ${v > .75 ? 'very sure of itself' : v > .5 ? 'ready to hold on' : v > .3 ? 'nervous' : 'ready to run'}.</p>${no ? `<p class="sm hi">${no}</p>` : `<div class="btns">${U.btn('Start a border clash', 'hwstart:' + o, 'red')}</div>`}</div>`; };
 // ---------- secret weapon ----------

@@ -12,7 +12,7 @@ const MAXP = 5, FADE = .97, OPEN = 3;
 // ---------- your own country: one decision for each road. [title, effects]. It pushes that road 2 steps. Words on screen are written from the effects ----------
 /* Effects are those of paths.js, and: boost [x, years] more industry, slow [x, years] less industry, dear [x, years] units cost more, quiet [x, years] less influence. */
 const OWN = {
-  USA: { red: ['A pamphlet in every lunch box', { men: 12, sta: -5, likeGov: { dem: -6 } }], iron: ['A parade past the empty banks', { unit: [.92, 2], sta: -6, trust: -5 }], hemi: ['Jazz bands for ten capitals', { lean: { BRA: 12, MEX: 12, ARG: 12 }, slow: [.97, 2] }], king: ['A coronation film, in colour', { sta: 8, slow: [.96, 2] }] },
+  USA: { red: ['A pamphlet in every lunch box', { men: 12, sta: -5, likeGov: { dem: -6 } }], iron: ['A parade past the empty banks', { unit: [.92, 2], sta: -6, trust: -5 }], hemi: ['Jazz bands for ten capitals', { lean: { BRA: 12, MEX: 12, ARG: 12 }, slow: [.97, 2] }], king: ['A coronation film, in color', { sta: 8, slow: [.96, 2] }] },
   SOV: { world: ['Night school for foreign guests', { spread: [1.25, 3], likeGov: { dem: -6, mon: -6 } }], tsar: ['Let the choirs sing again', { sta: 8, slow: [.96, 2] }], free: ['Let the sailors read the newspapers', { like: { USA: 10, GBR: 10, FRA: 10 }, sta: -8 }], marsh: ['A long dinner for the officers', { unit: [.92, 2], sta: -5 }] },
   GER: { march: ['Bonds nobody may refuse', { boost: [1.06, 2], sta: -5, trust: -6 }], crown: ['Letters to an emperor in exile', { sta: 5, like: { GBR: 8 }, dear: [1.06, 2] }], red: ['Songs in the factory canteen', { men: 12, sta: -5, like: { GBR: -6, FRA: -6 } }], vote: ['Read the banned books aloud', { trust: 6, like: { GBR: 10, FRA: 10 }, sta: -7 }] },
   JAP: { south: ['A model fleet in every school', { navy: 6, slow: [.96, 2] }], north: ['Winter exercises for young officers', { troops: [3, 0, 0, 0], sta: -6, like: { SOV: -10 } }], civil: ['Ministers without uniforms', { like: { USA: 10, CHN: 8 }, dear: [1.08, 2] }], rice: ['Soup kitchens with speeches', { men: 12, sta: -5 }] },
@@ -85,11 +85,11 @@ const DO = {
   money: { t: 'Pay for the movement', d: 'Suitcases go over the border.', c: 20, p: 2, sta: -4, risk: [.35, -20, -5, 0], wait: 240 },
   exile: { t: 'Train its exiles', d: 'A camp in the woods that is not on any map.', c: 15, p: 2, men: -8, sta: -6, risk: [.5, -30, -3, 3], wait: 365, only: 'P' },
   arms: { t: 'Send instructors and rifles', d: 'They teach what they know, and they stay.', c: 10, p: 2, units: 2, sta: -3, tens: 1, risk: [.3, -15, -4, 2], wait: 365, only: 'm' },
-  word: { t: 'Promise to recognise it', d: 'A letter to people who do not rule yet.', c: 8, p: 1, op: -10, bet: 3, wait: 720 },
+  word: { t: 'Promise to recognize it', d: 'A letter to people who do not rule yet.', c: 8, p: 1, op: -10, bet: 3, wait: 720 },
   calm: { t: 'Steady the government', d: 'A loan, a handshake and a photograph.', c: 15, op: 8, sta: 8, all: -1, wait: 240 },
   expose: { t: 'Expose who pays for it', d: 'Your agents give the list to a newspaper.', c: 12, p: -2, op: 4, two: -8, wait: 240 },
   warn: { t: 'Warn them off this path', d: 'Your ambassador does not sit down.', c: 6, p: -2, op: -15, tens: 2, wait: 240, strong: 1 },
-  dinner: { t: 'Host a dinner for both', d: 'You choose the seats.', c: 10, p: 1, op: 4, wait: 150, side: 1 }, rumour: { t: 'Spread a rumour', d: 'Something was said about somebody’s mother.', c: 10, p: -1, risk: [.3, -15, -4, 0], wait: 150, side: 1 },
+  dinner: { t: 'Host a dinner for both', d: 'You choose the seats.', c: 10, p: 1, op: 4, wait: 150, side: 1 }, rumour: { t: 'Spread a rumor', d: 'Something was said about somebody’s mother.', c: 10, p: -1, risk: [.3, -15, -4, 0], wait: 150, side: 1 },
 };
 const FOR = ['press', 'young', 'money', 'exile', 'arms', 'word'], AGAINST = ['calm', 'expose', 'warn'], SIDE = ['dinner', 'rumour'];
 const HOME = { march: { t: 'Let them march', d: 'Every Sunday, past your window.', c: 5, p: 1, e: { sta: -5 }, wait: 180 }, budget: { t: 'Write it into the budget', d: 'A small line on page 212.', c: 12, p: 1, e: { slow: [.97, 1] }, wait: 240 }, ban: { t: 'Close their newspapers', d: 'The presses stop at midnight.', c: 10, p: -2, e: { sta: 3, likeGov: { dem: -6 } }, wait: 240 } };

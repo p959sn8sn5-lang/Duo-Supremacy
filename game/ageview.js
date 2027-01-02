@@ -1,5 +1,5 @@
 // The looks of an age. SKIN: what the panels are made of, from bronze and parchment to steel and glass. MT: the map as people of the age drew it, more exact with each century.
-// Nothing here changes a rule or a save. cmdart.js asks SKIN for the colours of the metal, styleview.js asks MT for the map style "As your age drew it".
+// Nothing here changes a rule or a save. cmdart.js asks SKIN for the colors of the metal, styleview.js asks MT for the map style "As your age drew it".
 'use strict';
 globalThis.SKIN = (() => {
 // until: last year. mood: which of the three old moods it belongs to. h, s, l: the metal. edge, hi, lo, ink, dim as in cmdart.js.
@@ -50,7 +50,7 @@ const ERA = [
   { k: 'pap', until: 500, n: 'A papyrus map, drawn from the tales of sailors.', sea: '#cdb27a', land: '#e3cd97', line: '#6b43241f', border: [['#7a2f1c', 2.2]], own: '#8a1f12', ink: ['#4a2412', '#ecd9a6'], relief: 0, blob: 62, wash: .5, paper: '#d9bf88', pen: '#5a3216', wave: '#7d5a2e' },
   { k: 'ill', until: 1450, n: 'A painted map from a monastery, with gold and blue water.', sea: '#3f6f86', land: '#ecdcae', line: '#5b3a1f2e', border: [['#f0d68a', 3.4], ['#8a2a20', 1.5]], own: '#8a1f12', ink: ['#4a1d14', '#f3e3b6'], relief: 0, blob: 44, wash: .42, paper: '#ecdcae', pen: '#2c1c10', wave: '#a9d0d6' },
   { k: 'sail', until: 1750, n: 'A sailor’s chart with compass lines. The coasts get better.', sea: '#dccb9f', land: '#ead9ae', line: '#5b3f2355', border: [['#e9dbb6', 4.2], ['#6a3a1c', 1.7]], own: '#3a1d0c', ink: ['#3a2413', '#eadcb8'], relief: .25, blob: 22, wash: .45, paper: '#e6d6ae', pen: '#4a2f16', wave: '#8a6a3a' },
-  { k: 'atl', until: 1913, n: 'A school atlas with soft colours and a measured grid.', sea: '#c9dbdc', land: '#f3ead2', line: '#4a463a66', border: [['#ffffffb0', 4.6], ['#7d3f4a', 1.6]], own: '#4a2a2f', ink: ['#33302a', '#f6f0df'], relief: .26, blob: 8, wash: .36, paper: '#f3ead2', pen: '#3f5f6a', wave: '#6f949c' },
+  { k: 'atl', until: 1913, n: 'A school atlas with soft colors and a measured grid.', sea: '#c9dbdc', land: '#f3ead2', line: '#4a463a66', border: [['#ffffffb0', 4.6], ['#7d3f4a', 1.6]], own: '#4a2a2f', ink: ['#33302a', '#f6f0df'], relief: .26, blob: 8, wash: .36, paper: '#f3ead2', pen: '#3f5f6a', wave: '#6f949c' },
   { k: 'war', until: 1949, n: 'The table of a war room.' },
   { k: 'grd', until: 1989, n: 'A printed staff map, measured from the air.', sea: '#a9bcc0', land: '#d3d2b8', line: '#3c443f88', border: [['#e9e7d2', 4.4], ['#2e3a35', 1.7]], own: '#1f2b27', ink: ['#232a26', '#e8e6d0'], relief: .66, blob: 0, wash: .52, paper: '#c9c8a4', pen: '#50686c', wave: '#5d777b' },
   { k: 'sat', until: 2034, n: 'Photographed from space.' },

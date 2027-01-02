@@ -6,7 +6,7 @@ const Z = G.dz, M = G.am, S = () => G.S, me = () => G.S.me, { the, The, rn, RM, 
 const pic = (b, w = 48) => globalThis.UM ? (SHIPS[b] ? UM.shipPic(b, w) : UM.typePic(b, w)) || '' : '';
 // The class as this age calls it: horsemen, tanks.
 const kind = k => k == 4 ? 'Ships' : UNITS[k].name, low = s => s[0].toLowerCase() + s.slice(1);
-const WORD = { a: 'Attack', df: 'Defence', s: 'Speed', c: 'Price', m: 'Recruits', gun: 'Sea battles', hull: 'Hard to sink', raid: 'Sinking trade', hunt: 'Hunting', land: 'Landings', cost: 'Price' }, LESS = { c: 1, m: 1, cost: 1 };
+const WORD = { a: 'Attack', df: 'Defense', s: 'Speed', c: 'Price', m: 'Recruits', gun: 'Sea battles', hull: 'Hard to sink', raid: 'Sinking trade', hunt: 'Hunting', land: 'Landings', cost: 'Price' }, LESS = { c: 1, m: 1, cost: 1 };
 const sum = r => { const v = Z.versus(r); return Object.entries(v).map(([f, x]) => [f, Math.round((x - 1) * 100)]).filter(([f, x]) => x && !(f == 'df' && Z.kOf(r.b) == 3)); };
 const tags = r => `<div class="adt">${sum(r).map(([f, x]) => `<span class="${(x > 0) != !!LESS[f] ? 'good' : 'bad'}">${WORD[f]} ${x > 0 ? '+' : '−'}${Math.abs(x)}%</span>`).join('') || '<span class="dim">Just like the ordinary type</span>'}</div>`;
 const left = r => { const d = Math.max(1, r.at - S().day), y = Math.round(d / 30); return y < 2 ? 'about a month' : `about ${y} months`; };
@@ -55,6 +55,6 @@ const screens = u => { U = u; btn = u.btn; const { V, A, back, go, render, say, 
   const l0 = V.lab; V.lab = () => l0().replace(btn('Choose your unit types', 'types', ''), x => x + btn('Design your own units', 'designs')); };
 (globalThis.DESKPAGES ||= []).push({ t: 'Designs', a: 'designs', i: 'star', on: () => isP(me()), ks: ['designs', 'dzn'] }, { t: 'Armies', a: 'armies', i: 'swords', ks: ['armies', 'army', 'arname'] });
 (G.finds ||= []).push(() => G.S && G.S.me ? [...M.of(me()).map(a => ({ g: 'Army', t: a.nm, s: a.at && RM[a.at] ? `In ${rn(a.at)}` : 'On the move', w: 'army veteran medals', a: 'army:' + a.i })), ...Z.of(me()).map(r => ({ g: 'Your design', t: Z.label(r), s: Z.line(r), w: 'design blueprint unit', a: 'designs' }))] : []);
-(G.pages ||= []).push({ g: 'War', t: 'Design your own units', a: 'designs', w: 'tank ship plane soldier gun weapon armour engine blueprint designer prototype', on: () => isP(me()) }, { g: 'War', t: 'Your armies', a: 'armies', w: 'medals experience veteran names fallen', on: () => true });
+(G.pages ||= []).push({ g: 'War', t: 'Design your own units', a: 'designs', w: 'tank ship plane soldier gun weapon armor engine blueprint designer prototype', on: () => isP(me()) }, { g: 'War', t: 'Your armies', a: 'armies', w: 'medals experience veteran names fallen', on: () => true });
 return { screens, list, region, goes, power, designs, pic, count: () => M.of(me()).length };
 })();

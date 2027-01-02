@@ -6,13 +6,13 @@ const C = G.gr, $ = id => document.getElementById(id), BG = '#0a1419', INK = '#e
 let U = null, K = null, book = null, kind = 'land', mode = null, range = 0, picks = null, at = null, D = null, more = false;
 const years = d => (d - book.hb.d0) / 365.25, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// ---------- colours ----------
-// Every nation keeps the colour it has on the map, only lighter, so a thin line can be seen on the dark page.
+// ---------- colors ----------
+// Every nation keeps the color it has on the map, only lighter, so a thin line can be seen on the dark page.
 const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => Math.round(255 * clamp(v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055, 0, 1));
 const lab = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))), l = Math.cbrt(.4122 * r + .5363 * g + .0815 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b); return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; };
 const hex = ([L, a, b]) => { const l = (L + .3963 * a + .2158 * b) ** 3, m = (L - .1056 * a - .0639 * b) ** 3, s = (L - .0895 * a - 1.2915 * b) ** 3; return '#' + [4.0767 * l - 3.3077 * m + .231 * s, -1.2685 * l + 2.6098 * m - .3413 * s, -.0042 * l - .7034 * m + 1.7076 * s].map(v => gam(v).toString(16).padStart(2, '0')).join(''); };
 const bright = {}, lift = h => h[0] != '#' ? h : bright[h] ||= (() => { const [L, a, b] = lab(h), c = Math.hypot(a, b) || 1e-6, k = clamp(c * 1.35, .09, .17) / c; return hex([clamp(L + .13, .62, .78), a * k, b * k]); })();
-// How far apart two colours look, also to someone who can't tell red from green. Lines that look alike get another pattern.
+// How far apart two colors look, also to someone who can't tell red from green. Lines that look alike get another pattern.
 const weak = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))); return '#' + [.367 * r + .861 * g - .228 * b, .28 * r + .673 * g + .047 * b, -.012 * r + .043 * g + .969 * b].map(v => gam(v).toString(16).padStart(2, '0')).join(''); };
 const gapOf = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(...p.map((v, i) => v - q[i])); }, far = (a, b) => Math.min(gapOf(a, b), gapOf(weak(a), weak(b)));
 const col = (b, n) => lift(K.base(b, n));
@@ -33,7 +33,7 @@ const shown = (b = book, d = D) => picks || (() => { const top = Object.keys(d.v
 
 // ---------- drawing ----------
 const nice = m => { const r = (m || 1) / 4, e = 10 ** Math.floor(Math.log10(r)); return [1, 2, 2.5, 5, 10].find(k => k * e >= r * .999) * e; };
-/* Draws a chart in a box. o: {d: data, show: nations in colour, f: number to text, at: point to mark, u: size of one unit, lab: room for names on the right} */
+/* Draws a chart in a box. o: {d: data, show: nations in color, f: number to text, at: point to mark, u: size of one unit, lab: room for names on the right} */
 const plot = (c, x0, y, w, h, b, o) => { const { d, show, u } = o, n = d.t.length, a = d.t[0], z = d.t[n - 1], R = o.lab, top = Math.max(1e-9, ...show.map(k => Math.max(...(d.v[k] || [0]))), ...(o.rest ? Object.values(d.v).map(v => Math.max(...v)) : [])), full = o.top || 0, st = full ? full / 4 : nice(top), mx = full || st * Math.ceil(top / st * 1.001), ticks = []; c.save(); c.font = `500 ${12.5 * u}px ${K.FB}`; let gut = 0; for (let v = st; v <= mx * 1.001; v += st) { const t = o.f(v, z); ticks.push(t); gut = Math.max(gut, c.measureText(t).width + 8 * u); } const x = x0 + gut, W = w - R - gut, X = i => x + (z == a ? 1 : (d.t[i] - a) / (z - a)) * W, Y = v => y + h - v / mx * h;
   c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'alphabetic'; for (let v = 0, i = 0; v <= mx * 1.001; v += st, i++) { c.strokeStyle = v ? '#1e3540' : LINE; c.lineWidth = u; c.beginPath(); c.moveTo(x, Y(v)); c.lineTo(x + W, Y(v)); c.stroke(); if (i) { c.fillStyle = DIM; c.fillText(ticks[i - 1], x0, Y(v) + 4.5 * u); } }
   const line = (k, color, lw, dash) => { const v = d.v[k]; if (!v) return; let on = false; c.beginPath(); for (let i = 0; i < n; i++) { const alive = v[i] > 0; if (!alive && !on) continue; if (!on && i && alive) c.moveTo(X(i - 1), Y(0)); else if (!on) c.moveTo(X(i), Y(v[i])); c.lineTo(X(i), Y(v[i])); on = alive; } c.strokeStyle = color; c.lineWidth = lw; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };

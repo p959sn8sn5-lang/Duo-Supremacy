@@ -1,4 +1,4 @@
-// The screens for friends.js: what a lesser nation brings, your circle of friends, and the map colours.
+// The screens for friends.js: what a lesser nation brings, your circle of friends, and the map colors.
 'use strict';
 globalThis.FR = (() => {
 const F = G.fr, me = () => G.S.me, { the, The, nm } = G, MN = G.mn, $pct = v => Math.round(v * 100) + '%', r1 = v => Math.round(v * 10) / 10; let T = {};

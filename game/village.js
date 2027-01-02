@@ -1,7 +1,7 @@
 // The world's smallest republic: a village declares itself a country as a joke, until other nations start to recognize it (G.vr, saved in S.vr). It happens to the player and to the other great powers, and everybody may recognize somebody else's village.
 // Rules and words only, the page is in cmdodd.js. The village is never a country on the map: the region stays where it is. All villages and presidents are invented. Own dice. Loads after theories.js. Old saves get everything by themselves.
 'use strict';
-globalThis.HAMLET = { first: 420, every: 1300, odds: .16, abroad: .05, rest: 900, calm: .05, // days to the first at home, between two, chance each month at home and somewhere else, days between two abroad. calm: how slowly friends recognize it
+globalThis.HAMLET = { first: 420, every: 1900, odds: .16, abroad: .05, rest: 1100, calm: .003, // days to the first at home, between two, chance each month at home and somewhere else, days between two abroad. calm: the smallest chance a month that a power recognizes it
   tour: .004, most: .03, inf: .15, // each country that recognizes it: more visitors (industry), and less influence each month for the country around it
   seat: 4, life: 1500, // so many recognize it: it wants a real answer. life: days until the joke is old
   greet: 5, mad: -8 }; // what it costs to recognize somebody else's village, what the country around it thinks
@@ -34,7 +34,7 @@ if (G.cw) G.cw.reg('vr_', EV);
 // ---------- time and the other rules ----------
 const month = () => { const x = X(), d = S().day; if (x.m == d) return; x.m = d;
   for (const v of x.l.slice()) { if (!alive(v.n) || S().r[v.r].c != v.n) { over(v, 'was taken over by somebody with no sense of humor'); continue; } if (v.f) continue; if (d - v.d > K.life) { over(v, 'forgot that it was a country'); if (v.n == me()) G.news(`${name(v)} has forgotten that it is a country. The flag is a tablecloth again.`, 'good', [me()]); continue; }
-    for (const p of powers()) if (p != v.n && p != me() && !v.c.includes(p) && !boss(p) && met(p) && v.c.length < 9 && rnd() < clamp(.07 - G.op(p, v.n) / 900, K.calm / 5, .2) * (atWar(p, v.n) ? 1.6 : 1)) { know(v, p); break; } const c = fx(v.n, 'inf'); if (c) inf(v.n, c); }
+    for (const p of powers()) if (p != v.n && p != me() && !v.c.includes(p) && !boss(p) && met(p) && v.c.length < 9 && rnd() < clamp(.011 - G.op(p, v.n) / 4000, K.calm, .05) * (atWar(p, v.n) ? 1.6 : 1)) { know(v, p); break; } const c = fx(v.n, 'inf'); if (c) inf(v.n, c); }
   if (S().over) return; if (d >= x.nb && rnd() < K.abroad * 4 && !x.l.some(v => v.n != me())) { const l = powers().filter(p => p != me() && met(p) && !boss(p) && regs(p).length > 1), p = l[Math.floor(rnd() * l.length)]; x.nb = d + K.rest; if (p) { const v = born(p); if (v) G.news(`A village in ${the(p)} says that it is a country now: ${title(v)}, population ${folk(v)}.`, '', [p]); } }
   if (!isP(me()) || !alive(me()) || boss(me()) || !G.cw || S().q.length > 1 || G.cw.war(me())) return; const m = mine(); if (m) { if (!m.f && !m.a && m.c.length >= K.seat) { m.a = 1; G.stop({ k: 'event', id: 'vr_seat', c: { i: m.i } }); } if (!m.f) x.nx = d + K.every; return; }
   if (d >= x.nx && rnd() < K.odds) { x.nx = d + K.every; const v = born(me()); if (v) { G.story(`${name(v)}, a village in ${rn(v.r)}, declared itself a country ${why(v)}.`); G.stop({ k: 'event', id: 'vr_new', c: { i: v.i } }); } } };

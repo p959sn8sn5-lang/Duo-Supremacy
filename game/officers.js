@@ -5,7 +5,7 @@
 'use strict';
 globalThis.COURSES = {
   hit: { t: 'Attack', ic: 'swords', d: 'Fast marches and the punch of tanks.', land: ['fast', 'arm'] },
-  hold: { t: 'Defence', ic: 'shield', d: 'Trenches, patience and full stores.', land: ['wall', 'sup'] },
+  hold: { t: 'Defense', ic: 'shield', d: 'Trenches, patience and full stores.', land: ['wall', 'sup'] },
   wild: { t: 'Hard country', ic: 'mount', d: 'Mountains, forests, jungle and desert.', land: ['rough', 'heat'] },
   city: { t: 'Guns and cities', ic: 'tower', d: 'Artillery and the siege of cities.', land: ['city', 'gun'] },
   sea: { t: 'The sea', ic: 'ship', d: 'Landings, and admirals who know their trade.', land: ['land'], sea: ['car', 'bold', 'hunt', 'amph'] } };
@@ -15,7 +15,7 @@ globalThis.TEMPER = { // share: of a hundred. a, d: how much better the troops a
   wary: { t: 'Careful', share: 20, a: 0, d: .07, no: .38, x: 'Defends 7% better. May refuse an attack that will probably fail.' },
   hot: { t: 'Hot-headed', share: 20, a: .07, d: 0, no: 0, x: 'Attacks 7% better. After a victory this general may go on without asking you.' } };
 globalThis.LESSONS = {
-  hit: { t: 'Attack with a plan', was: 'lost in attacks', d: 'Attacks' }, hold: { t: 'Dig in sooner', was: 'lost holding the line', d: 'Defence' },
+  hit: { t: 'Attack with a plan', was: 'lost in attacks', d: 'Attacks' }, hold: { t: 'Dig in sooner', was: 'lost holding the line', d: 'Defense' },
   city: { t: 'Street by street', was: 'lost attacking cities', d: 'Attacks on cities' }, hill: { t: 'Know the hills', was: 'lost in hills, mountains and forests', d: 'Fighting in hills, mountains and forests' },
   heat: { t: 'Water and quinine', was: 'lost in jungle and desert', d: 'Fighting in jungle and desert' }, sea: { t: 'Land where they don’t look', was: 'lost in landings', d: 'Landings from the sea' } };
 globalThis.OSRULE = { c: 8, years: 3, next: 4, star: 8, keep: 30, most: 4, lv: 2, each: .05, min: 4, gap: 60, lone: 90, will: .4, odds: .55, sulk: .06, trust: .05, mood: 120 }; // years: until the first class. star: the school is good enough for two stars. keep: years a lesson is remembered. each: for each level. min: losses that teach something. gap, lone: days between refusals, and between attacks nobody ordered
@@ -48,7 +48,7 @@ const lone = (id, B) => { if (!B || !B.fought || !B.att.some(a => a.n == me()) |
 const march = () => { const x = has(), d = S().day, L = x.go.filter(g => g.d <= d); if (!L.length) return; x.go = x.go.filter(g => g.d > d); for (const g of L) { const c = C.get(g.i), n = me(), u0 = R(g.f).st[n]; if (!c || leashed(c) || !u0 || ground(u0) < 4 || S().bat[g.f] || G.resting(g.f, n) || auto(g.f) || C.lead(n, g.f, 'a') != c) continue; const u = u0.slice(0, 4); u[3] = 0; u[0] = Math.max(0, u[0] - 2);
   const t = RM[g.f].n.filter(a => atWar(n, R(a).c) && !S().bat[a]).map(a => [a, G.odds(a, [{ n, u, from: g.f }], R(a).c, 40).win + R(a).ind * .01]).filter(q => q[1] >= K.odds).sort((a, b) => b[1] - a[1])[0]; if (!t) continue; const m = G.order(n, g.f, t[0], u); if (!m) continue; m.os = 1; x.b = d; G.news(`${C.full(c)} did not wait for your order, and attacks ${rn(t[0])}. You can still call the troops back.`, 'war', [n]); } };
 // ---------- what the last war taught ----------
-const F = { city: 1.3, hill: .6, heat: .8, sea: 1.5 }; // how much each counts beside plain attack and defence
+const F = { city: 1.3, hill: .6, heat: .8, sea: 1.5 }; // how much each counts beside plain attack and defense
 const count = (id, B, won, was) => { if (!B || !B.fought) return; const ter = RM[id].t, hill = /mountain|hills|forest/.test(ter), heat = /jungle|desert/.test(ter), T = X().t, add = (n, k, v) => { if (v > 0 && isP(n)) { const t = T[n] ||= {}; t[k] = Math.round(((t[k] || 0) + v) * 10) / 10; } }, all = (n, v, a, sea) => { if (!v) return; const f = a == won ? .6 : 1; add(n, a ? 'hit' : 'hold', v * f); if (a && ter == 'city') add(n, 'city', v * F.city); if (hill) add(n, 'hill', v * F.hill); if (heat) add(n, 'heat', v * F.heat); if (a && sea) add(n, 'sea', v * F.sea); };
   const L = B.att.length ? B.att : B.an ? [{ n: B.an, u: [1, 0, 0, 0] }] : [], t = sum(L.map(a => ground(a.u) + .5)) || 1; for (const a of L) all(a.n, (B.la || 0) * (ground(a.u) + .5) / t, true, a.sea); all(was, B.ld || 0, false); };
 const known = n => has() && has().l[n] || [], level = (n, k) => { const l = known(n).find(l => l[0] == k); return l ? l[1] : 0; }, top = n => { const t = has() && has().t[n] || {}; return Object.keys(t).filter(k => LESSONS[k]).sort((a, b) => t[b] * (level(n, b) >= K.lv ? .3 : 1) - t[a] * (level(n, a) >= K.lv ? .3 : 1)); };

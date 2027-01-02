@@ -1,8 +1,8 @@
-// Clear nation lines: neighbours never share a shade, each country has a bright edge of its own inside the border, and armies near a border stand back from it.
-// shade(n) the land colour of a country, borders(...) the lines, seat(id, k, w) where an army stands and how large it may be. Nothing is saved.
+// Clear nation lines: neighbors never share a shade, each country has a bright edge of its own inside the border, and armies near a border stand back from it.
+// shade(n) the land color of a country, borders(...) the lines, seat(id, k, w) where an army stands and how large it may be. Nothing is saved.
 globalThis.NL = (() => {
 const S = () => G.S, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = s => s[0] == '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).slice(0, 3).map(Number);
-// Colours as the eye sees them (OKLab), so that "different" means different to a person.
+// Colors as the eye sees them (OKLab), so that "different" means different to a person.
 const lin = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4, gam = x => Math.round(255 * clamp(x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055, 0, 1));
 const lab = s => { const [r, g, b] = rgb(s).map(lin), l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), q = Math.cbrt(.0883 * r + .2817 * g + .63 * b); return [.2105 * l + .7936 * m - .0041 * q, 1.978 * l - 2.4286 * m + .4506 * q, .0259 * l + .7828 * m - .8087 * q]; };
 const css = ([L, A, B]) => { const l = (L + .3963 * A + .2158 * B) ** 3, m = (L - .1056 * A - .0639 * B) ** 3, q = (L - .0895 * A - 1.2915 * B) ** 3; return `rgb(${[4.0767 * l - 3.3077 * m + .231 * q, -1.2685 * l + 2.6098 * m - .3413 * q, -.0042 * l - .7034 * m + 1.7076 * q].map(gam).join()})`; };
@@ -17,7 +17,7 @@ const look = () => { const s = S(), d = s.day + '/' + s.me + '/' + MAP.R.length;
   const rank = n => (n == s.me ? 1e4 : 0) + (POWERS[n] ? 1e3 : 0) + size[n]; for (const n of cols.sort((a, b) => rank(b) - rank(a))) { const from = CMAP.tone(MV.colOf(n)), base = lab(from), N = [...near[n] || []].map(o => SH[o] && SH[o].l).filter(Boolean), room = l => Math.min(9, ...N.map(o => far(o, l)));
     const o = old[n]; if (o && o.from == from && room(o.l) >= ENOUGH * .8) { SH[n] = o; continue; } let best = null, top = -1; for (const [h, d, c] of WAYS) { const l = turn(base, h, d, c), r = room(l); if (r > top) { top = r; best = l; } if (r >= ENOUGH) break; } const l = top >= 0 ? best : base; SH[n] = { l, from, css: l[0] == base[0] && l[1] == base[1] ? from : css(l), lit: css(turn(l, 0, .17, 1.45)), deep: css(turn(l, 0, -.1, 1.9)) }; } };
 const of = n => { look(); return SH[n]; }, shade = n => { const q = of(n); return q ? q.css : CMAP.tone(MV.colOf(n)); };
-// A dark line between two bright ones, each in its country's colour, with a soft glow further in. All of it is part of the land picture, so it costs nothing while the map is dragged.
+// A dark line between two bright ones, each in its country's color, with a soft glow further in. All of it is part of the land picture, so it costs nothing while the map is dragged.
 const borders = (c, PATH, px, all, L) => { const m = S().me, [edge, mid] = globalThis.MS && MS.edge || ['lit', '#07090a'], k = 10 / px, f = clamp(.72 + k * .16, .8, 1.25) * (MV.far ? .4 : 1); c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = '#f4ecd822'; c.lineWidth = px; for (const r of MAP.R) if (S().r[r.id].c == m) c.stroke(PATH[r.id]);
   for (const [i, w, al] of [[0, 10, .3], [1, 5.2, 1]]) { c.globalAlpha = al; c.lineWidth = w * f * px; for (const [n, q] of L) { const o = of(n); if (!o) continue; c.strokeStyle = o[edge]; c.stroke(q[i]); } } c.globalAlpha = 1;

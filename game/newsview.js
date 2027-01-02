@@ -3,6 +3,16 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 39, d: '2 January 2027', t: 'Tidied up for version 1.0', l: [
+    ['One look for every window', 'Each window says its own name, Back stands in the title bar, and the last gray pages match the rest.'],
+    ['A calmer first hour', 'While the tutorial speaks, everybody else waits.'],
+    ['A fairer ancient start', 'Small nations forgive more in the first two ages, and no more than two of a league march at once.'],
+    ['War', 'The Attack button stays in sight and says when troops arrive. A line of forts takes about two years instead of ten. Ships take the right sea.'],
+    ['Politics', 'The page is much shorter. Prizes are harder to win twice, and villages have to earn their embassies.'],
+    ['The ruler you pick is the ruler you get', 'The start screen and the campaign show the same face.'],
+    ['Painted scenes for 2000', 'Modern times have their own paintings now. Those for 2040 follow.'],
+    ['Repairs', 'A late merchant could freeze an ancient campaign. He still comes late, but the game goes on.'],
+  ] },
   { n: 38, d: '2 January 2027', t: 'Lighter zooming, and every page within reach', l: [
     ['Lighter zooming', 'The sharp hills wait until the wheel rests, and the globe is ready before you get there.'],
     ['More pages where you look for them', 'The big pages end with a line such as "More about war" that opens the rest of their group.'],
@@ -173,7 +183,7 @@ const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two
     ['Trade roads and treasures', 'Silk and spices, later uranium and lithium. Build a great road and earn tolls. Look under Nation, Economy.'],
     ['Patents and smugglers', 'Be first with an invention and sell it, share it or guard it. High taxes feed smugglers.'],
     ['Visitors and forests', 'Ruins and beaches bring visitors. Forests give wood now or safety later.'],
-    ['More about your people', 'Count them, choose what children learn, and mind the grey flower on your desk.']] },
+    ['More about your people', 'Count them, choose what children learn, and mind the gray flower on your desk.']] },
   { n: 19, d: '1 January 2027', t: 'A living, changing map', l: [
     ['Change how the map looks', 'Four map styles: command map, old parchment, war room table and satellite photo. Color the world by friendship, wealth or age. Look under the map filters.'],
     ['Day, night and the seasons', 'Daylight sweeps across the map and the cities light up behind it. Snow creeps south in winter. Switch either one off under the map filters.'],
@@ -246,7 +256,7 @@ const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two
     ['Smoother with big armies', 'Units are made ready while you read, so a crowded map has less to catch up on when you move it.']] },
   { n: 8, d: '1 January 2027', t: 'A smoother map', l: [
     ['The map follows your finger', 'Dragging no longer stops while new land is drawn. The clock also waits while you move the map, so you miss nothing.'],
-    ['Room to breathe in ancient times', 'On Normal, nobody starts a war with you in the first two game years, until about 276 BC. The World page points out a weaker neighbour.'],
+    ['Room to breathe in ancient times', 'On Normal, nobody starts a war with you in the first two game years, until about 276 BC. The World page points out a weaker neighbor.'],
     ['Stronger homes', 'Soldiers cost less in the old ages and capitals have city walls. A great power that loses its home but still holds other land of its own has a few years to win it back.']] },
   { n: 7, d: '1 January 2027', t: 'More map, older music', l: [
     ['Put the side panel away', 'With the phone sideways, tap the small arrow beside the panel, or swipe the panel to the right, and the map fills the screen. Tap the arrow again to bring it back.'],

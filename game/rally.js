@@ -6,7 +6,7 @@
    last: { nation: day of the last call }, n: { nation: calls that ended well }, lie: { nation: bluffs seen through }, q: { nation: they won't attack you before this day }, ez: { nation: peace is easier until } */
 'use strict';
 globalThis.RALLY = {
-  days: 540, ask: 3, far: 34, free: 10, half: .35, leak: .07, joins: .72, sour: 6, // days: how long they wait for your war. ask: influence to ask one nation. far: how unwilling a nation may be and still name a price. half: chance that they take half. joins: chance to keep the word, and honour on top
+  days: 540, ask: 3, far: 34, free: 10, half: .35, leak: .07, joins: .72, sour: 6, // days: how long they wait for your war. ask: influence to ask one nation. far: how unwilling a nation may be and still name a price. half: chance that they take half. joins: chance to keep the word, and honor on top
   call: 4, gap: 90, turns: 4, slam: 92, cool: 22, quiet: 300, ease: 9, easeDays: 90, line: 4, lineMost: 12, ring: .13, ringGap: 540 }; // call: influence. slam: temper at which they hang up. cool: temper under which you settle it. line: how much calmer each good call makes the next
 G.rly = (() => {
 const { N, clamp, sum, isP, alive, powers, boss, allied, atWar, enemies, the, The, rn, regs, nap } = G, A = G.ak, K = RALLY, S = () => G.S, me = () => G.S.me, day = () => G.S.day, EC = G.ec, POL = G.pol;

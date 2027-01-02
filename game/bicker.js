@@ -14,7 +14,7 @@ globalThis.REMARKS = [
 [/^You held /, ['army', 'Exactly as planned. There was a plan. I have it here somewhere.'], ['home', 'People are dancing in the streets. I’ve asked them to get a permit.']],
 [/^Your scientists finished .+first in the world/, ['lab', 'We’re first! Nobody touch it. It’s still a bit hot.'], ['econ', 'Can we sell it? Then why are we clapping?']],
 [/^Your scientists finished /, ['lab', 'It works. We’d rather not say how we know.'], ['work', 'I’m told that we have to build this. I’ve turned the drawing round twice.']],
-[/Your debt is growing fast/, ['econ', 'I’ve hidden the cheque book. Please don’t look for it.'], ['spy', 'The finance minister hides the cheque book in the piano.']],
+[/Your debt is growing fast/, ['econ', 'I’ve hidden the checkbook. Please don’t look for it.'], ['spy', 'The finance minister hides the checkbook in the piano.']],
 [/opens an embassy in your capital/, ['spy', 'I’ve already given them a very nice lamp. With excellent hearing.'], ['fore', 'They’ve brought a cake. I’m having it checked, and then I’m having it.']],
 [/could not do it: |found out about .+double agent/, ['spy', 'It was a training exercise. The training was for next time.'], ['army', 'My cook could have done it better. My cook is also a spy, apparently.']],
 [/ finished(?:, level \d+)?\.$/, ['build', 'Finished! If anyone finds a small brown dog in there, it’s mine.'], ['econ', 'It’s only twice what we said it would be. I’m almost moved.']],

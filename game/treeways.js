@@ -1,11 +1,11 @@
-// The decision tree, part 3: the routes a country can take. Nationalism, the three factions inside every route, and the steps that neighbouring routes share.
+// The decision tree, part 3: the routes a country can take. Nationalism, the three factions inside every route, and the steps that neighboring routes share.
 /* Loaded after treetext.js and treelands.js, before tree.js. Same lines as there. Blocks ending in 1 are for games before 1936, in 2 from then on.
    Six routes stand side by side in this order: com, dem, nat, mon, fas, aut. Five are kinds of government (GOVS in politics.js). Nationalism is none: it works under any government except a communist one.
    fac[route]: three factions, one column each. Starting one closes the other two. The faction of the last finished head leads the country (G.tree.faction), with lasting effects for as long as it does.
    bridge: steps where two routes overlap. Open to a country on either side. "turn:mon" hands the country over to the route next door. */
 'use strict';
 Object.assign(TREES, {
-// [name from 1936, name before, one line, colour, emblem]
+// [name from 1936, name before, one line, color, emblem]
 ways: {
   com: ['Communism', 'The commune', 'Everything belongs to everybody', '#d0525a', 'gear'],
   dem: ['Democracy', 'The republic', 'Count the heads instead of cutting them off', '#5f9bdc', 'urn'],
@@ -69,9 +69,9 @@ c3 2 c2 | One, two, many uprisings | agent:2 allSmall:6 tens:3
 c4 2 c3 | Borders are a habit | atk:1.07/10 sameGov:14`,
 dem1: `
 a1 0 - | Cancel the old debts | sta:9 gold:-4 | b1 c1
-a2 0 a1 | Land for those who plough it | men:70 sta:4
+a2 0 a1 | Land for those who plow it | men:70 sta:4
 a3 0 a2 | The poor may hold office | sta:9 infl:1.03
-b1 1 - | The harbour stays open at night | gold:12 | c1
+b1 1 - | The harbor stays open at night | gold:12 | c1
 b2 1 b1 | One weight for every market | prod:1.04
 b3 1 b2 | The money changers get a roof | gold:16 infl:1.03
 c1 2 - | The families know best | sta:5 inf:5
@@ -128,7 +128,7 @@ a1 0 - | The speech is written by others | sta:8 | b1 c1
 a2 0 a1 | The palace pays taxes | trust:6 sta:4
 a3 0 a2 | The heir drives an ambulance | sta:7 cul:5
 a4 0 a3 | A crown above the parties | infl:1.06 pts:3
-b1 1 - | The favourites | inf:9 | c1
+b1 1 - | The favorites | inf:9 | c1
 b2 1 b1 | The crown jewels go on tour | cul:12 gold:6
 b3 1 b2 | A royal bank | prod:1.05
 b4 1 b3 | The dynasty buys a football club | infl:1.07 cul:10
@@ -139,9 +139,9 @@ c4 2 c3 | The regiments of the king | atk:1.07/10 dfn:1.04/10`,
 fas1: `
 a1 0 - | Priests with a price list | gold:12 sta:-2 | b1 c1
 a2 0 a1 | The quarry of his statues | ind:6
-a3 0 a2 | A feast in his honour, monthly | cul:12 gold:-3 sta:4
+a3 0 a2 | A feast in his honor, monthly | cul:12 gold:-3 sta:4
 b1 1 - | Masks of bronze | tr:3/0/0/0 | c1
-b2 1 b1 | The guard sleeps in armour | atk:1.06/10 sta:-3
+b2 1 b1 | The guard sleeps in armor | atk:1.06/10 sta:-3
 b3 1 b2 | They guard him from his friends | unit:.9/8 leak:.6/8
 c1 2 - | The general looks at his sandals | dfn:1.04/10
 c2 2 c1 | A letter that is never sent | leak:.6/8 trust:4
@@ -179,7 +179,7 @@ b2 1 b1 | The dam, the bridge, the tower | ind:8 sta:-2
 b3 1 b2 | A laboratory instead of a palace | lab:.3 res:1.03
 b4 1 b3 | Growth before questions | prod:1.07 sta:-3
 c1 2 - | The third floor has no windows | agent:1 wall:.8/8
-c2 2 c1 | Everybody’s neighbour writes | leak:.5/10 sta:-3
+c2 2 c1 | Everybody’s neighbor writes | leak:.5/10 sta:-3
 c3 2 c2 | A dossier on every ambassador | agent:2 inf:6
 c4 2 c3 | The service picks the president | wall:.4/10 infl:1.05 sta:-3` },
 // Where two routes overlap: s is a step both would take, l hands the country to the route on the left, r to the one on the right.

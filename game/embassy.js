@@ -29,7 +29,7 @@ const leave = (n, id, k) => { const g = has(); if (!g) return false; const l = g
 const cost = n => has() ? r1(bases(n).length * K.rent * G.indOf(n)) : 0, earns = n => has() ? r1(sum(X().b.filter(b => b.h == n).map(b => K.rent * G.indOf(b.n)))) : 0; // industry each month
 // The seas of each country's harbors, and its airfields. Read again when something changes.
 let memo = null; const map = () => { if (memo && memo.s == S() && memo.d == S().day) return memo; memo = { s: S(), d: S().day, z: {}, f: {} }; for (const b of has() ? X().b : []) if (b.k == 'sea') for (const z of NV().RZ[b.at] || []) (memo.z[b.n] ||= {})[z] = 1; else (memo.f[b.n] ||= []).push(b.at); return memo; }, seas = n => map().z[n] || {};
-// air.js asks: kilometres from a home base to a target, by way of an airfield abroad if that is shorter.
+// air.js asks: kilometers from a home base to a target, by way of an airfield abroad if that is shorter.
 const via = (n, id, t, d) => { const l = has() && has().b.length && map().f[n]; if (!l) return d; for (const f of l) { if (S().bat[f]) continue; const a = G.dist(f, t); if (a < d && G.dist(id, f) <= G.ac.reach() * 2.5) d = Math.max(a, 1); } return d; };
 if (G.cm) { const s0 = G.cm.sea; G.cm.sea = (f, a) => s0(f, a) * (f.n && !f.p && has() && has().b.length && seas(f.n)[f.z] ? 1 + K.fight : 1); }
 // ---------- war ----------

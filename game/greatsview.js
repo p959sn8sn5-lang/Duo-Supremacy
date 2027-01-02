@@ -2,7 +2,7 @@
 'use strict';
 globalThis.GP = (() => {
 const P = G.gp, K = GREATS, S = () => G.S, me = () => G.S.me, RU = G.ru, { the, The, nm } = G, pc = v => Math.round(v * 100), low = t => t[0].toLowerCase() + t.slice(1); let U = null;
-// Nobody here rules, so no crown. The clothes show the calling by their colour.
+// Nobody here rules, so no crown. The clothes show the calling by their color.
 const pic = (p, cls = '') => FACE.svg({ ...RU.look(p, G.N(p.h) ? p.h : me(), .35, 'dem'), age: G.clamp(P.age(p), 20, 90), tint: CALLS[p.c].c, bare: 1 }, cls);
 const from = p => p.h == me() ? 'born in your country' : `from ${P.where(p.h)}`, years = p => G.rate() > 12 ? '' : `, ${Math.floor(P.age(p))}`;
 const head = p => `<span class="gph">${pic(p)}<span><b>${CALLS[p.c].t}${years(p)}</b><br><span class="dim">${from(p)}</span></span></span>`;

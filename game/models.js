@@ -1,5 +1,5 @@
-// 3D unit models on the map. The pictures are in art/ (made once by tools/unit-models). They are drawn grey,
-// painted in the country's colour the first time they are needed, and then kept, so moving the map only copies pictures.
+// 3D unit models on the map. The pictures are in art/ (made once by tools/unit-models). They are drawn gray,
+// painted in the country's color the first time they are needed, and then kept, so moving the map only copies pictures.
 // Hooks: mapview.js calls UM.on / armies / mover / fleet / sea, ui.js calls UM.unitPic / shipPic. Without this file the game uses plain shapes.
 'use strict';
 globalThis.UM = (() => {
@@ -53,7 +53,7 @@ const paint = (k, col, now, need = need0()) => {
   room(1); // those not seen for the longest time
   const [x, y, w, h] = AT[k], m = S1 ||= mk(1, 1), q = m.getContext('2d'); m.width = w; m.height = h; const real = FROM[k].real; q.fillStyle = real ? MV.mix(col, '#ffffff', .12) : MV.mix(MV.mix(col, '#ffffff', .42), '#cdbf9a', .1); q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-in'; const X = x * got, Y = y * got, sw = w * got, sh = h * got; q.drawImage(pic, X, (y + half) * got, sw, sh, 0, 0, w, h);
   const a = S2 ||= mk(1, 1), p = a.getContext('2d'); a.width = w; a.height = h; p.drawImage(pic, X, Y, sw, sh, 0, 0, w, h); p.globalCompositeOperation = 'multiply'; p.drawImage(m, 0, 0); p.globalCompositeOperation = 'destination-in'; p.drawImage(pic, X, Y, sw, sh, 0, 0, w, h);
-  // a dark rim, so a unit stands out from land in the same colour
+  // a dark rim, so a unit stands out from land in the same color
   const PW = w + PAD * 2, PH = h + PAD * 2, z = Math.min(1, need, got); c = mk(Math.round(PW * z), Math.round(PH * z)); const o = c.getContext('2d'); o.imageSmoothingQuality = 'high'; if (z < 1) o.setTransform(c.width / PW, 0, 0, c.height / PH, 0, 0); o.shadowColor = '#04080b'; o.shadowBlur = 5 * z; if (!real) for (let i = 0; i < 3; i++) o.drawImage(a, PAD, PAD); /* the realistic pictures bring their own rim */ o.shadowBlur = 0; o.drawImage(a, PAD, PAD); c.z = z; c.pw = PW; c.ph = PH; if (less) { area -= less.width * less.height; gone(less); } c.used = tick; SETS.set(id, c); area += c.width * c.height; return c; };
 // A model at the size it is shown at, kept while the zoom stays the same: copying it dot for dot is much cheaper than shrinking it each time.
 const FIT = new Map(), LAST = new Map(), wipe = () => { const keep = new Set(LAST.values()); for (const f of FIT.values()) if (!keep.has(f)) gone(f); FIT.clear(); fitA = 0; }; let fitA = 0, fitK = 0; const fitted = (k, col, w, flip, m) => { const d = MV.dpr, t = performance.now(); if (fitK != MV.cam.k) { fitK = MV.cam.k; fitT = t; wipe(); } const me = k + col + (flip ? 'f' : ''), id = me + w.toFixed(1); let f = FIT.get(id); if (f && !(f.of < m.z)) return f; /* a sharper one came */ const old = LAST.get(me) || null; if (t - fitT < 150 || MV.moving) { soon(); return old; } if (lastFit != tick) { lastFit = tick; fits = t; } if (t - fits > 5) { soon(); return old; } const s = w * K, W = Math.ceil(m.pw * s * d), H = Math.ceil(m.ph * s * d); f = mk(W, H); const q = f.getContext('2d'); q.imageSmoothingQuality = 'high'; if (flip) { q.translate(W, 0); q.scale(-1, 1); } q.drawImage(m, 0, 0, m.pw * s * d, m.ph * s * d); f.pw = w; f.of = m.z; if (fitA > 8e6) wipe(); FIT.set(id, f); fitA += W * H; if (old && ![...FIT.values()].includes(old)) gone(old); if (LAST.size > 400) { for (const o of LAST.values()) if (![...FIT.values()].includes(o)) gone(o); LAST.clear(); } LAST.set(me, f); return f; }; let again = 0; const soon = () => { again ||= setTimeout(() => { again = 0; MV.dirty = true; }, 170); }; let fitT = 0, lastFit = 0, fits = 0;
@@ -91,7 +91,7 @@ const armies = (c, v) => {
   if (v.slow) { const out = [], n = 5; for (let k = 0; k < show.length; k += n) out.push(() => show.slice(k, k + n).forEach(body)); for (let k = 0; k < show.length; k += 24) out.push(() => show.slice(k, k + 24).forEach(tag)); out.push(done); return out; }
   show.forEach(body); show.forEach(tag); done();
 };
-// A tap on a unit means its region, even where the model stands over the neighbour. A tap near a region's own middle stays with that region.
+// A tap on a unit means its region, even where the model stands over the neighbor. A tap near a region's own middle stays with that region.
 const tapAt = (x, y, r, near) => { if (!on() || r && near(r) < 16) return r; const s = spots.find(s => x > s.l && x < s.l + s.w && y > s.t && y < s.t + s.h); return s ? s.id : r; };
 // Troops on the move. Over the sea they travel in a landing ship.
 const mover = (c, x, y, n, u, dx, sea, v) => { const w = size(v.cam.k) * .85, tot = G.units(u), flip = dx < 0, boat = sea && u[0] + u[1] + u[2] > 0, L = boat ? null : lead(n, u); if (boat) put(c, key('am'), v.colOf(n), x, y, w * .85, flip); else group(c, x, y, w, n, L, v, flip); plate(c, x, y + w * .11, n, tot, v); return box(x, y, w, L && L.length > 1 ? 1 : 0); };
@@ -102,7 +102,7 @@ const PL = {}; const plane = (c, n, x, y, w, flip, v) => { const id = n + era() 
 // Every fleet in one sea area, side by side. Returns the places to tap.
 const sea = (c, x, y, show, v, z) => { const at = seas[z] = {}; const w = size(v.cam.k) * .95, out = [], per = w * .76; show.forEach(([n, o], i) => { const r = Math.floor(i / 3), m = Math.min(3, show.length - r * 3), px = x + (i % 3 - (m - 1) / 2) * per, py = y + w * .22 + 4 + r * w * .42; if (i && v.hit({ l: px - w * .2, t: py - w * .1, w: w * .4, h: w * .2 })) return; const hid = G.sp && !G.sp.seesSea(show.z, n), b = (v.z = hid ? '' : z, fleet)(c, px, py, n, hid ? { dd: 1 } : o.s, hid ? '?' : o.k, v, n != G.S.me && G.atWar(G.S.me, n)); v.boxes.push(b); out.push(b); at[n] = { x: px, y: py, w }; }); return out; };
 // ---- buildings: drawn into the land picture, so they cost nothing while the map moves ----
-// Levels are in S.r[id].b. rail joins neighbours that both have it, wall follows borders with other countries, the rest stand on free ground.
+// Levels are in S.r[id].b. rail joins neighbors that both have it, wall follows borders with other countries, the rest stand on free ground.
 const SHOW = ['silo', 'port', 'lab', 'air', 'plant', 'ref', 'fort', 'coast', 'aa', 'fuel'], NEW = () => age() < 5 ? 'a' : era() > 1 ? 'n' : 'o', GRID = {}; (G.onMap ||= []).push(() => { for (const k in GRID) delete GRID[k]; });
 let view = [], drawn = '', when = 0, later = 0;
 const blv = (id, t) => ((G.sp ? G.sp.b(id) : G.S.r[id].b) || {})[t] || 0, sig = () => { let s = NEW(); for (const id of view) { const b = G.sp ? G.sp.b(id) : G.S.r[id].b; if (b) { s += id; for (const t in b) s += t + b[t]; } } return s + (globalThis.CT ? CT.sig() : ''); };

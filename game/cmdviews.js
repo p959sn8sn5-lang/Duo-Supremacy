@@ -1,4 +1,4 @@
-// PC: map views on one key (hold V and flick the mouse), two new views (oil, danger), one set of colours for friend, enemy, danger and good news, and a second window for another monitor.
+// PC: map views on one key (hold V and flick the mouse), two new views (oil, danger), one set of colors for friend, enemy, danger and good news, and a second window for another monitor.
 'use strict';
 globalThis.CMV = typeof document == 'undefined' ? null : (() => {
 const S = () => G.S, me = () => G.S.me, $ = id => document.getElementById(id), root = document.documentElement, esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), Z = () => MV.big || 1, pc = () => root.classList.contains('pc') && root.classList.contains('desk'), playing = () => !!S() && $('start').hidden; let U = null;
@@ -21,7 +21,7 @@ let sx = 0, sy = 0; addEventListener('pointermove', e => { if (e.pointerType == 
 const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable, free = () => pc() && playing() && ['dkeys', 'camps', 'cheats', 'sets', 'news', 'hb', 'chs', 'rewind', 'tree', 'flagroom'].every(i => !$(i) || $(i).hidden);
 addEventListener('keydown', e => { if (!ring.hidden) { if (e.key == 'Escape') { end(0); } e.preventDefault(); e.stopImmediatePropagation(); return; } if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e) || !globalThis.KB || KB.of(e) != 'views' || !free()) return; e.preventDefault(); e.stopImmediatePropagation(); begin(e.code); }, true);
 addEventListener('keyup', e => { if (!ring.hidden && e.code == code) { e.preventDefault(); e.stopImmediatePropagation(); end(1); } }, true); addEventListener('blur', () => end(0)); addEventListener('pointerdown', e => { if (!ring.hidden) { e.preventDefault(); e.stopImmediatePropagation(); end(1); } }, true);
-// ---------- one meaning for each colour ----------
+// ---------- one meaning for each color ----------
 const MEAN = [['--good', 'Good news, going well'], ['--friend', 'Friends and allies'], ['--enemy', 'Enemies'], ['--danger', 'Danger, needs you'], ['--bad', 'Bad news, going badly']], legend = () => `<div class="cmean">${MEAN.map(([v, t]) => `<span><i style="background:var(${v})"></i>${t}</span>`).join('')}</div>`;
 const tint = () => { if (globalThis.CMAP && CMAP.tint) CMAP.tint(cb()); dk = ''; MV.fresh && MV.fresh(); MV.dirty = true; }; let wasCb = null; const watch = () => { if (cb() === wasCb) return; wasCb = cb(); tint(); }; new MutationObserver(watch).observe(root, { attributes: true, attributeFilter: ['class'] }); addEventListener('load', () => { watch(); if (globalThis.CMD && CMD.about) CMD.about.push([/^second$/, () => CMD.h('Second window', 'A window of its own for another monitor: a map, the ledger, the war room and more.')], [/^secondopen$/, () => CMD.h('Open the second window', 'Opens beside the game. Drag it to your other monitor.')]); });
 // ---------- a window for another monitor ----------

@@ -18,7 +18,7 @@ globalThis.ORDERS = {
   lamp: { t: 'the Lamplighters', who: 'They meet in cellars, read banned books and know a surprising number of librarians.', gift: 'Plans from somebody else’s workshop, and 10 influence.' },
   bell: { t: 'the Ninth Bell', who: 'Nobody has ever heard the bell. Everybody knows someone who has.', gift: 'Eyes and ears in the three courts that like you least.' },
   table: { t: 'the Quiet Table', who: 'Eleven people in good coats. The twelfth chair is always empty, and always set.', gift: '30 influence. Nobody will say where it came from.' },
-  rose: { t: 'the Grey Gardeners', who: 'They leave a grey flower on your desk. The door was locked.', gift: '10 more stability. Troublemakers find other hobbies.' } };
+  rose: { t: 'the Gray Gardeners', who: 'They leave a gray flower on your desk. The door was locked.', gift: '10 more stability. Troublemakers find other hobbies.' } };
 // The favors they ask for. cost: [influence, stability]
 globalThis.FAVORS = [['A seat for a friend', 'They want one of theirs made a judge. He seems nice. He seems very nice.', [0, 5], 'The new judge smiles at you across the hall. You smile back, a little late.'], ['A locked room', 'They need a room in your palace, every ninth night, and no questions.', [12, 0], 'You hear chairs being moved until three in the morning.'],
   ['A name to forget', 'A report has a name in it. They would like it to have no names in it.', [4, 4], 'The report is shorter now. The clerk asks to be moved to the coast.'], ['A letter to deliver', 'You are to hand a sealed letter to the next envoy. You are not to read it.', [6, 2], 'The envoy goes pale, folds the letter and eats it.']];

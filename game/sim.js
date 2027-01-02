@@ -177,7 +177,7 @@ const odds = (id, att, foe, tries = 60) => {
   }
   return { win: w / tries, loss: loss / tries, days: days / tries, c };
 };
-// Quick estimate for the computer: above 1 favours the attacker.
+// Quick estimate for the computer: above 1 favors the attacker.
 const ratio = (id, att, foe) => { const c = setup(id, att, foe), d = bodies(c.D); if (!d) return 99; const pa = sidePower(c.A, 'a', id, c.aa, c.da), pd = sidePower(c.D, 'd', id, c.da, c.aa); return Math.sqrt((pa * bodies(c.A)) / (pd * d)); };
 
 // ---------- movement ----------
@@ -318,7 +318,7 @@ const callAlly = (x, v, agg) => {
 };
 const answerCall = (x, v, agg, yes) => {
   if (!alive(v) || !alive(agg)) return;
-  if (yes) { addWar(x, agg); addOp(v, x, 20); addTr(v, x, 20); const t = `${The(x)} ${x == me() ? 'honour' + 's' : 'honours'} its alliance and joins ${the(v)} against ${the(agg)}.`; news(t, 'war', [x, v, agg]); story(t); }
+  if (yes) { addWar(x, agg); addOp(v, x, 20); addTr(v, x, 20); const t = `${The(x)} ${x == me() ? 'honor' + 's' : 'honors'} its alliance and joins ${the(v)} against ${the(agg)}.`; news(t, 'war', [x, v, agg]); story(t); }
   else { G.hi.mark(v, 'alone', x); breakTreaties(x, v, ['ally']); addOp(v, x, -45); addTr(v, x, -50); for (const p of powers()) if (p != v) addTr(p, x, -12); const t = `${The(x)} abandoned ${the(v)} and did not join the war.`; news(t, v == me() ? 'bad' : '', [x, v]); story(t); if (v == me()) stop({ k: 'news', title: `${The(x)} abandons you`, text: `You called on your alliance against ${the(agg)}. ${G.pol.leader(x)} refused.`, who: [x], bad: 1 }); }
 };
 const peace = (a, b, how = 'keep') => {
@@ -500,7 +500,7 @@ const month = mon => {
   G.ru.month(); G.hi.month(mon); G.mn.month(); if (S.over) return; if (G.od) G.od.month(mon); if (G.cw) { G.cw.month(); G.nk.month(); } if (S.over) return; if (G.cm) G.cm.month(); if (G.pc) G.pc.month(); if (G.gl) G.gl.month();
   const y = date().getUTCFullYear(); if (mon == 0 && S.day - (cal ? G.t0 : 0) > 40 && (y < 1947 || y % 5 == 0)) stop({ k: 'year', y: date().getUTCFullYear() });
 };
-// Factories switch to the army until the war is over. Offered when the generals take over the defence.
+// Factories switch to the army until the war is over. Offered when the generals take over the defense.
 const warFooting = n => { const P = N(n); if (!P.w0) P.w0 = P.w.slice(); P.w = [6, 1, 2, P.w[3] ? 1 : 0, 0, P.w[5] ? 1 : 0]; }, peaceFooting = n => { const P = N(n); if (P.w0 && atPeace(n)) { P.w = P.w0; delete P.w0; } };
 // Time moves in days when you are at war, in months when you are not.
 // How long a day lasts at 1x, in thousandths of a second: in peace (30), in a war against lesser nations alone and far from home (7), in every other war (1).

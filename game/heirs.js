@@ -4,7 +4,7 @@
 globalThis.HEIR = { years: 5, max: 12 };
 globalThis.HEIRS = {
   sword: { t: 'The old sword', d: '5% more recruits for 5 years.', k: 'men', v: .05, ok: w => w.war, s: 'won wars with it' },
-  crown: { t: 'The travelling crown', d: '5 more stability for 5 years.', k: 'sta', v: 5, ok: w => w.y >= 20, s: 'it passed from head to head' },
+  crown: { t: 'The traveling crown', d: '5 more stability for 5 years.', k: 'sta', v: 5, ok: w => w.y >= 20, s: 'it passed from head to head' },
   book: { t: 'The worn notebook', d: '4% faster research for 5 years.', k: 'lab', v: .04, ok: w => w.tech, s: 'the margins are full of better ideas' },
   coin: { t: 'The lucky coin', d: '20 influence at the start.', at: n => G.ak.inf(n, 20), ok: () => 1, s: 'it always lands on its edge' },
   compass: { t: 'The brass compass', d: '15 influence at the start, for a first voyage.', at: n => G.ak.inf(n, 15), ok: w => w.trip, s: 'it has been further than you' },

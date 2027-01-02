@@ -15,7 +15,7 @@ const soft = {}, puff = (k, st) => soft[k] ||= (() => { const c = document.creat
 const SMOKE = () => puff('smoke', [[0, '#e9e6deb0'], [.5, '#d8d4ca60'], [1, '#d8d4ca00']]), DUST = () => puff('dust', [[0, '#d9be8cb0'], [.5, '#c8a87455'], [1, '#c8a87400']]), FOAM = () => puff('foam', [[0, '#f2fbffb0'], [.5, '#d4ecf455'], [1, '#d4ecf400']]), LAMP = () => puff('lamp', [[0, '#fff0c0f0'], [.25, '#ffd27a90'], [1, '#ffb84a00']]);
 
 // ---------- roads ----------
-// Every region is joined to its nearest neighbours by land. Worked out a few at a time while nothing else happens; then the land picture gets them once.
+// Every region is joined to its nearest neighbors by land. Worked out a few at a time while nothing else happens; then the land picture gets them once.
 let ROADS = null, work = null, ver = 0, yearOf = 0; (G.onMap ||= []).push(() => { ROADS = work = null; ver++; });
 const YEAR = [1830, 1925, 2050], stage = () => { const y = G.cy(); return y < YEAR[0] ? 0 : y < YEAR[1] ? 1 : y < YEAR[2] ? 2 : 3; };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pen = document.createElement('canvas').getContext('2d');

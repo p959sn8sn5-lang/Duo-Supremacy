@@ -28,9 +28,9 @@ globalThis.ROADS = {
       ['The senators find their courage', { gov: 'dem', sta: 4, all: 18 }, 12, { y: 1958 }],
       ['A wall of names', { sta: 14, infl: 1.15 }, 10, { y: 1985 }] ] },
     { id: 'hemi', name: 'One hemisphere', g: 'dem', odds: 14, s: [
-      ['Good neighbours, signed and sealed', { lean: { MEX: 35, CAM: 35, CAR: 35, VEN: 30, BRA: 30, ARG: 20, PRU: 30 } }, 8, { y2: 1948 }],
+      ['Good neighbors, signed and sealed', { lean: { MEX: 35, CAM: 35, CAR: 35, VEN: 30, BRA: 30, ARG: 20, PRU: 30 } }, 8, { y2: 1948 }],
       ['A road from Alaska to Patagonia', { ind: 6, oil: 2, lean: { PRU: 25, VEN: 25, ARG: 25 } }, 12],
-      ['The defence pact of the Americas', { ally: ['MEX', 'BRA', 'VEN', 'ARG'], tens: -3 }, 8],
+      ['The defense pact of the Americas', { ally: ['MEX', 'BRA', 'VEN', 'ARG'], tens: -3 }, 8],
       ['A congress in Panama', { join: ['CAM', 'CAR'], pts: 4 }, 12, { cost: 30, y: 1942 }],
       ['One dollar, one peso', { prod: 1.07, name: ['the United Americas', 'American'] }, 12, { y: 1958 }],
       ['Votes from pole to pole', { join: ['MEX', 'VEN'], pts: 8, sta: 8 }, 18, { y: 1990, cost: 40 }] ] },
@@ -236,7 +236,7 @@ globalThis.ROADS = {
       ['Every village a fortress', { troops: [5, 0, 1, 0], unit: [.92, 5] }, 8],
       ['Shipyards and songs', { gov: 'dem', sta: 8, all: 15 }, 12, { y: 1970 }] ] },
     { id: 'sea', name: 'From sea to sea', g: 'dem aut', odds: 26, s: [
-      ['Breakfast with five neighbours', { lean: { BAL: 40, ROU: 35, CZE: 30, HUN: 30, FIN: 25 } }, 7, { y2: 1948 }],
+      ['Breakfast with five neighbors', { lean: { BAL: 40, ROU: 35, CZE: 30, HUN: 30, FIN: 25 } }, 7, { y2: 1948 }],
       ['Forgive the Czechs', { lean: { CZE: 35, HUN: 20 }, sta: -3 }, 5],
       ['The alliance of the in-between', { ally: ['BAL', 'ROU', 'CZE', 'FIN'], like: { GER: -12, SOV: -12 } }, 8],
       ['One staff, six languages', { troops: [4, 1, 2, 1], unit: [.92, 6] }, 7],
@@ -273,11 +273,11 @@ globalThis.ROADS = {
       ['Backyard steel', { ind: 6, sta: -8 }, 8],
       ['A quarrel over the same book', { like: { SOV: -30 }, sta: 8, infl: 1.2 }, 9, { y: 1955 }],
       ['Teachers for three continents', { spread: [1.5, 10], allSmall: 10 }, 10, { y: 1958 }],
-      ['It does not matter what colour the cat is', { ind: 14, prod: 1.1, all: 10 }, 14, { y: 1978 }] ] },
+      ['It does not matter what color the cat is', { ind: 14, prod: 1.1, all: 10 }, 14, { y: 1978 }] ] },
     { id: 'drag', name: 'The dragon throne', g: 'mon', odds: 6, s: [
       ['A new dynasty by telegram', { gov: 'mon', sta: -12, all: -4 }, 9, { y2: 1948, lead: 'Emperor|Zhao Jinghe' }],
       ['Exams for every governor', { unify: 1, sta: 12 }, 8],
-      ['The courts of the neighbours', { lean: { SIA: 40, TIB: 40, MON: 30, AFG: 30 } }, 8],
+      ['The courts of the neighbors', { lean: { SIA: 40, TIB: 40, MON: 30, AFG: 30 } }, 8],
       ['Treasure ships', { navy: 6, ind: 3 }, 10],
       ['All under heaven', { cause: ['JAP', 'SOV', 'SIA'], troops: [6, 1, 2, 1], name: ['the Celestial Empire', 'Chinese'], tens: 6 }, 10, { y: 1944 }],
       ['A palace on the far side of the Moon', { pts: 8, inf: 20 }, 20, { y: 2005 }] ] },
@@ -319,7 +319,7 @@ globalThis.TURNS = {
   tw_guilt: ['', 'Give something back', { all: 16, pts: 5, sta: -6, tens: -6 }, 7, 'huge', 20],
   tw_strange: ['', 'Invite the strangest government', { like2: 30, sta: -3, inf: 10 }, 6, 'odd', 12],
   tw_exile: ['', 'Shelter a government in exile', { inf: 20, allSmall: 6, sta: 4 }, 5, 'fallen', 12],
-  tw_friend: ['', 'Honour the fallen ally', { sta: 10, trust: 12, unit: [.92, 4] }, 5, 'lostally', 10],
+  tw_friend: ['', 'Honor the fallen ally', { sta: 10, trust: 12, unit: [.92, 4] }, 5, 'lostally', 10],
   tw_small: ['', 'Learn from the little conqueror', { unit: [.92, 5], troops: [2, 1, 0, 0] }, 6, 'rampage', 12],
   tw_stop: ['', 'Draw a line around the little conqueror', { allSmall: 14, pts: 3 }, 6, 'rampage', 12],
   tw_bloc: ['', 'The bloc of our own kind', { sameGov: 24, pts: 3 }, 8, 'kin', 15],
@@ -346,8 +346,8 @@ globalThis.SMALL = {
       ['Across the ocean', 'Brazilian troopships are seen off the coast of Africa.', { wild: ['POR', 'FRA', 'GBR'], arm: [7, 3], pace: 1.4 }, 24] ] },
     { name: 'The column of hope', from: [1936.5, 1970], odds: 14, s: [
       ['The long column reaches the capital', 'Rebels who marched across Brazil for years walk into the palace.', { gov: 'com', arm: [3, 0], sta: -5 }, 0],
-      ['Land for the landless', 'Brazil divides its plantations, and its neighbours get nervous.', { ind: 2, sta: 15 }, 8, 'pact'],
-      ['The red south', 'Brazilian volunteers appear in every neighbouring capital.', { infect: ['ARG', 'PRU', 'VEN'] }, 12] ] } ],
+      ['Land for the landless', 'Brazil divides its plantations, and its neighbors get nervous.', { ind: 2, sta: 15 }, 8, 'pact'],
+      ['The red south', 'Brazilian volunteers appear in every neighboring capital.', { infect: ['ARG', 'PRU', 'VEN'] }, 12] ] } ],
   SPA: [
     { name: 'The anarchist republic', from: [1936.6, 1942], odds: 15, s: [
       ['Spain abolishes its government', 'After a summer of street fighting, Barcelona declares that nobody is in charge.', { gov: 'com', sta: -15, arm: [3, 1], name: ['the Iberian Commune', 'Iberian'] }, 0],
@@ -386,7 +386,7 @@ globalThis.SMALL = {
       ['The lost half', 'Old maps of Texas and California sell out in Mexico City.', { wild: ['CAM', 'USA'], arm: [6, 3], tens: 4 }, 14, 'rise'] ] } ],
   SWE: [
     { name: 'The Nordic union', from: [1938, 1965], odds: 28, s: [
-      ['Coffee with the neighbours', 'Four Nordic prime ministers go on a fishing trip and come back with a treaty.', { sta: 12, arm: [3, 1] }, 0],
+      ['Coffee with the neighbors', 'Four Nordic prime ministers go on a fishing trip and come back with a treaty.', { sta: 12, arm: [3, 1] }, 0],
       ['One north', 'Sweden, Norway and Denmark vote to become one country.', { takes: ['NOR', 'DEN'], name: ['the Nordic Union', 'Nordic'], arm: [4, 2] }, 12, 'pact'],
       ['Finland says yes too', 'The Nordic Union now runs from Greenland to Lake Ladoga.', { takes: ['FIN'], ind: 4, arm: [4, 2] }, 14] ] } ],
   GRE: [
@@ -424,7 +424,7 @@ globalThis.SMALL = {
       ['From the Indus to the Nile', 'Persian tanks cross the desert at night.', { wild: ['ARA', 'AFG', 'TUR', 'GBR'], arm: [6, 3], tens: 5 }, 12, 'rise'] ] } ],
   SIA: [
     { name: 'The elephant’s turn', from: [1939, 1970], odds: 18, s: [
-      ['The only one never conquered', 'Siam reminds its neighbours that no empire ever took it.', { arm: [5, 1], sta: 12 }, 0],
+      ['The only one never conquered', 'Siam reminds its neighbors that no empire ever took it.', { arm: [5, 1], sta: 12 }, 0],
       ['The land of the free', 'Siam takes in rebels from every colony next door.', { arm: [4, 2], ind: 2 }, 9, 'pact'],
       ['Elephants and engines', 'Siamese troops cross the river to the east.', { wild: ['FRA', 'GBR'], arm: [5, 2], tens: 3 }, 9, 'rise'] ] } ],
 };
@@ -496,7 +496,7 @@ const FX = { // [do(n, v), words(v, n)]
   free: [(n, v) => { const l = v.filter(m => !S().n[m] && HI.birth(m, n, 'gift')); return l.length ? `${list(l.map(the)).replace(/^./, c => c.toUpperCase())} ${l.length > 1 ? 'are' : 'is'} free.` : ''; }, v => v.length ? `you set ${list(v.map(the))} free, and ${v.length > 1 ? 'they stay' : 'it stays'} friendly` : ''],
   cause: [(n, v) => { for (const x of v) { X().cs[n + x] = S().day + 3650; if (n != me() && G.alive(x) && !G.allied(n, x) && !N(n).aims.some(a => a.x == x && !a.off)) N(n).aims.push({ x, y: yr() + .4 + G.rnd() * 1.4, w: .5, how: 'war', off: false, auto: 1 }); } }, v => { const l = alv(v); return l.length ? `for 10 years the world is half as angry if you attack ${list(l.map(the)).replace(/ and ([^,]*)$/, ' or $1')}` : ''; }],
   arm: [(n, v) => { if (Array.isArray(v)) return addUnits(n, [v[0], 0, v[1], 0]); for (const m in v) if (G.alive(m)) addUnits(m, [v[m][0], 0, v[m][1], 0]); }, v => list(Object.keys(v).map(m => `${the(m)} gets ${v[m][0]} infantry and ${v[m][1]} artillery`))],
-  wild: [(n, v) => { if (Array.isArray(v)) setWild(n, v); else for (const m in v) if (G.alive(m)) setWild(m, v[m].filter(x => x != n)); }, (v, n) => list(Object.keys(v).map(m => `${the(m)} starts attacking its neighbours`))],
+  wild: [(n, v) => { if (Array.isArray(v)) setWild(n, v); else for (const m in v) if (G.alive(m)) setWild(m, v[m].filter(x => x != n)); }, (v, n) => list(Object.keys(v).map(m => `${the(m)} starts attacking its neighbors`))],
   pace: [(n, v) => { setWild(n, [], v); }],
   buy: [(n, [id, from]) => { const r = S().r[id]; if (r.c != from || r.o != from || from == me()) return 'The sale fell through.'; G.give(id, n); r.un = 0; G.st(id, n)[0] += 1; G.tidy(); like(from, n, 10); const t = `${The(n)} bought ${rn(id)} from ${the(from)}.`; G.news(t, '', [n, from]); G.story(t); return t; }, ([id, from]) => `you buy ${rn(id)} from ${the(from)}`],
   takes: [(n, v) => { v.forEach(m => POL.leans(m) == me() && N(m).loy[me()] > 60 || takeOver(m, n)); }], infect: [(n, v) => { for (const m of v) if (free(m) && !G.isP(m) && POL.gov(m) != POL.gov(n) && G.rnd() < .6) POL.setGov(m, POL.gov(n), `, inspired by ${the(n)}`); }],
@@ -515,7 +515,7 @@ const COND = { // false, or the reason shown on the card
   bra: n => allyOf(n, 'BRA'), swi: n => allyOf(n, 'SWI'), eth: () => free('ETH'), mad: () => S().r.MAD.c == 'FRA' && S().r.MAD.o == 'FRA', madmine: n => S().r.MAD.c == n,
   huge: n => G.atPeace(n) && G.regs(n).filter(id => G.RM[id].o != n).length > 11 && 'You rule far more than you did in ' + Math.floor(G.year(G.t0 || 0)), odd: n => yr() > 1938 && Object.keys(X().nm).some(m => m != n && G.alive(m)) && 'The map has names nobody expected',
   fallen: n => S().story.some(s => S().day - s.d < 400 && /has fallen to|disappears|annexed/.test(s.t)) && !great() == false && 'A country has fallen', lostally: n => S().tre.some(t => (t.a == n || t.b == n) && t.cl.some(c => c.k == 'ally' && c.end == 'void') && !G.alive(t.a == n ? t.b : t.a)) && 'An ally is gone',
-  rampage: n => { const m = conq(); return m && m != n && `${The(m)} is conquering its neighbours`; }, kin: n => others(n).filter(p => POL.gov(p) == POL.gov(n)).length > 1 && yr() > 1938, onlyone: n => yr() > 1942 && !others(n).some(p => POL.gov(p) == POL.gov(n)) && 'No other power is governed like yours',
+  rampage: n => { const m = conq(); return m && m != n && `${The(m)} is conquering its neighbors`; }, kin: n => others(n).filter(p => POL.gov(p) == POL.gov(n)).length > 1 && yr() > 1938, onlyone: n => yr() > 1942 && !others(n).some(p => POL.gov(p) == POL.gov(n)) && 'No other power is governed like yours',
 };
 const ROAD = {};   // card id -> [power, road, step]
 const govOk = (n, g) => !g || g.split(' ').includes(POL.gov(n));
@@ -552,9 +552,9 @@ const roll = n => { const l = openRoads(n); if (!l.length) return null; const o 
 const low = v => N(me()).inf < v;
 const EVS = {
   pact: { show: c => [`${The(c.m)} looks for a friend`, `${c.x} Its envoy offers you an alliance. If you go to war, it will come too, and its enemies may become yours.`, [['Sign the alliance', 'You become allies. It sends its army to your wars.'], ['Keep it friendly', 'Costs 8 influence. It leans to you, with nothing signed.'], ['Send the envoy away', 'It will ask another power.']]], off: (c, i) => i == 1 && low(8), do: (n, c, i) => { if (i == 0) { G.sign({ a: n, b: c.m, sec: false, cl: [{ k: 'ally', from: n, to: c.m }] }); lean(c.m, n, 50); return `${The(c.m)} is your ally.`; } if (i == 1) { N(n).inf -= 8; lean(c.m, n, 30); return 'A warm letter, and no promises.'; } const o = suitor(c.m, n); return o && ally(o, c.m) == 1 ? `${The(o)} signed with ${the(c.m)} instead.` : 'The envoy leaves the country.'; } },
-  gold: { show: c => [`Gold from ${the(c.m)}`, `${c.x} Its agents want to buy your old guns, and they pay in gold.`, [['Sell them the guns', '4 industry for you. It gets 4 infantry and 3 artillery.'], ['Refuse, and warn its neighbours', 'Costs 8 influence. Every free small neighbour gets 2 infantry and leans to you.'], ['Say nothing', 'Somebody else will sell.']]], off: (c, i) => i == 1 && low(8), do: (n, c, i) => { if (i == 0) { FX.ind[0](n, 4); addUnits(c.m, [4, 0, 3, 0]); lean(c.m, n, 25); return 'Heavy crates leave at night. The gold is real.'; } if (i == 1) { N(n).inf -= 8; for (const m of near(c.m)) { addUnits(m, [2, 0, 0, 0]); lean(m, n, 20); } return 'The neighbours thank you, and dig trenches.'; } addUnits(c.m, [2, 0, 1, 0]); return 'The crates come from somewhere else.'; } },
+  gold: { show: c => [`Gold from ${the(c.m)}`, `${c.x} Its agents want to buy your old guns, and they pay in gold.`, [['Sell them the guns', '4 industry for you. It gets 4 infantry and 3 artillery.'], ['Refuse, and warn its neighbors', 'Costs 8 influence. Every free small neighbor gets 2 infantry and leans to you.'], ['Say nothing', 'Somebody else will sell.']]], off: (c, i) => i == 1 && low(8), do: (n, c, i) => { if (i == 0) { FX.ind[0](n, 4); addUnits(c.m, [4, 0, 3, 0]); lean(c.m, n, 25); return 'Heavy crates leave at night. The gold is real.'; } if (i == 1) { N(n).inf -= 8; for (const m of near(c.m)) { addUnits(m, [2, 0, 0, 0]); lean(m, n, 20); } return 'The neighbors thank you, and dig trenches.'; } addUnits(c.m, [2, 0, 1, 0]); return 'The crates come from somewhere else.'; } },
   loan: { show: c => [`${The(c.m)} wants to talk about money`, `${c.x} A polite man with a briefcase is waiting.`, [['Do business', 'Costs 12 influence. 4 industry for you.'], ['Tell him to wait', 'It trusts you less, and nothing else happens.']]], off: (c, i) => i == 0 && low(12), do: (n, c, i) => { if (i == 0) { N(n).inf -= 12; FX.ind[0](n, 4); lean(c.m, n, 20); return 'The briefcase was full.'; } N(c.m).loy[n] = Math.max(0, (N(c.m).loy[n] || 0) - 15); return 'He waits for three days, and then he is gone.'; } },
-  rise: { show: c => [`${The(c.m)} is on the march`, `${c.x} Small countries around it ask what you will do.`, [['Back the little conqueror', 'Costs 12 influence. It leans to you. World tension rises by 4.'], ['Arm its neighbours', 'Costs 12 influence. Each free small neighbour gets 4 infantry and leans to you.'], ['Watch', 'It costs nothing. It may come your way.']]], off: (c, i) => i < 2 && low(12), do: (n, c, i) => { if (i == 0) { N(n).inf -= 12; lean(c.m, n, 50); addUnits(c.m, [2, 0, 1, 0]); G.tension(4, 'A small country on the march'); return `${The(c.m)} will remember who believed in it.`; } if (i == 1) { N(n).inf -= 12; for (const m of near(c.m)) { addUnits(m, [4, 0, 0, 0]); lean(m, n, 30); } N(c.m).loy[n] = 0; return 'Your rifles reach the border first.'; } return 'You buy a bigger map.'; } },
+  rise: { show: c => [`${The(c.m)} is on the march`, `${c.x} Small countries around it ask what you will do.`, [['Back the little conqueror', 'Costs 12 influence. It leans to you. World tension rises by 4.'], ['Arm its neighbors', 'Costs 12 influence. Each free small neighbor gets 4 infantry and leans to you.'], ['Watch', 'It costs nothing. It may come your way.']]], off: (c, i) => i < 2 && low(12), do: (n, c, i) => { if (i == 0) { N(n).inf -= 12; lean(c.m, n, 50); addUnits(c.m, [2, 0, 1, 0]); G.tension(4, 'A small country on the march'); return `${The(c.m)} will remember who believed in it.`; } if (i == 1) { N(n).inf -= 12; for (const m of near(c.m)) { addUnits(m, [4, 0, 0, 0]); lean(m, n, 30); } N(c.m).loy[n] = 0; return 'Your rifles reach the border first.'; } return 'You buy a bigger map.'; } },
 };
 for (const k in EVS) EV['alt_' + k] = { when: () => null, ...EVS[k] };
 const near = m => small().filter(x => x != m && free(x) && G.reach(m, x));

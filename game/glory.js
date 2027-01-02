@@ -31,7 +31,7 @@ globalThis.ACES = {
 // ---------- doctrines ---------- i: the unit it needs to learn. Levels 1 to 4.
 globalThis.DOCS = {
   fast: { t: 'Fast war', i: 1, d: 'Tanks attack {7}% harder.', by: 'It learns from battles with tanks.' }, fire: { t: 'Firepower', i: 2, d: 'Artillery is {7}% stronger and breaks trenches faster.', by: 'It learns from battles with artillery.' },
-  deep: { t: 'Deep defence', i: 0, d: 'Infantry defends {5}% better and digs in faster.', by: 'It learns from battles with infantry.' }, mass: { t: 'Big army', i: 0, d: 'Infantry attacks {4}% harder, and you get {5}% more recruits.', by: 'It learns from battles with infantry.' } };
+  deep: { t: 'Deep defense', i: 0, d: 'Infantry defends {5}% better and digs in faster.', by: 'It learns from battles with infantry.' }, mass: { t: 'Big army', i: 0, d: 'Infantry attacks {4}% harder, and you get {5}% more recruits.', by: 'It learns from battles with infantry.' } };
 globalThis.GLORY = { // the numbers to tune
   years: 10, dark: 13, gold: 29, step: 5, // length of an age, deeds below which it turns dark and from which it turns golden, how much the marks move after a golden or dark age
   need: 9, more: 1, top: 16, // deeds for the first delivery, how many more each time, the most

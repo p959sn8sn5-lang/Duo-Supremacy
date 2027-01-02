@@ -56,6 +56,6 @@ const month = () => { const x = X(); for (const k in x.cow) if (x.cow[k] < day()
     if (atPeace(n) && N(n).inf > 30 && roll() < .012 * (.5 + (POWERS[n].bold ?? .5))) { const c = neighbours(n).filter(c => (isP(c) ? G.op(n, c) < -15 : G.mn.feel(c, n) < 0) && !whyShow(n, c)).sort((a, b) => force(n, b) / guard(n, b) - force(n, a) / guard(n, a))[0]; if (c && (c != me() || !(x.seen > day() - 700))) { if (c == me()) x.seen = day(); show(n, c); } } } };
 const tick = () => { const d = day(); if (d % 5 == 4) { if (new5()) { trucks(); grid(); } if (X().ex.length) ends(); } };
 wrap(G.su, 'tick', f => { f(); if (!S().over) tick(); }); wrap(G.mn, 'month', f => { f(); if (!S().over) month(); });
-(G.pages ||= []).push({ g: 'War', t: 'Missiles and threats', a: 'ms', w: 'mobile launcher missile laser railgun energy power nuclear standoff bomb exercise show of strength', on: () => isP(me()) });
+(G.pages ||= []).push({ g: 'War', get t() { return S() && G.age() < 4 ? 'Exercises at the border' : 'Missiles and threats'; }, a: 'ms', w: 'mobile launcher missile laser railgun energy power nuclear standoff bomb exercise show of strength', on: () => isP(me()) });
 return { X, K, of, reach, hides, ready, aims, whyOrder, order, best, move, spread, fire, search, clues, look, trucks, laser, rail, E, gain: gains, dark, use, lasts, on, want, grid, rivals, whyDare, dare, neighbours, borders, force, guard, whyShow, odds, show, ends, EV, month, tick };
 })();

@@ -6,7 +6,7 @@
 globalThis.PATROL = { // all the numbers to tune
   bend: .8, more: 1.3, far: 25, quiet: 15, most: 6, // how strong an attack must be against the defenders before a reserve leaves, and before a second one follows; the longest march in days; quiet days until they go home; places for reserves
   days: 4, see: 30, again: 15, risk: .1, units: .012, watch: .06, top: .6, sorry: [6, -3], deny: [-10, 1.5], rival: .02, // days a patrol needs, days you then see the land, days between two patrols to one place, risk of being caught, more for each unit and watchtower; influence and opinion if you say sorry; opinion and tension if you deny it; chance a month that a rival looks at you
-  street: 1.12, ruin: .1, leave: 30 }; // defence of a garrison that fights for every street, industry lost when it is stormed, days between two requests to walk out
+  street: 1.12, ruin: .1, leave: 30 }; // defense of a garrison that fights for every street, industry lost when it is stormed, days between two requests to walk out
 { const { N, RM, clamp, sum, isP, alive, atWar, atPeace, enemies, allied, access, powers, regs, ground, units, the, The, rn, rnd } = G, K = PATROL, S = () => G.S, me = () => G.S.me, R = id => S().r[id], day = () => S().day, wrap = (o, k, f) => { const was = o[k]; o[k] = (...a) => f(was, ...a); };
 // ---------- reserves ----------
 G.rsv = (() => { const X = () => S().rsv ||= { h: {}, o: [] }, get = () => S() && S().rsv || null, home = id => !!(get() && get().h[id]), homes = () => get() ? Object.keys(get().h) : [], out = () => get() ? get().o : [], mine = id => R(id) && R(id).st[me()] || [0, 0, 0, 0];

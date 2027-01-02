@@ -1,4 +1,4 @@
-// The sounds of places: zoom in and hear the harbour, the desert or the city under the middle of the screen, as it sounded in that age.
+// The sounds of places: zoom in and hear the harbor, the desert or the city under the middle of the screen, as it sounded in that age.
 // It only listens to the map. Loops fade by what lies around the middle (BEDS), single calls are thrown in by chance (calls). The sounds are in art/placesfx.js.
 // Weather carries farther: sky() listens to the land and sea in view, from a bit farther away, and snow makes everything else sound muffled. PL.clap() is for a flash of lightning somebody draws.
 // SN.set.p = 0 switches it off (Sound panel). PL.now tells the checks what is playing.

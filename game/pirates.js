@@ -13,7 +13,7 @@ globalThis.PIRATES = { // all the numbers to tune
   hire: { m: .012, inf: 10, days: 900, more: 1.5, seen: .05 }, pay: { m: .006, inf: 6, days: 730, more: .6 }, patrol: { m: .004, inf: 6 }, pardon: 12, soft: 4, // m: share of a year's GDP, inf: influence while there is no money in the game
   quiet: 'PAL SYR ARA AFG TIB XIA SOM SUD ETH ALG MOR CAU', // places of real and recent conflicts: no raiders there after 1900
   ask: 1100, raid: .05, hold: 1500,
-  names: { sea: 'Black Gulls|Salt Widows|Red Oars|Drowned Kings|Grey Sharks|Night Herons|Broken Anchors|Tide Wolves|Free Captains|Iron Mermaids|Storm Petrels|Moonless Sailors', land: 'Dust Riders|Crow Brothers|Ash Wolves|Grass Foxes|Toll Takers|Red Scarves|Long Shadows|Bridge Burners|Masterless Men|Night Herders|Stone Jackals|Lantern Breakers', space: 'Dark Orbiters|Silent Hulls|Ghost Signals|Dead Reckoners|Comet Jackals|Vacuum Saints|Loose Airlocks|Free Fallers' } };
+  names: { sea: 'Black Gulls|Salt Widows|Red Oars|Drowned Kings|Gray Sharks|Night Herons|Broken Anchors|Tide Wolves|Free Captains|Iron Mermaids|Storm Petrels|Moonless Sailors', land: 'Dust Riders|Crow Brothers|Ash Wolves|Grass Foxes|Toll Takers|Red Scarves|Long Shadows|Bridge Burners|Masterless Men|Night Herders|Stone Jackals|Lantern Breakers', space: 'Dark Orbiters|Silent Hulls|Ghost Signals|Dead Reckoners|Comet Jackals|Vacuum Saints|Loose Airlocks|Free Fallers' } };
 globalThis.LANES = { orbit: ['low orbit', 'reuse'], moon: ['the Moon lane', 'moon'], mars: ['the Mars lane', 'mine'] }; // space lanes: name, and the invention that opens them
 G.pr = (() => {
 const { N, RM, clamp, sum, isP, alive, powers, boss, allied, atWar, enemies, the, The, regs, rn } = G, S = () => G.S, me = () => G.S.me, K = PIRATES, NV = G.nv, cy = () => G.cy();

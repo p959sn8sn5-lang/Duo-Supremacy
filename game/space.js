@@ -17,7 +17,7 @@ globalThis.SPGOOD = { ice: { t: 'Ice', v: .06, d: v => `Everything you build on 
 globalThis.SPNUM = { // the numbers to tune. Prices are in months of an average power's industry
   settle: 2.4, town: 1.1, up: .6, troops: .35, land: .95, each: .12, max: 4, // a new town, a better town and how much more per level, 2 troops, 4 troops that land on enemy ground. each: dearer for every place you hold. max: town levels
   share: .1, aiPeace: .1, aiWar: .05, infl: .005, // share of industry at the start, for the computer, influence per town level
-  rate: .05, town2: .8, drop: .8, // losses a day in battle, what one town level adds to the defence, strength of troops that land from Earth
+  rate: .05, town2: .8, drop: .8, // losses a day in battle, what one town level adds to the defense, strength of troops that land from Earth
   first: 5, lord: 4, grudge: 30, ten: 4, cards: 1300 }; // political points for the first flag and for holding more than half of a world, anger and tension of an attack without a war, days between cards
 G.sx = (() => {
 const { N, clamp, sum, isP, powers, alive, boss, the, The, atWar, allied, enemies, atPeace } = G, S = () => G.S, me = () => G.S.me, K = SPNUM, POL = G.pol, WK = Object.keys(SPACE), R = {}, AT = {}, BY = {}, NEAR = {};

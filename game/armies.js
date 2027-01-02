@@ -5,7 +5,7 @@
 // lv: experience for each rank. per, medal: bonus for each rank and medal (at most `most` medals count). most/max: how many armies the player and the others can have.
 // size: the most troops one army can hold, or a share of all ground troops if that is more. born: troops needed to start one. end: with fewer than this left after a defeat, it is gone.
 globalThis.ARULE = { lv: [0, 3, 8, 17, 32], names: ['Untested', 'Tested', 'Veteran', 'Elite', 'Legendary'], per: .03, medal: .01, most: 5, mine: 8, others: 4, size: 10, share: .25, born: 4, found: 3, end: 3, bleed: .3, star: 1.25, fallen: 10 };
-// Medals: [name, what it is given for, colour, colour]
+// Medals: [name, what it is given for, color, color]
 globalThis.MEDALS = {
   h: ['Stone wall', 'Held against larger numbers', '#9aa7ad', '#4f6068'], o: ['Against the odds', 'Won an attack with fewer troops', '#c9553f', '#f3d9a0'], c: ['Gates of the capital', 'Took the capital of a great power', '#8c2f3e', '#f0b85a'],
   s: ['First ashore', 'Won a landing from the sea', '#3f7fa8', '#e8f1f4'], r: ['High ground', 'Won in mountains or jungle', '#4c7a4a', '#d8cfa4'], w: ['Winter march', 'Won a battle in deep winter', '#dfe9ee', '#6fa3c4'],

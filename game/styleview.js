@@ -1,5 +1,5 @@
-// The looks of the map: four styles (command map, parchment, war room table, satellite) and three ways to colour countries (friendship, wealth, age).
-// mapview.js asks MS for every colour of the land picture, so a style costs nothing while the map moves. Kept on the device under duo-style.
+// The looks of the map: four styles (command map, parchment, war room table, satellite) and three ways to color countries (friendship, wealth, age).
+// mapview.js asks MS for every color of the land picture, so a style costs nothing while the map moves. Kept on the device under duo-style.
 'use strict';
 globalThis.MS = (() => {
 const S = () => G.S, me = () => G.S.me, mix = (a, b, t) => MV.mix(a, b, t);
@@ -32,7 +32,7 @@ const under = (c, PATH, px, seen) => { if (plain()) return false; const ids = MA
   if (style == 'sat') { if (sat()) { c.imageSmoothingQuality = 'high'; c.drawImage(pic.i, 0, 0, MAP.W * 10 + 12, MAP.H * 10); return true; } return false; }
   if (style == 'old') { flood(c, 'paper', 4.2); const s = Math.max(6, px); for (const [w, a] of [[17, '#8a673520'], [10.5, '#8a673530'], [4.6, '#7a552a66']]) { c.strokeStyle = a; c.lineWidth = w * s * .8; for (const p of ids) c.stroke(p); } return true; }
   flood(c, 'wood', 6.4); const d = Math.min(46, px * 3.4); c.save(); for (const [k, a] of [[1.5, '#00000038'], [.9, '#0000005c']]) { c.setTransform(c.getTransform().translate(k == 1.5 ? d * 1.5 : -d * .6, k == 1.5 ? d * 1.8 : -d * .8)); c.fillStyle = a; for (const p of ids) c.fill(p); } c.restore(); return true; };
-// The colour of a region, f: what the filter says. The satellite photo shines through.
+// The color of a region, f: what the filter says. The satellite photo shines through.
 const tint = f => { if (drawn()) return MT.tint(f); switch (cur()) { case 'old': return mix(f, '#ead9ae', .5); case 'war': return mix(f, '#e2d5b8', .42); case 'sat': return mix(f, f, 0).replace('rgb', 'rgba').replace(')', MV.mode == 'own' ? ',.24)' : ',.6)'); } return f; };
 const over = (c, PATH, px, seen) => { const style = cur(); if (drawn()) return MT.over(c, PATH, px, seen); if (style == 'sat') { LK.over(c, PATH, px, MV.cam.k, seen, 0); return; } LK.over(c, PATH, px, MV.cam.k, seen, X().relief);
   if (style == 'old') { const p = tile(c, 'paper'); p.setTransform(new DOMMatrix().scale(4.2)); c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .5; c.fillStyle = p; for (const r of MAP.R) if (seen(r.id)) c.fill(PATH[r.id]); c.restore(); }

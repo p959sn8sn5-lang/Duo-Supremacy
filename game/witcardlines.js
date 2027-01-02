@@ -68,7 +68,7 @@ usa_red2|The stationery bill alone could sink us.
 usa_red3|It comes with a song, and the song's a banger.
 usa_red4|Two red phones, and both of them say "new phone, who's this?"
 usa_red5|They've got the crown jewels AND the nerve.
-usa_red6|They all face south. So does your neighbour, in his towel.
+usa_red6|They all face south. So does your neighbor, in his towel.
 usa_red7|It wants nine million tonnes of wheat and one pizza.
 usa_red8|Somebody's already tried to put a fence up.
 usa_iron0|-
@@ -164,7 +164,7 @@ jap_south5|You'd just got comfortable. You're there.
 jap_south6|It's made rice, and it's judged your fridge.
 jap_north0|-
 jap_north1|They're rather thick, and somebody has to get through a door.
-jap_north2|It's a great plan. They're only seven thousand kilometres late.
+jap_north2|It's a great plan. They're only seven thousand kilometers late.
 jap_north3|It's the deepest lake in the world, and we've brought swimming trunks.
 jap_north4|It's frozen, it's far away, and now it's yours to dig.
 jap_north5|The coup's off. His back's gone.
@@ -196,7 +196,7 @@ ita_king2|There are more cousins than countries. We've made a chart.
 ita_king3|Whoever's got the biggest hat goes in first.
 ita_king4|One's heavy and one's worse. His neck's put in for a transfer.
 ita_king5|She's hit the high C, and now she's stuck to the ceiling.
-ita_rome0|Including that one you were enjoying, neighbour.
+ita_rome0|Including that one you were enjoying, neighbor.
 ita_rome1|It's the same guys. They've got sandals now.
 ita_rome2|Everyone's conjugating. Nobody's happy.
 ita_rome3|The old one's asked what was wrong with it.
@@ -237,7 +237,7 @@ gbr_sea2|They've each brought a king and a casserole.
 gbr_sea3|It's got one end in the ice and the other end in the casino.
 gbr_sea4|It's damp, it's choppy, and everybody's got a vote.
 gbr_sea5|THIS is what nearly broke us.
-gbr_por0|It's got a stain on it, and it's still valid. Nobody's ever cancelled.
+gbr_por0|It's got a stain on it, and it's still valid. Nobody's ever canceled.
 gbr_por1|By the third glass it was four destroyers.
 gbr_por2|Please ring. Somebody's in. Somebody's got cannons.
 fra_wall0|The concrete guy's just sent his daughter to a very good school.
@@ -309,11 +309,11 @@ chn_red3|They've both underlined it, and they've underlined different bits.
 chn_red4|They've taken chalk, rice and a very long poem.
 chn_red5|The cat's just been handed a mouse, a factory and a stock option.
 chn_drag0|It said "AM EMPEROR STOP SEND ROBES STOP".
-chn_drag1|One general's been caught with the answers up his armour.
+chn_drag1|One general's been caught with the answers up his armor.
 chn_drag2|They've brought elephants. Did anyone plan for the elephants?
 chn_drag3|They're nine masts tall, and the giraffe's getting the good cabin.
 chn_drag4|It's a big claim. The sky's got no lawyer.
-chn_drag5|The neighbours can't see it. We've sent them pictures.
+chn_drag5|The neighbors can't see it. We've sent them pictures.
 chn_vote0|It was due on Friday, so they wrote it on Thursday night.
 chn_vote1|It's cheaper than shooting them, and they get a desk.
 chn_vote2|The manuals are in English. So's the chewing gum.
@@ -354,7 +354,7 @@ tur_tur1|They've written back. They'd like to know who this is.
 tur_tur2|The horses have stopped to look at the map, and even they don't like it.
 tur_tur3|He's only got one continent on the wall. We've spoken to him.
 tur_l00|The electrician's asked for the sultan's signature.
-tur_l01|We'll need a bigger wall. We'll need the neighbour's wall.
+tur_l01|We'll need a bigger wall. We'll need the neighbor's wall.
 tur_l02|They say the third time's lucky. They're selling croissants from the walls.
 *_drum0|He had a ruler, a brandy and a train to catch.
 *_drum1|The postman's on the front line, and he's ringing his bell.
@@ -389,7 +389,7 @@ spa_l01|They've thrown it back at you. You've never felt so respected.
 spa_l02|The Portuguese would rather quite like to keep theirs.
 spa_l10|-
 spa_l11|It's got monkeys on it, and the British, and the monkeys are friendlier.
-spa_l20|There's no licence. He said "do you know who I am?", and they did.
+spa_l20|There's no license. He said "do you know who I am?", and they did.
 spa_l21|They all say that somebody else has got the accent.
 *_comu0|The cows had better attendance at the meeting than the council.
 *_comu1|They make house calls, and nobody's ever had to surrender to one.
@@ -415,7 +415,7 @@ bra_l00|He's come down to the beach in the robes, and he's regretting the robes.
 bra_l01|The jaguar's been asked to wear a helmet.
 bra_l02|It's a small country, if you squint and own all the others.
 bra_l03|We've come to see where you all set off from. We've brought the tanks.
-bra_l10|They've walked twenty-five thousand kilometres. Somebody get them a chair.
+bra_l10|They've walked twenty-five thousand kilometers. Somebody get them a chair.
 bra_l11|They've asked what's wrong with it. Nothing's wrong with it! It's yours!
 bra_l12|Even the steaks.
 bra_fin0|We've found our people.

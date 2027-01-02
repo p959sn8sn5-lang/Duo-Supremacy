@@ -24,7 +24,7 @@ const buff = (k, v) => n => HI.buff(n, k, v, LAST), more = {
   cul: [(n, v) => { if (G.fa) G.fa.P(n).tot += v; else N(n).inf = Math.min(150, N(n).inf + v / 2); }, v => G.fa ? `${v} culture` : `${v / 2} influence`],
   gold: [(n, v) => { if (G.ec && G.ec.K && G.ec.gdp) G.ec.K(n).m += G.ec.gdp(n) * v / 400; else if (v > 0) AL.FX.ind[0](n, Math.round(v / 8)); }, v => G.ec ? `${v > 0 ? 'your treasury gains' : 'your treasury pays'} ${Math.abs(v / 4)}% of a year’s GDP` : v > 0 ? `${Math.max(1, Math.round(v / 8))} industry` : ''],
   loyal: [(n, v) => { for (const m in S().n) if (alive(m) && !isP(m) && (boss(m) == n || POL.leans(m) == n)) N(m).loy[n] = clamp((N(m).loy[n] || 0) + v, 0, 95); }, v => `your vassals and the small countries on your side become ${Math.abs(v)}% ${v > 0 ? 'more' : 'less'} loyal`],
-  claim: [n => { for (const x of around(n)) AL.X().cs[n + x] = S().day + 3650; }, () => 'for 10 years the world is half as angry if you attack a neighbour'],
+  claim: [n => { for (const x of around(n)) AL.X().cs[n + x] = S().day + 3650; }, () => 'for 10 years the world is half as angry if you attack a neighbor'],
   turn: [(n, g) => turn(n, g), g => `your country becomes a ${GOVS[g].name.toLowerCase()} and its paths open. The path you are on stops there`],
   less: [(n, v) => { const id = best(n)[0]; if (id) S().r[id].ind = Math.max(0, S().r[id].ind - v); }, v => `${v} industry lost`], fewer: [(n, v) => { N(n).mp = Math.max(0, N(n).mp - v); }, v => `${v} recruits leave`], open: [(n, v) => HI.buff(n, 'leak', v[0], v[1]), v => `your secrets leak ${pc(v[0])}% more for ${v[1]} years`] };
 // Hands a country over to the route next door: another government, and its history paths open again even if they were closed.

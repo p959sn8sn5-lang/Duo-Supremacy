@@ -5,9 +5,9 @@
 'use strict';
 globalThis.PATENT = { // all the numbers to tune
   years: 12, guard: 1.2, other: 1.05, sold: .72, free: .72,  // how long one lasts; research time of the others when it is guarded, when it is for sale and they didn't buy, when they did, when it is shared
-  fee: .0035, like: .25,                                      // price of a licence, as a share of the buyer's GDP; what a friend thinks of it each month
+  fee: .0035, like: .25,                                      // price of a license, as a share of the buyer's GDP; what a friend thinks of it each month
   copy: .5, copyAI: .012, mad: [12, 8], caught: .7,           // work saved by copying; chance each month that a power copies; opinion and trust lost; chance that it comes out
-  fine: 2.5, askMad: 6, war: .5 };                            // what a copier pays, in licences; what asking costs when they refuse
+  fine: 2.5, askMad: 6, war: .5 };                            // what a copier pays, in licenses; what asking costs when they refuse
 G.pt = (() => { if (!G.ec || !G.te) return undefined;
 const { N, clamp, sum, isP, alive, powers, boss, atWar, the, The } = G, S = () => G.S, me = () => S().me, C = G.ec, E = G.te, K = PATENT, POL = G.pol;
 const X = () => { const s = S(); return s.pt ||= { def: {}, pol: {}, lic: {}, cp: [], m: s.day, sd: ((s.seed0 || s.seed || 7) ^ 90210) | 0, t0: s.day }; };

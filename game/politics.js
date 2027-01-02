@@ -114,7 +114,7 @@ const month = () => {
     const k = N(n), m = moodSum(n); k.sta = clamp(k.sta + clamp(m - k.sta, -2.2, 1.6), 0, 100); if (k.sta > 55) shift(n, k.gov, .25); else if (k.sta < 35) { const o = GK.filter(g => g != k.gov).sort((a, b) => k.sup[b] - k.sup[a])[0]; shift(n, o, .9); }
     if (k.loot && G.isP(n)) { const g = Math.min(k.loot, 12); k.loot -= g; const w = k.w, t = G.sum(w) || 1; for (let i = 0; i < 6; i++) k.pr[i] += g * w[i] / t; }
   }
-  // stable great powers slowly pull their neighbours towards their own politics
+  // stable great powers slowly pull their neighbors towards their own politics
   for (const p of G.powers()) if (N(p).sta > 50) for (const m of all) if (m != p && !G.atWar(p, m) && near(p, m)) shift(m, gov(p), (G.isP(m) ? .03 : .05) * wall(m));
   for (const n of all) {
     if (!G.alive(n)) continue; const k = N(n), g = GK.filter(g => g != k.gov).sort((a, b) => k.sup[b] - k.sup[a])[0], v = k.sup[g], lead = v - k.sup[k.gov]; if (G.boss(n) && k.gov == gov(G.boss(n))) continue; if (s.day < (k.cr || 0)) continue;

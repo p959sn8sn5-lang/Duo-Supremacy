@@ -7,7 +7,7 @@ globalThis.BARN = { // all the numbers to tune
   food: .0022, upkeep: .00012, fill: .3, hurry: 1, sold: .8, rot: .004, // one month of food in years of the economy, monthly upkeep for each size, months of food stored each month when it is cheap and when you hurry, what you get back for it, what the mice eat each month
   rate: .07, wide: [800, 1500], days: 300, bad: [.45, .9], // chance each month that the harvest fails somewhere, how wide, how long, how bad
   lean: y => y < 1800 ? .9 : y < 1950 ? .8 : .5,            // railways, tractors and aid trains make a failed harvest less deadly
-  sta: 3.2, un: 4, men: .35, walls: .9, ask: .12, askGap: 1500, evGap: 900 }; // stability and unrest each month for a country that is all hungry, recruits lost, how much longer a besieged city holds with full granaries, and how often neighbours ask
+  sta: 3.2, un: 4, men: .35, walls: .9, ask: .12, askGap: 1500, evGap: 900 }; // stability and unrest each month for a country that is all hungry, recruits lost, how much longer a besieged city holds with full granaries, and how often neighbors ask
 G.gn = (() => { if (!G.ec || !G.mk || !G.mk.hurt) return undefined;
 const { N, RM, clamp, sum, isP, alive, powers, boss, atWar, the, The, rn, regs } = G, S = () => G.S, me = () => S().me, C = G.ec, K = BARN;
 const X = () => { const s = S(); return s.gn ||= { n: {}, b: [], hg: {}, m: s.day, ask: s.day, ev: s.day, sd: ((s.seed0 || s.seed || 7) ^ 51413) | 0 }; };

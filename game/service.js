@@ -7,7 +7,7 @@ globalThis.SHELLS = { // all the numbers to tune
   eat: [1, 1.6, 4, 2], part: .2, // what each kind of unit fires in a day of battle, share of an army that fights on a hard day. Together they make "a day of hard fighting"
   cost: .0035, // industry for one shell
   way: { low: [45, .01], mid: [90, .03], high: [180, .055] }, start: 90, // days to keep in store, and the largest share of industry that goes into it
-  thin: 30, atk: .35, def: .2, save: .5 }; // below so many days guns are rationed; strength lost in attack and in defence when nothing is left, and how much less they fire then
+  thin: 30, atk: .35, def: .2, save: .5 }; // below so many days guns are rationed; strength lost in attack and in defense when nothing is left, and how much less they fire then
 globalThis.TERMS = { 1: { t: 'One year', men: .85, fit: .97, work: 1.01, mood: 3 }, 2: { t: 'Two years', men: 1, fit: 1, work: 1, mood: 0 }, 3: { t: 'Three years', men: 1.15, fit: 1.03, work: .97, mood: -4 }, cost: 10, wait: 180 };
 globalThis.HOMEY = { stay: .25, edge: .5, cost: .25, back: 10, mood: 3 }; // who stays at their post inland and at a border, what a soldier at home costs, days until they are back, stability
 { const { N, RM, clamp, sum, isP, alive, atPeace, enemies, powers, regs, ground, access, isCore, rn } = G, S = () => G.S, me = () => G.S.me, R = id => S().r[id], day = () => S().day, wrap = (o, k, f) => { const was = o[k]; o[k] = (...a) => f(was, ...a); };

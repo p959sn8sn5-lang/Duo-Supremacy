@@ -1,5 +1,5 @@
 // The command look, part 2: the PC screen. Metal windows, the country's flag, a bar with what matters, alerts under it and the armies along the bottom. Loaded after every other script.
-// Nothing here changes a rule or a save. Colours come from cmdart.js (--m0 darkest metal to --m5 lightest, --medge, --mhi, --mink, --mdim), so every age has its own.
+// Nothing here changes a rule or a save. Colors come from cmdart.js (--m0 darkest metal to --m5 lightest, --medge, --mhi, --mink, --mdim), so every age has its own.
 // Rich hints: any element with data-ct="name:argument" shows what CMD.tips[name](argument) returns, as HTML. CMD.h(title, text, rows, foot) makes one. rows: [label, value, good?]
 'use strict';
 globalThis.CMD = (() => {
@@ -70,7 +70,7 @@ const army = () => { if (S().over) return set('arm', arm, ''); const n = me(), c
 // ---------- where things stand ----------
 let on = false; const build = () => { on = true; was = {}; $('dtop').insertBefore(bar, $('dright')); $('dtop').append(flag); $('dright').prepend(ten); app.insertBefore(al, panel); app.insertBefore(arm, panel); };
 const unbuild = () => { on = false; for (const e of [bar, flag, ten, al, arm]) e.remove(); };
-const place = () => { const open = !app.classList.contains('slim'), q = S().q[0] && open, z = Z(), r = open && !q ? panel.getBoundingClientRect() : null, x = r && r.left < 40 ? Math.round(r.right / z) + 8 : 8, k = [x, q ? 1 : 0].join(); if (k == was.place) return; was.place = k; fit = Math.max(2, Math.min(12, Math.floor((innerWidth / z - x - 262) / 48))); thought = 0; al.style.left = x + 'px'; arm.style.left = x + 'px'; was.arm = null; };
+const place = () => { const open = !app.classList.contains('slim'), q = S().q[0] && open, z = Z(), r = open && !q ? panel.getBoundingClientRect() : null, x = r && r.left < 40 ? Math.round(r.right / z) + 8 : 8, k = [x, q ? 1 : 0].join(); if (k == was.place) return; was.place = k; fit = Math.max(0, Math.min(12, Math.floor((innerWidth / z - x - 262) / 48))); thought = 0; al.style.left = x + 'px'; arm.style.left = x + 'px'; was.arm = null; };
 let seen = '', soft = 0, look = 0; const peek = () => { look = 0; if (on && playing()) { place(); note(); } }, later = () => { if (!look) look = requestAnimationFrame(() => setTimeout(peek)); };
 const sync = () => { const d = globalThis.DU && DU.on; if (d && !on) build(); if (!d && on) unbuild(); if (!on || !playing()) return; later(); const k = [S().day, S().me, S().q.length, app.className, innerWidth, innerHeight].join(), now = performance.now(); if (k != seen || now - soft > 2000 || was.al == null) { seen = k; soft = now; G.still(() => { fillBar(); army(); }); } if (now - thought > 2600) G.still(alerts); };
 // The short messages get exactly the gap between the window and the right side, so no word hides behind a window.

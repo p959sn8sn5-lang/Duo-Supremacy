@@ -1,5 +1,5 @@
 // The living map, second part: borders that flow when land is fought over and changes hands, armies that march in a column and form a line,
-// gunfire, searchlights and fires that can be seen from far away at night, and harbours where cranes turn and ships load.
+// gunfire, searchlights and fires that can be seen from far away at night, and harbors where cranes turn and ships load.
 // It changes no rule and saves nothing. It joins MO (moveview.js), which mapview.js asks while it draws. Pictures: art/portart.js.
 'use strict';
 globalThis.FLOW = (() => {
@@ -39,7 +39,7 @@ const glare = (c, v) => { const s = S(), k = v.cam.k; if (!lay.glare || !own() |
     if (B && lamps && k > 1.2) { c.strokeStyle = '#ffd98a'; c.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const u = frac(T * .9 + i * .29), a = -1.57 + (hash(i, Math.floor(T * .9 + i * .29)) - .5) * 1.1, x = X + (i - 1.5) * R * .35, e = u * R * 1.9; c.globalAlpha = q * (1 - u); c.beginPath(); c.moveTo(x + Math.cos(a) * e, Y + Math.sin(a) * e); c.lineTo(x + Math.cos(a) * (e + 8), Y + Math.sin(a) * (e + 8)); c.stroke(); } } }
   c.restore(); return any; };
 
-// ---------- harbours ----------
+// ---------- harbors ----------
 const DOCK = {}; (G.onMap ||= []).push(() => { for (const k in DOCK) delete DOCK[k]; for (const k in STEP) delete STEP[k]; COAST = null; }); let cip = null; let pic = null, asked = 0, warm = 0;
 const dry = (x, y) => MAP.R.some(r => { const b = MV.shapes.BOX[r.id]; return x > b[0] && x < b[2] && y > b[1] && y < b[3] && pen.isPointInPath(MV.shapes.PATH[r.id], x * 10, y * 10); });
 const STEP = {}, dock = id => { if (id in DOCK) return DOCK[id]; const L = COAST[id]; if (!L || !(G.RM[id].s || []).length) return DOCK[id] = null; let w = STEP[id]; if (!w) { const [hx, hy] = CT.plots(id).c, D = L.map(a => [Math.hypot(a[0] - hx, a[1] - hy), a]).sort((a, b) => a[0] - b[0]); w = STEP[id] = { j: 0, P: D.slice(0, 8).map(a => a[1]) }; return; } const j = ++w.j; for (const [x, y] of w.P.slice(j - 1, j)) for (const a of [1.2, 1.9, .5, 2.6, 0, 3.14, 5.8, 3.7, 4.7]) { const q = e => [x + Math.cos(a) * e, y + Math.sin(a) * e]; if ([3, 6, 10, 15, 21].every(e => !dry(...q(e)))) return DOCK[id] = { x, y, a, z: num(id) % 60 }; } return j > 7 ? DOCK[id] = null : undefined; };

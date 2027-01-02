@@ -24,7 +24,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['son', 'The songs of the south', '', 32, ['A poem for the ministry', { inf: 6, slow: [.97, 2] }], [
         ['The six kingdoms shake hands', { lean: { WEI: 30, QII: 30 }, like: { QIN: -15 } }, 7, { y2: -240 }], ['Lacquer, silk and bronze bells', { ind: 6, infl: 1.08 }, 8, { y: -310 }], ['A poet walks into the river', { sta: -4, infl: 1.15 }, 7, { y: -290 }], ['Rice twice a year', { men: 150, ind: 6 }, 10, { y: 900 }], ['Tea goes round the world', { ind: 9, all: 6 }, 11, { y: 1550 }], ['The southern capital', { prod: 1.08, pts: 5 }, 12, { y: 1850 }]]],
       ['boa', 'Dragon boats to the edge of the sea', '', 12, ['Race day', { navy: 1, sta: 4 }], [
-        ['The river ends, the boats don’t', { navy: 4, ind: 2 }, 7, { y2: -180 }], ['Friends on every island', { lean: { AUN: 35, YAY: 30 }, ind: 4 }, 9], ['A harbour under strange stars', { navy: 5, men: 60 }, 10, { y: 100 }], ['Treasure ships as large as villages', { navy: 8, all: 10 }, 11, { y: 1000 }], ['They find a coast with maize', { lean: { ZAP: 25, TNO: 25 }, ind: 10, pts: 5 }, 12, { y: 1450 }]]],
+        ['The river ends, the boats don’t', { navy: 4, ind: 2 }, 7, { y2: -180 }], ['Friends on every island', { lean: { AUN: 35, YAY: 30 }, ind: 4 }, 9], ['A harbor under strange stars', { navy: 5, men: 60 }, 10, { y: 100 }], ['Treasure ships as large as villages', { navy: 8, all: 10 }, 11, { y: 1000 }], ['They find a coast with maize', { lean: { ZAP: 25, TNO: 25 }, ind: 10, pts: 5 }, 12, { y: 1450 }]]],
       ['tao', 'The kingdom that does nothing', '', 10, ['A day without orders', { sta: 6, slow: [.96, 2] }], [
         ['The king reads a very thin book', { sta: 12, tens: -4 }, 6, { y2: -200 }], ['Half of the officials are sent home', { ind: 5, prod: 1.04 }, 8], ['The army is asked to garden', { shield: 8, men: 60 }, 9], ['Nobody can find the government', { gov: 'dem', sta: 12, leak: [.5, 10] }, 10, { y: 300, lead: 'Speaker|Zhuang Mei|f' }], ['It works better than the others', { prod: 1.08, pts: 7 }, 12, { y: 1700 }]]],
       ['tur', 'The turtle oracle', '', 6, ['Ask the turtle', { leak: [.75, 3], sta: -2 }], [
@@ -46,9 +46,9 @@ Object.assign(MOREPOWERS, { roads: {
       ['lio', 'The queen of lions', '', 8, ['Meat for the palace guard', { ind: -1, shield: 1 }], [
         ['She walks between them and nothing happens', { gov: 'mon', sta: 10, inf: 10 }, 7, { y2: -150, lead: 'Queen|Dihya Arishat|f' }], ['Lions at the border', { shield: 10 }, 8], ['No tax collector ever returns', { sta: 12, ind: -1, men: 60 }, 9], ['The desert votes', { gov: 'dem', allSmall: 10, pts: 4 }, 11, { y: 800 }], ['The largest park on Earth', { all: 12, infl: 1.15 }, 12, { y: 1880 }]]],
       ['sah', 'The green desert', '', 7, ['Plant one tree each', { ind: 1, slow: [.97, 2] }], [
-        ['An old painting shows cows in the sand', { inf: 12 }, 6, { y2: -180 }], ['They dig, and there is a lake below', { ind: 5, men: 50 }, 9], ['Palm trees in straight lines', { ind: 6, sta: 8 }, 11, { y: 50 }], ['The largest oasis has a harbour', { navy: 4, prod: 1.07 }, 12, { y: 950 }], ['Sand is a memory', { men: 200, pts: 6 }, 12, { y: 1800 }]]] ],
+        ['An old painting shows cows in the sand', { inf: 12 }, 6, { y2: -180 }], ['They dig, and there is a lake below', { ind: 5, men: 50 }, 9], ['Palm trees in straight lines', { ind: 6, sta: 8 }, 11, { y: 50 }], ['The largest oasis has a harbor', { navy: 4, prod: 1.07 }, 12, { y: 950 }], ['Sand is a memory', { men: 200, pts: 6 }, 12, { y: 1800 }]]] ],
     KLG: [
-      ['pea', 'Harbours without walls', '', 34, ['Pepper for everyone', { ind: 1, all: 1 }], [
+      ['pea', 'Harbors without walls', '', 34, ['Pepper for everyone', { ind: 1, all: 1 }], [
         ['Ships with two rudders', { navy: 3, ind: 3 }, 7, { y2: -190 }], ['A feast on the far islands', { lean: { AUN: 35, PYU: 30 }, infl: 1.06 }, 8, { y: -300 }], ['They will not take us alive', { troops: [5, 2, 0, 1], sta: 8 }, 8, { y: -262 }], ['Temples on the shores of five kingdoms', { spread: [1.5, 10], infl: 1.12 }, 10, { y: 600 }], ['A fleet for the whole ocean', { navy: 8, ind: 6 }, 11, { y: 1000 }], ['Cotton, and our own flag on the crates', { prod: 1.09, pts: 5 }, 12, { y: 1780 }]]],
       ['mon', 'The empire of the monsoon', '', 12, ['Learn when the wind turns', { navy: 1, quiet: [.97, 2] }], [
         ['The wind is free, and it goes both ways', { navy: 4, inf: 10 }, 7, { y2: -170 }], ['A king’s cousin rules an island', { join: ['PYU'], ind: 3 }, 10], ['Spice at the source', { lean: { AUN: 45 }, ind: 7 }, 9], ['The ocean has our name', { name: ['the Kalinga Empire', 'Kalingan'], navy: 8 }, 11, { y: 850 }], ['From Africa to the far islands', { prod: 1.08, pts: 6, lean: { BNT: 30 } }, 12, { y: 1500 }]]],
@@ -87,7 +87,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['nag', 'The snake in the tower', '', 11, ['Milk on the stairs', { leak: [.75, 3], ind: -1 }], [
         ['The king has an appointment every night', { inf: 15, sta: -2 }, 7], ['The snake gives excellent advice', { leak: [.5, 10], prod: 1.05 }, 9], ['She would like a ministry', { gov: 'mon', sta: 8, infl: 1.12 }, 9, { lead: 'Queen|Soma Nagi|f' }], ['Nobody has ever lied to her', { trust: 12, pts: 5 }, 12, { y: 1500 }]]],
       ['flo', 'The floating kingdom', '', 11, ['A raft for every rice field', { ind: 1, men: 8 }], [
-        ['The river comes to us, so we stay on it', { ind: 5, shield: 5 }, 8], ['A capital with an anchor', { navy: 6, sta: 8 }, 10], ['It drifts to the sea', { navy: 8, lean: { AUN: 40 } }, 10, { y: 1300 }], ['Every harbour has met us', { all: 12, pts: 6 }, 12, { y: 1700 }]]] ],
+        ['The river comes to us, so we stay on it', { ind: 5, shield: 5 }, 8], ['A capital with an anchor', { navy: 6, sta: 8 }, 10], ['It drifts to the sea', { navy: 8, lean: { AUN: 40 } }, 10, { y: 1300 }], ['Every harbor has met us', { all: 12, pts: 6 }, 12, { y: 1700 }]]] ],
     MLI: [
       ['gol', 'The king who gave too much', '', 34, ['Salt at the price of gold', { ind: 1, sta: 3 }], [
         ['Salt caravans with a guard of archers', { ind: 6, troops: [3, 1, 0, 1] }, 8], ['He gives away so much gold that the price falls', { all: 15, ind: -3, infl: 1.2 }, 8, { y: 1320 }], ['Seven hundred thousand books', { inf: 30, prod: 1.06 }, 10, { y: 1400 }], ['Singers remember every treaty', { trust: 10, sta: 8 }, 10, { y: 1650 }], ['The desert hums at night', { infl: 1.15, pts: 5 }, 12, { y: 1880 }]]],
@@ -147,7 +147,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['tur', 'From the straits to the steppe', 'fas aut', 8, ['A very long map', { unit: [.95, 2], all: -3 }], [
         ['A colonel dreams of the whole steppe', { gov: 'aut', sta: -10, tens: 3 }, 8, { lead: 'Colonel|Orhan Taşkıran' }], ['Brothers we have never met', { cause: ['SOV'], troops: [6, 2, 2, 1], all: -6 }, 9], ['The horses are tired and so is everybody', { sta: -6, men: 40 }, 9], ['The colonel is sent to teach geography', { gov: 'dem', sta: 12, all: 15 }, 11, { y: 12 }]]] ],
     SPA: [
-      ['rep', 'The republic holds', 'dem', 30, ['Theatre trucks for the villages', { sta: 6, ind: -1 }], [
+      ['rep', 'The republic holds', 'dem', 30, ['Theater trucks for the villages', { sta: 6, ind: -1 }], [
         ['The generals are asked to retire, all on one day', { sta: 12, men: -20 }, 7, { y2: 6 }], ['Schools before statues', { sta: 8, prod: 1.04 }, 9], ['The Madrid conference', { like: { FRA: 20, GBR: 15 }, tens: -4 }, 8], ['Land for those who work it', { ind: 7, men: 60 }, 10, { y: 6 }], ['The sun comes out', { ind: 10, infl: 1.15 }, 12, { y: 24 }]]],
       ['don', 'The knight of La Mancha', 'mon dem', 10, ['A helmet made of cardboard', { sta: 6, unit: [1.03, 2] }], [
         ['An old gentleman rides against a radio tower', { sta: 8, inf: 12 }, 6, { y2: 14 }], ['Half of the country rides behind him', { troops: [3, 4, 0, 0], sta: 6 }, 8], ['He is crowned by accident', { gov: 'mon', infl: 1.15 }, 8, { lead: 'King|Alonso Quijano' }], ['The windmills make electricity', { ind: 9, oil: 3 }, 11, { y: 8 }], ['He wakes up, and the kingdom was real', { pts: 6, sta: 14 }, 12, { y: 18 }]]],
@@ -158,7 +158,7 @@ Object.assign(MOREPOWERS, { roads: {
         ['Coffee is burned to keep it dear', { ind: 4, sta: -4 }, 7], ['A steel mill from the north', { like: { USA: 20 }, ind: 7 }, 9, { y: 3 }], ['The snake smokes', { troops: [6, 1, 2, 2], pts: 3 }, 9, { y: 6 }], ['The dictator puts on a cardigan and goes home', { gov: 'dem', sta: 10, all: 12 }, 10, { y: 9 }], ['A capital shaped like a plane', { ind: 12, pts: 4 }, 14, { y: 20 }]]],
       ['ama', 'The city that was not on the map', '', 11, ['Another expedition', { inf: 7, ind: -1 }], [
         ['An English colonel was right', { inf: 20 }, 8], ['They have roofs of gold and good dentists', { ind: 8, sta: 8 }, 9], ['A treaty with the lost city', { shield: 8, infl: 1.15 }, 9], ['Their medicine is better than ours', { men: 150, prod: 1.07, pts: 4 }, 12, { y: 12 }]]],
-      ['sam', 'The samba International', 'com', 9, ['Rehearsal in the harbour', { sta: 6, slow: [1.03, 2] }], [
+      ['sam', 'The samba International', 'com', 9, ['Rehearsal in the harbor', { sta: 6, slow: [1.03, 2] }], [
         ['The drum schools take the ministries', { gov: 'com', sta: 6, likeGov: { dem: -8 } }, 8, { lead: 'Chairwoman|Iara do Nascimento|f' }], ['Every factory has a rhythm section', { ind: 7, sta: 8 }, 8], ['Carnival in every capital', { spread: [1.6, 8], lean: { ARG: 30, VEN: 30, PRU: 30 } }, 9], ['The revolution lasts until Ash Wednesday, every year', { pts: 6, infl: 1.15 }, 12, { y: 12 }]]] ],
     SWE: [
       ['hom', 'The people’s home', 'dem', 33, ['Coffee with the other side', { all: 2, slow: [.97, 2] }], [
@@ -169,7 +169,7 @@ Object.assign(MOREPOWERS, { roads: {
         ['The academy wants to end war, for a fee', { inf: 20, tens: -5 }, 7], ['Every scientist in Europe gets a letter', { prod: 1.07, like: { GER: -10 } }, 9], ['A weapon that only works for peace', { shield: 12, sta: 6 }, 12, { y: 7 }], ['The committee rules, politely', { pts: 7, infl: 1.15 }, 12, { y: 14 }]]] ],
     NED: [
       ['wat', 'Behind the water', 'dem', 33, ['Count the bicycles', { shield: 1, ind: -1 }], [
-        ['The crown princess marries in the rain', { sta: 10 }, 6], ['A dam thirty kilometres long', { ind: 6, men: 30 }, 9], ['A government on a bicycle', { shield: 6, like: { GBR: 15 } }, 8, { y: 3 }], ['The islands choose for themselves', { all: 14, pts: 5, sta: -4 }, 10, { y: 10 }], ['The harbour of the whole continent', { prod: 1.1, ind: 8 }, 14, { y: 22 }]]],
+        ['The crown princess marries in the rain', { sta: 10 }, 6], ['A dam thirty kilometers long', { ind: 6, men: 30 }, 9], ['A government on a bicycle', { shield: 6, like: { GBR: 15 } }, 8, { y: 3 }], ['The islands choose for themselves', { all: 14, pts: 5, sta: -4 }, 10, { y: 10 }], ['The harbor of the whole continent', { prod: 1.1, ind: 8 }, 14, { y: 22 }]]],
       ['emp', 'Batavia, capital of the Netherlands', 'dem mon', 11, ['Ship the archives', { ind: 1, sta: -3 }], [
         ['The cabinet moves to the warm half', { lean: { SIA: 20 }, sta: -5, oil: 2 }, 8], ['Everyone in the islands gets a vote', { men: 160, sta: 12 }, 9], ['Rijsttafel for the nation', { name: ['the Union of the Indies', 'Indies'], ind: 8 }, 10, { y: 4 }], ['The Hague is a seaside resort now', { pts: 6, infl: 1.15 }, 12, { y: 14 }]]],
       ['mil', 'The windmills turn by themselves', '', 7, ['Nobody is at the mill', { oil: 1, leak: [1.05, 2] }], [
@@ -210,11 +210,11 @@ Object.assign(MOREPOWERS, { roads: {
       ['cat', 'The cats of Istanbul', '', 9, ['A saucer on every step', { leak: [.75, 3], ind: -1 }], [
         ['They know every secret in the city', { leak: [.5, 10], inf: 20 }, 7], ['A cat sits on the prime minister’s chair', { sta: 12 }, 7], ['Nobody dares to move it', { shield: 8, infl: 1.12 }, 9], ['The ninth life of the empire', { name: ['the Sublime Cattery', 'Turkish'], pts: 6, all: 10 }, 12, { y: 12 }]]],
       ['cap', 'The underground cities', 'com dem', 9, ['One more staircase', { shield: 1, ind: -1 }], [
-        ['Eighteen floors down there is a kitchen', { shield: 6, inf: 10 }, 8], ['A million people move below', { gov: 'com', sta: 6, wall: [.5, 10] }, 9, { lead: 'Chairwoman|Nazan Derin|f' }], ['Tunnels to every neighbour', { lean: { GRE: 30, BUL: 30, PER: 30 }, ind: 7 }, 11], ['The bomb makes us shrug', { shield: 12, pts: 5 }, 12, { y: 14 }]]] ],
+        ['Eighteen floors down there is a kitchen', { shield: 6, inf: 10 }, 8], ['A million people move below', { gov: 'com', sta: 6, wall: [.5, 10] }, 9, { lead: 'Chairwoman|Nazan Derin|f' }], ['Tunnels to every neighbor', { lean: { GRE: 30, BUL: 30, PER: 30 }, ind: 7 }, 11], ['The bomb makes us shrug', { shield: 12, pts: 5 }, 12, { y: 14 }]]] ],
     YUG: [
       ['thi', 'The blacksmith’s way', 'com', 33, ['The workers vote on lunch', { sta: 6, slow: [.98, 2] }], [
         ['No, comrade', { like: { SOV: -15, USA: 20 }, shield: 6 }, 7], ['The workers own the factory, really', { ind: 7, sta: 8 }, 9], ['Twenty-five countries on a small island', { allSmall: 14, pts: 5 }, 10, { y: 11 }], ['The red passport opens every door', { all: 12, infl: 1.15 }, 10, { y: 17 }], ['He names nobody, so they all sit down together', { gov: 'dem', sta: 16, prod: 1.06 }, 14, { y: 30 }]]],
-      ['spa', 'The secret space programme', 'com dem', 10, ['A hole in a mountain', { leak: [.7, 3], ind: -1 }], [
+      ['spa', 'The secret space program', 'com dem', 10, ['A hole in a mountain', { leak: [.7, 3], ind: -1 }], [
         ['Notebooks from a forgotten captain', { inf: 20 }, 8], ['We sell it to the Americans', { ind: 12, like: { USA: 25 } }, 9, { y: 8 }], ['They find out it never flew', { like: { USA: -12 }, sta: 10 }, 8], ['We fly it, out of spite', { pts: 8, prod: 1.07 }, 14, { y: 16 }]]],
       ['zoo', 'The island with the elephants', 'com mon', 9, ['Bananas for the delegation', { allSmall: 2, ind: -1 }], [
         ['Every guest brings an animal', { allSmall: 12, sta: 6 }, 7], ['The giraffe chairs the meeting', { tens: -8, infl: 1.12 }, 9], ['The Balkan federation, by invitation', { ally: ['GRE'], lean: { BUL: 35, ALB: 35, ROU: 30 }, pts: 4 }, 10], ['Peace is declared over breakfast', { all: 14, pts: 5 }, 12, { y: 14 }]]] ],
@@ -224,7 +224,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['que', 'The queen of the south sea', 'mon', 10, ['Nobody wears green on the beach', { navy: 1, sta: 2 }], [
         ['The sultan has dinner with a wave', { inf: 15, navy: 4 }, 7], ['She wants her name on the coins', { gov: 'mon', sta: 10 }, 8, { lead: 'Queen|Ratu Kidul|f' }], ['Storms on request', { shield: 10, navy: 8 }, 9], ['Every sailor on Earth greets her', { infl: 1.2, pts: 5 }, 12, { y: 14 }]]],
       ['dra', 'The dragon cavalry', 'aut com', 8, ['They eat a goat a week', { troops: [0, 1, 0, 0], ind: -1 }], [
-        ['Three metres long and quite friendly', { troops: [0, 3, 0, 0], sta: 5 }, 7], ['A colonel rides one into parliament', { gov: 'aut', sta: -8, unit: [.88, 8] }, 8, { lead: 'Colonel|Bima Komodo' }], ['Nobody argues with the cavalry', { troops: [0, 5, 0, 0], tens: 4 }, 9], ['It eats his medals, and he resigns', { gov: 'dem', sta: 14, all: 14 }, 11, { y: 12 }]]] ],
+        ['Three meters long and quite friendly', { troops: [0, 3, 0, 0], sta: 5 }, 7], ['A colonel rides one into parliament', { gov: 'aut', sta: -8, unit: [.88, 8] }, 8, { lead: 'Colonel|Bima Komodo' }], ['Nobody argues with the cavalry', { troops: [0, 5, 0, 0], tens: 4 }, 9], ['It eats his medals, and he resigns', { gov: 'dem', sta: 14, all: 14 }, 11, { y: 12 }]]] ],
   },
   2000: {
     KRN: [
@@ -265,7 +265,7 @@ Object.assign(MOREPOWERS, { roads: {
     SAF: [
       ['rai', 'The rainbow', 'dem', 33, ['One song in five languages', { sta: 6, inf: 3 }], [
         ['The truth is spoken aloud', { sta: 14, trust: 8 }, 8], ['Plastic trumpets', { sta: 12, infl: 1.12 }, 7, { y: 10 }], ['Five letters, one club', { like: { BRA: 20, IND: 20, CHN: 15, SOV: 15 }, pts: 3 }, 9, { y: 11 }], ['The largest telescope on Earth listens', { inf: 30, prod: 1.06 }, 12, { y: 16 }], ['Lights that stay on', { oil: 7, ind: 18 }, 14, { y: 24 }]]],
-      ['ubu', 'I am because we are', 'dem com', 11, ['Invite the neighbours', { allSmall: 2, ind: -1 }], [
+      ['ubu', 'I am because we are', 'dem com', 11, ['Invite the neighbors', { allSmall: 2, ind: -1 }], [
         ['A word without translation', { infl: 1.1, sta: 10 }, 7], ['One passport from the cape to the lakes', { ally: ['AGL', 'MZB'], lean: { CNG: 30, EAF: 30 } }, 9], ['Former enemies train peacemakers', { tens: -8, trust: 10 }, 9], ['The African Union gets a capital', { name: ['the Southern Union', 'Southern'], pts: 7, men: 120 }, 13, { y: 14 }]]],
       ['pen', 'The penguin question', 'mon dem', 8, ['Fish for the delegation', { navy: 1, ind: -1 }], [
         ['They occupy a beach near the cape', { sta: 6, inf: 10 }, 6], ['They refuse to leave, and look very formal', { infl: 1.1, sta: 6 }, 7], ['King of the cape', { gov: 'mon', all: 10 }, 8, { lead: 'King|Jabulani Pikkewyn' }], ['A claim to the whole southern ice', { oil: 5, navy: 6, pts: 6 }, 12, { y: 11 }]]] ],
@@ -277,7 +277,7 @@ Object.assign(MOREPOWERS, { roads: {
       ['ido', 'The hologram president', 'dem aut', 10, ['An encore', { infl: 1.02, leak: [1.05, 2] }], [
         ['A singer who does not exist wins by a landslide', { gov: 'dem', sta: 12 }, 7, { lead: 'President|Luna Eight|f' }], ['She is in every room at once', { leak: [.5, 10], infl: 1.15 }, 8], ['She asks for a second body, in orbit', { buildAir: 14, tens: 3 }, 9], ['She retires and becomes a song', { pts: 9, all: 12 }, 12, { y: 11 }]]],
       ['kim', 'The fermented frontier', 'dem com', 9, ['A bigger jar', { men: 12, all: -1 }], [
-        ['It keeps for a hundred years', { shield: 6, men: 80 }, 7], ['Every space station orders some', { ind: 32 }, 9], ['The bacteria are friendly, and organised', { gov: 'com', sta: 8, prod: 1.06 }, 9, { lead: 'Chairwoman|Bae Yu-jin|f' }], ['Mars smells of cabbage', { pts: 9, infl: 1.1 }, 14, { y: 14 }]]] ],
+        ['It keeps for a hundred years', { shield: 6, men: 80 }, 7], ['Every space station orders some', { ind: 32 }, 9], ['The bacteria are friendly, and organized', { gov: 'com', sta: 8, prod: 1.06 }, 9, { lead: 'Chairwoman|Bae Yu-jin|f' }], ['Mars smells of cabbage', { pts: 9, infl: 1.1 }, 14, { y: 14 }]]] ],
     TUR: [
       ['str', 'The silk line', 'dem', 33, ['Discount for night trains', { ind: 2, sta: 2 }], [
         ['From London to Beijing with one change', { ind: 28, like: { GBR: 10, CHN: 10 } }, 9], ['The sea is clean enough to drink, nearly', { sta: 12, infl: 1.08 }, 9], ['Rain is traded like oil used to be', { oil: 6, allSmall: 8 }, 11, { y: 5 }], ['A new canal, this time for water', { ind: 26, pts: 4 }, 14, { y: 10 }], ['The balloons of Cappadocia reach the stratosphere', { pts: 7, sta: 10 }, 14, { y: 16 }]]],
@@ -301,7 +301,7 @@ Object.assign(MOREPOWERS, { roads: {
         ['Somebody suggests it as a joke', { gov: 'aut', sta: -6, tens: 3 }, 7, { lead: 'General|Rex Hargrave' }], ['Ten thousand tax dodgers on the Moon', { ind: 24, all: -6 }, 9], ['They have a better cricket team', { sta: 8, infl: 1.1 }, 8], ['The Moon votes for independence, and for us', { gov: 'dem', pts: 9, all: 14 }, 13, { y: 12 }]]] ],
     WAU: [
       ['lag', 'The largest city on Earth', 'dem', 33, ['A new beat for the traffic lights', { sta: 6, slow: [.98, 2] }], [
-        ['One coin from Dakar to Lagos', { ind: 20, lean: { SAH: 40 } }, 8], ['Films shot in one afternoon, seen by a billion', { infl: 1.2, ind: 12 }, 9], ['A harbour deeper than any other', { navy: 6, ind: 26 }, 11, { y: 4 }], ['The stolen statues fly home first class', { sta: 16, like: { GBR: 15, FRA: 15, GER: 15 } }, 9, { y: 7 }], ['The century is ours', { prod: 1.12, pts: 6 }, 14, { y: 15 }]]],
+        ['One coin from Dakar to Lagos', { ind: 20, lean: { SAH: 40 } }, 8], ['Films shot in one afternoon, seen by a billion', { infl: 1.2, ind: 12 }, 9], ['A harbor deeper than any other', { navy: 6, ind: 26 }, 11, { y: 4 }], ['The stolen statues fly home first class', { sta: 16, like: { GBR: 15, FRA: 15, GER: 15 } }, 9, { y: 7 }], ['The century is ours', { prod: 1.12, pts: 6 }, 14, { y: 15 }]]],
       ['ans', 'The spider network', 'dem com', 11, ['Tell it another story', { leak: [.75, 3], inf: 3 }], [
         ['A clever machine learns the old tales', { inf: 25 }, 7], ['It tricks a bank, for charity', { ind: 26, trust: -4 }, 8], ['Every story now ends well for us', { infl: 1.2, all: 8 }, 9], ['It catches the whole world in one thread', { leak: [.4, 10], pts: 8 }, 12, { y: 10 }]]],
       ['jol', 'The rice war', 'dem mon', 9, ['Taste both', { sta: 6, all: -1 }], [

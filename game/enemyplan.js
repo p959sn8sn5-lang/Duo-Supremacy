@@ -1,8 +1,8 @@
 // Enemy plans: what the spies think a rival wants to attack, shown on the map. Sometimes it is a trick. And broken codes: messages say when and where an attack
 // comes, and the player chooses who is warned. Each warning makes them wonder how you knew. Loads after spies.js, double.js and plan.js. Rules and words only.
-// S.ep = { ck: {key: 1 real, 2 trick} checked plans, s: {country: how much they suspect, 0..1}, g: {region: [better defence, last day]}, m: id of the last march that was read, nx: day of the next message, rs: own dice }
+// S.ep = { ck: {key: 1 real, 2 trick} checked plans, s: {country: how much they suspect, 0..1}, g: {region: [better defense, last day]}, m: id of the last march that was read, nx: day of the next message, rs: own dice }
 'use strict';
-globalThis.EPRULE = { trick: .6, check: 6, wait: 25, warn: [.12, .22], trap: [.3, .45], calm: .2, days: 40 }; // trick: how often a plan is false when the network is at 0. wait: days between two messages. warn, trap: better defence, and how much more they suspect. calm: how much saying nothing helps
+globalThis.EPRULE = { trick: .6, check: 6, wait: 25, warn: [.12, .22], trap: [.3, .45], calm: .2, days: 40 }; // trick: how often a plan is false when the network is at 0. wait: days between two messages. warn, trap: better defense, and how much more they suspect. calm: how much saying nothing helps
 G.ep = (() => {
 const { RM, N, clamp, rn, isP, adj, atWar, alive, regs, ground, units, access, the, The } = G, K = EPRULE, P = G.sp, B = G.bp, S = () => G.S, me = () => G.S.me, own = id => S().r[id].c;
 const X = () => S().ep ||= { ck: {}, s: {}, g: {}, m: S().uid || 0, nx: 0, rs: (S().seed0 || S().seed || 1) ^ 0x1e35a7 };

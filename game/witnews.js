@@ -11,7 +11,7 @@
   [/ sank \d+ .+ units? on the way to /, ['+ They had been told that they’d love the sea.', '+ Next time, a bridge.'], .25],
   [/was sunk on the way\.$/, ['+ It’s the thought that counts. The thought is at the bottom now.'], .5],
   [/An enemy ship struck its flag/, ['+ Free ship! Minor bullet holes, one previous owner.']],
-  [/is blockading your ports/, ['+ Your fishermen are taking it personally.', '+ The harbour master has taken up painting.']],
+  [/is blockading your ports/, ['+ Your fishermen are taking it personally.', '+ The harbor master has taken up painting.']],
   [/^The trade lane to .+ is closed/, ['+ Merchants are learning new words.'], .6],
   // ---------- planes and missiles ----------
   [/ sends bombers against /, ['+ Nobody asked for a delivery.', '+ The air-raid sirens finally get some exercise.'], .15],
@@ -41,7 +41,7 @@
   // ---------- war and peace ----------
   [/^(.+) broke its word and declared war on (.+)\.$/, ['+ The treaty is now a very handsome bookmark.', '+ Their signature has been moved to the fiction shelf.']],
   [/^(.+) declared war on (.+)\.$/, ['+ It seems that they’d run out of other ideas.', '+ Both sides expect to be home by winter. Nobody has said which winter.', '+ The people who print maps have been told not to go home.', '+ Peace had a good run.', '+ Somebody has been waiting years to say that out loud.']],
-  [/ honours its alliance and joins /, ['+ Somebody actually read the contract.', '+ Loyalty! Quick, take a photo.']],
+  [/ honou?rs its alliance and joins /, ['+ Somebody actually read the contract.', '+ Loyalty! Quick, take a photo.']],
   [/^(.+) surrenders to (.+)\.$/, ['+ The flag comes down. The tax forms stay the same.', '+ It was a country. Now it’s a region with a grudge.']],
   [/^(.+) annexed (.+)\.$/, ['+ Like a merger, with more soldiers.', '+ The globe factory has sent a bill.']],
   [/^(.+) and (.+) made peace\.$|signed a treaty: peace\.$/, ['+ Give it time.', '+ Nobody won, and both sides have printed posters.', '+ They shook hands for so long that it became a bit of a contest.']],
@@ -49,14 +49,14 @@
   [/Volunteers from .+ join/, ['+ They volunteered so hard that they arrived with tanks.']],
   [/gets help from .+ in the war/, ['+ With no strings attached. The strings will be sent separately.'], .6],
   [/^The help from|sends? you a loan and a friendly letter/, ['+ The letter is friendly. The repayment schedule is less so.']],
-  [/^(.+) backs the .+ government in /, ['+ Purely out of idealism. And for the harbour.'], .6],
+  [/^(.+) backs the .+ government in /, ['+ Purely out of idealism. And for the harbor.'], .6],
   [/People have begun to call you (.+)\.$/, ['+ It’s catchy. You may not like how catchy.', '+ It’s already on a mug.']],
   // ---------- your own house ----------
   [/^Your scientists finished (“.+”)\. You are the first in the world/, ['+ Quick, act as if you understood it.', '+ The other scientists are clapping. Very slowly.', '+ Patent it before somebody reads this.', '+ They’d like a raise, or at least a window.']],
   [/^Your scientists finished (“.+”)/, ['+ They’ve only set fire to one building, and it was theirs.', '+ It works on paper. It now also works on people who stand too close.', '+ Everyone else already has it. Act surprised.', '+ They tried to explain it. You nodded in the right places.']],
   [/Other countries paid you .+ for your inventions/, ['+ They’re paying for the privilege of catching up with you.']],
   [/mastered more of its doctrine/, ['+ The doctrine now has an appendix. The appendix has a doctrine.']],
-  [/ finished, level (\d+)/, ['+ The inspector liked it. The inspector likes lunch.', '+ On time and on budget, if you change what those words mean.', '+ It’s bigger. It’s the same, but it’s bigger.', '+ It now has a canteen.', '+ The neighbours have lost their view, and gained a lot of opinions.'], .3],
+  [/ finished, level (\d+)/, ['+ The inspector liked it. The inspector likes lunch.', '+ On time and on budget, if you change what those words mean.', '+ It’s bigger. It’s the same, but it’s bigger.', '+ It now has a canteen.', '+ The neighbors have lost their view, and gained a lot of opinions.'], .3],
   [/^(.+) in (.+) finished\.$/, ['+ Please pretend not to see the crack.', '+ The ribbon was cut on the third attempt.', '+ There were four screws left over. Nobody is talking about it.', '+ The builders have left. So has the good ladder.', '+ It already has a pigeon.', '+ The plans were upside down for a month. It shows, but only a little.', '+ Somebody has parked in front of it.', '+ The speeches took longer than the foundations.', '+ One worker insists that it leans. Nobody asks that worker any more.'], .4],
   [/ is ready in the /, ['+ A bottle was broken on it. Then, sadly, a second one, for lunch.', '+ It floats! Applause from the engineers, who weren’t sure.', '+ The band played. It was mostly in tune.'], .35],
   [/A delivery from home is ready/, ['+ It’s a surprise. It’s socks.'], .5],
@@ -77,9 +77,9 @@
   [/ wins again in /, ['+ Nobody could find another candidate who wanted the office furniture.', '+ The voters went with the devil they know.'], .5],
   [/A new parliament meets/, ['+ They’ve already agreed on lunch.', '+ The seats are new. The arguments are heirlooms.']],
   [/[Yy]ou didn’t keep your word/, ['+ Somebody has embroidered it on a cushion.']],
-  // ---------- spies and neighbours ----------
+  // ---------- spies and neighbors ----------
   [/could not do it: “(.+)” in (.+) failed\. Nobody noticed/, ['+ Being so bad at it that nobody notices is a kind of talent.', '+ The plan had one flaw, and it was all of it.', '+ The disguise was apparently “a tree”. Indoors.', '+ The report uses the word “almost” eleven times.'], .6],
-  [/The safe in .+ is open/, ['+ The combination was 1, 2, 3.', '+ The safe also had a sandwich in it. It’s being analysed.'], .4],
+  [/The safe in .+ is open/, ['+ The combination was 1, 2, 3.', '+ The safe also had a sandwich in it. It’s being analyzed.'], .4],
   [/^(.+) is home\. (.+) took/, ['+ With a tan, which raises questions.']],
   [/The spy said yes, and was gone/, ['+ Trust is a beautiful thing. It was gone by morning, with the silverware.']],
   [/^“(.+)” now works for you/, ['+ Somebody who betrays their friends is now your friend. Sleep well.']],

@@ -17,8 +17,10 @@ const tools = () => {
     if (c.n !== undefined && a.length > c.n) a.length = c.n; if (c.d) for (const k of c.d) delete a[k]; if (c.m) for (const k in c.m) put(a[k], c.m[k]); if (c.s) for (const k in c.s) a[k] = c.s[k]; if (c.n !== undefined) a.length = c.n; if (c.o) { const v = {}; for (const k of c.o) v[k] = a[k]; for (const k of c.o) delete a[k]; for (const k of c.o) a[k] = v[k]; } return a; };
   // A copy in which nothing is shared: two lists may hold the same thing in the worker, and a change meant for one must not reach the other.
   const solo = x => { if (!plain(x)) return x; if (Array.isArray(x)) { const o = new Array(x.length); for (let i = 0; i < x.length; i++) if (i in x) o[i] = solo(x[i]); return o; } const o = {}; for (const k in x) o[k] = solo(x[k]); return o; };
+  // Kept with the campaign by screen files alone: wrecks on the map, chosen faces, reports from the front. No rule reads them, so a change there doesn't make the days worked out ahead wrong.
+  const PAGE = ['mo', 'pf', 'wrep'];
   // A short number for the whole state, to see whether both sides have the same world. The time played (tp) and the clock of the last visit (cu.t) run on by themselves and don't count.
-  const sum = S => { const had = 'tp' in S, t = S.tp, u = S.cu && 't' in S.cu ? S.cu : null, v = u && u.t; if (had) S.tp = 0; if (u) u.t = 0; let j; try { j = JSON.stringify(S); } finally { if (had) S.tp = t; if (u) u.t = v; } let a = 5381, b = 52711; for (let i = 0; i < j.length; i++) { const c = j.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return j.length + '.' + a + '.' + b; };
+  const sum = S => { const o = { ...S }; for (const k of PAGE) delete o[k]; if ('tp' in o) o.tp = 0; if (o.cu && 't' in o.cu) o.cu = { ...o.cu, t: 0 }; const j = JSON.stringify(o); let a = 5381, b = 52711; for (let i = 0; i < j.length; i++) { const c = j.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return j.length + '.' + a + '.' + b; };
   return { diff, put, solo, sum };
 };
 // Things the rules keep outside the save and that both halves must have alike: how rich each region can get (ages of old), and the special units of a power that rose later.

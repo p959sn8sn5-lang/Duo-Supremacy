@@ -1,6 +1,6 @@
 // The decision tree, part 2: a branch of its own for every great power. Same form as treetext.js, with "@year" behind the parents: not before that calendar year.
 /* A step without a year has that of its latest parent. A game that begins long after a step's year leaves it out (see tree.js).
-   An id the game doesn't know is skipped. A country without a branch here gets TREES.own.any, filled with its own name and neighbours.
+   An id the game doesn't know is skipped. A country without a branch here gets TREES.own.any, filled with its own name and neighbors.
    Old nations keep their branch from 336 BC into the far future, so the years are spread over the ages. */
 'use strict';
 Object.assign(TREES, { own: {
@@ -14,14 +14,14 @@ f 1.3 b | The hidden valley factory | unit:.9/10 b:fort=1
 g 2.4 c | Host the awkward meetings | pts:2 trust:6
 h 3.5 d | A hedgehog, not a lion | shield:3 b:wall=1/fort=1
 i 1 e/f/g | Borrow a giant’s shoulders | like2:24 gold:10
-j 2.8 g/h | Neighbours start to ask for advice | allSmall:10
+j 2.8 g/h | Neighbors start to ask for advice | allSmall:10
 k 2 i/j | Room to grow | claim:1 men:60 | l
 l 3.2 i/j | Large enough already | sta:12 pts:2 | k
 m 2.5 k/l | The country everybody underestimated | prod:1.05 pts:4`,
 // ================================================================ the ten of 336 BC
 RMA: `
 a 2 - | Seven hills, one wall | dfn:1.05/12 b:wall=1
-b .5 a | The plough and the short sword | tr:3/0/0/0 men:40 | c
+b .5 a | The plow and the short sword | tr:3/0/0/0 men:40 | c
 c 1.8 a | Citizens, whether they like it or not | infl:1.06 loyal:8 | b
 d 3.5 a | Copy the stranded galley | navy:4
 e .5 b | Three lines, one gap | atk:1.08/12
@@ -76,9 +76,9 @@ ATN: `
 a 2 - | Owls on the silver | gold:10
 b .5 a | Row, citizens | navy:3.5 | c
 c 1.9 a | Hire a few Scythians | tr:1/0/0/2 sta:4 | b
-d 3.4 a | Sit in the theatre, for free | cul:14 sta:3
+d 3.4 a | Sit in the theater, for free | cul:14 sta:3
 e .5 b | The league meets on a small island | loyal:10 allSmall:6
-f 1.9 c | Long walls to the harbour | b:wall=2/port=1
+f 1.9 c | Long walls to the harbor | b:wall=2/port=1
 g 3.4 d | A question on every corner | res:1.07
 h .5 e | The treasury moves to our hill | gold:16 loyal:-4 | i
 i 1.7 e/f | The treasury stays on the island | trust:8 all:3 | h
@@ -87,7 +87,7 @@ k 1.1 h/i @-150 | Rome sends its sons to school here | infl:1.08 like2:16
 l 2.8 j @350 | Books hidden in jars | cul:12 leak:.7/10
 m 1.1 k @1100 | Ships for hire, songs for free | navy:3 ind:4
 n 2.8 l @1600 | The ruins get visitors | gold:12 cul:8
-o 2 m/n @1896 | A race of forty-two kilometres | all:7 cul:10
+o 2 m/n @1896 | A race of forty-two kilometers | all:7 cul:10
 p 2 o @1950 | The merchant fleet of the world | prod:1.05 navy:5
 q 2 p @2045 | Vote with your thoughts | infl:1.1 pts:5`,
 SPT: `
@@ -399,7 +399,7 @@ h 3 f @1605 | A knight attacks the windmills | cul:22
 i 2.1 g/h @1750 | Count the olive trees | ind:6
 j 2.1 i @1808 | The little war | dfn:1.1/12 tr:3/0/0/0
 k 2.1 j @1975 | The long night is over | spread:1.4/8 sta:8 cul:6
-l 2.1 k @1992 | Two hundred kilometres of beach towels | gold:18 b:rail=2
+l 2.1 k @1992 | Two hundred kilometers of beach towels | gold:18 b:rail=2
 m 2.1 l @2045 | Ships named after the first three | pts:7`,
 RUS: `
 a 2 - | Fur, as far as it goes | gold:12 claim:1
@@ -412,13 +412,13 @@ g 1.3 e @1765 | The empress buys a library | cul:14 res:1.03
 h 3 f @1812 | Let them have the city | dfn:1.1/12
 i 2.1 g/h @1861 | The serfs may leave | men:110 ind:3
 j 2.1 i @1869 | A very long novel | cul:20
-k 2.1 j @1891 | Nine thousand kilometres of track | b:rail=5
+k 2.1 j @1891 | Nine thousand kilometers of track | b:rail=5
 l 2.1 k @1957 | It goes beep | pts:5 res:1.04
 m 2.1 l @2045 | The taiga heals the sky | oil:6 all:5`,
 YMT: `
 a 2 - | A sword folded a thousand times | atk:1.06/12 cul:4
-b .7 a | Close the harbours | sta:11 wall:.5/12 | c
-c 2.2 a | One harbour stays open | gold:8 res:1.04 | b
+b .7 a | Close the harbors | sta:11 wall:.5/12 | c
+c 2.2 a | One harbor stays open | gold:8 res:1.04 | b
 d 3.6 a | The great wave | cul:16
 e 1.3 b/c @1700 | Forty-seven men wait for snow | sta:8 atk:1.04/12
 f 3 c/d @1720 | Rice futures | gold:14
@@ -529,7 +529,7 @@ e 1.4 b/c @1683 | They left their coffee behind | sta:7 gold:8
 f 3 c/d @1740 | The empress has sixteen children | like2:16 all:5
 g .9 e @1780 | A child plays for the court | cul:22
 h 2.6 e/f @1815 | The congress dances | pts:4 tens:-8
-i 1.8 g/h @1867 | Two crowns, one moustache | sta:8 ind:3
+i 1.8 g/h @1867 | Two crowns, one mustache | sta:8 ind:3
 j 1.8 i @1900 | Everybody lies on the couch | res:1.06 cul:6
 k 1.8 j @1955 | Neutral, with cake | trust:8 wall:.6/12
 l 1.8 k @2040 | The Danube federation | infl:1.07 pts:5`,
@@ -613,7 +613,7 @@ f 1.9 c/b @1938 | A people’s car, actually for the people | ind:7
 g 3.4 d @1942 | The thing flies without a pilot | res:1.05 b:silo=1
 h 1.2 e/f @1948 | Hands that clear the rubble | ind:7 sta:5
 i 2.8 f/g @1949 | Raisins fall from the sky | like2:24 cul:5
-j .6 h @1955 | Soldiers in plain grey | tr:3/2/1/1 dfn:1.04/10 | k
+j .6 h @1955 | Soldiers in plain gray | tr:3/2/1/1 dfn:1.04/10 | k
 k 2 h/i @1955 | No soldiers at all | trust:10 all:5 | j
 l 3.4 i @1954 | A wonder in the rain | sta:12 cul:5
 m 1.3 j/k @1970 | The chancellor kneels | trust:10 pts:4
@@ -745,8 +745,8 @@ f 2 c @1966 | The green revolution | men:110 ind:3
 g 3.5 d @1955 | The conference of the unaligned | allSmall:12
 h 1.3 e/f @1975 | A rocket on a bicycle | res:1.05 pts:3
 i 2.8 f/g @1975 | Three hours, nine songs, one fight | cul:20
-j .8 h @1991 | Tear up the licences | prod:1.08 sta:-3 | k
-k 2.2 h/i @1991 | One licence at a time | ind:7 sta:4 | j
+j .8 h @1991 | Tear up the licenses | prod:1.08 sta:-3 | k
+k 2.2 h/i @1991 | One license at a time | ind:7 sta:4 | j
 l 3.3 i @1998 | The desert shakes | shield:3 tens:4
 m 1.5 j/k @2010 | A billion fingerprints | gold:14 ind:4
 n 2.1 m @2023 | The south pole of the Moon | pts:6
@@ -832,7 +832,7 @@ c 2 a | A promise to the islands | loyal:10 pts:3 | b
 d 3.5 a | The water line | dfn:1.1/10
 e 1.3 b/c @1948 | A new lake, then a new province | men:40 ind:5
 f 3 c/d @1953 | Never again that wave | b:coast=3
-g 1.3 e @1965 | The largest harbour on Earth | b:port=3
+g 1.3 e @1965 | The largest harbor on Earth | b:port=3
 h 3 f @1974 | Total football | cul:12 sta:5
 i 2.1 g/h @1988 | One company, one light, one chip | res:1.08
 j 2.1 i @2002 | The world’s judges live here | pts:4 trust:6

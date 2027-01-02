@@ -1,4 +1,4 @@
-// Paints a battle in the style of its age: mosaic, page of a manuscript, oil painting, engraving, old photograph, colour photograph, hologram. Needs models.js. Rules and records: warbook.js.
+// Paints a battle in the style of its age: mosaic, page of a manuscript, oil painting, engraving, old photograph, color photograph, hologram. Needs models.js. Rules and records: warbook.js.
 /* PAINT.of(record) gives a promise of a canvas. First the scene is put together from the game's own units (who won, who lost, where, how many), then it goes through the style. The same record always gives the same picture. */
 'use strict';
 globalThis.PAINT = (() => {
@@ -7,7 +7,7 @@ let seed = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647,
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 
 // ---------- which style ----------
-const STYLES = { mosaic: ['A floor mosaic', 'Small stones, set in a villa by somebody who was not there.'], page: ['A page from a chronicle', 'Ink, paint and real gold. The monk has never seen a battle, and it shows.'], oil: ['An oil painting', 'The general asked for more light on his face.'], print: ['An engraving', 'Sold on street corners within the month, for a penny.'], old: ['A photograph', 'The photographer waited for the smoke to clear, then gave up waiting.'], film: ['A colour photograph', 'It ran on every front page the next morning.'], holo: ['A hologram', 'Walk around it if you like. Most people only do so once.'] };
+const STYLES = { mosaic: ['A floor mosaic', 'Small stones, set in a villa by somebody who was not there.'], page: ['A page from a chronicle', 'Ink, paint and real gold. The monk has never seen a battle, and it shows.'], oil: ['An oil painting', 'The general asked for more light on his face.'], print: ['An engraving', 'Sold on street corners within the month, for a penny.'], old: ['A photograph', 'The photographer waited for the smoke to clear, then gave up waiting.'], film: ['A color photograph', 'It ran on every front page the next morning.'], holo: ['A hologram', 'Walk around it if you like. Most people only do so once.'] };
 const styleOf = y => y < 500 ? 'mosaic' : y < 1450 ? 'page' : y < 1800 ? 'oil' : y < 1865 ? 'print' : y < 1958 ? 'old' : y < 2035 ? 'film' : 'holo', yearOf = p => G.cy(p.d), style = p => styleOf(yearOf(p));
 
 // ---------- the units ---------- as they looked then, whatever the age is now
@@ -74,7 +74,7 @@ const SERIF = "'Iowan Old Style',Palatino,Georgia,'Times New Roman',serif", HAND
 const grain = (d, v) => { for (let i = 0; i < d.length; i += 4) { const g = (rnd() + rnd() - 1) * v; d[i] += g; d[i + 1] += g; d[i + 2] += g; } };
 
 const DO = {
-  // Stones of about nine pixels. Each takes the colour under it and turns along the nearest outline.
+  // Stones of about nine pixels. Each takes the color under it and turns along the nearest outline.
   mosaic: async (s, T) => { const o = mk(FW, FH), c = ctx(o), x0 = (FW - W) / 2, y0 = 60; c.fillStyle = '#6f6554'; c.fillRect(0, 0, FW, FH); const full = mk(FW, FH), f = ctx(full); f.fillStyle = '#e6d8b8'; f.fillRect(0, 0, FW, FH); f.drawImage(s, x0, y0);
     f.fillStyle = '#e6d8b8'; f.fillRect(0, y0 + H, FW, FH); f.fillStyle = '#7a2f22'; for (const [x, y, w, h] of [[16, 14, FW - 32, 6], [16, FH - 20, FW - 32, 6], [16, 14, 6, FH - 28], [FW - 22, 14, 6, FH - 28], [x0 - 8, y0 - 8, W + 16, 8], [x0 - 8, y0 + H, W + 16, 8], [x0 - 8, y0 - 8, 8, H + 16], [x0 + W, y0 - 8, 8, H + 16]]) f.fillRect(x, y, w, h);
     // running waves around the edge

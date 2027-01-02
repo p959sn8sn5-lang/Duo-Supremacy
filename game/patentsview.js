@@ -26,6 +26,6 @@ const screens = u => { U = u; const { V, A, go, render, say, save } = u, done = 
 if (globalThis.FEATS) Object.assign(FEATS, { pt_five: { g: 'tech', t: 'Patent office', d: 'Own ten inventions at the same time.', ok: () => !!S().pt && P.of(me()).length >= 10 }, sg_gone: { g: 'pol', t: 'Nothing under the counter', d: 'Bring a large black market down to almost nothing.', ok: () => { const x = S().smg; if (!x) return false; const b = Q.size(me()); if (b > .07) x.big = me(); return x.big == me() && b < .015; } } });
 (globalThis.ECCARDS ||= []).push(black);
 (globalThis.DESKPAGES ||= []).push({ t: 'Patents', a: 'patents', i: 'book', on: () => true, ks: ['patents'] });
-(G.pages ||= []).push({ g: 'Nation', t: 'Patents', a: 'patents', w: 'invention licence license copy steal sell share guard research', on: () => true }, { g: 'Nation', t: 'Smugglers', a: 'econ', w: 'black market crime ban tax contraband', on: () => true });
+(G.pages ||= []).push({ g: 'Nation', t: 'Patents', a: 'patents', w: 'invention license license copy steal sell share guard research', on: () => true }, { g: 'Nation', t: 'Smugglers', a: 'econ', w: 'black market crime ban tax contraband', on: () => true });
 return { screens, page, black };
 })();

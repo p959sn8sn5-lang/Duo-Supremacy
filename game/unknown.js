@@ -1,4 +1,4 @@
-// Unknown lands: in a game that starts in 336 BC the player sees only the lands and peoples their country has heard of. Neighbours, treaties, wars, traders,
+// Unknown lands: in a game that starts in 336 BC the player sees only the lands and peoples their country has heard of. Neighbors, treaties, wars, traders,
 // captains and explorers open the rest. It changes only what the player is shown: the computer, prices and all counting stay as they were.
 /* Load after civil.js, spies.js and old.js, and before mail.js (it takes news out of S.q before mail.js collects it). Screens and the dark map: unknownview.js.
    Saved in S.kn: m the player it belongs to, r known regions, c known countries, ex explorers on the road [{ to, p: path, d0, d1 }], n explorers sent, all 1 when everything is known.

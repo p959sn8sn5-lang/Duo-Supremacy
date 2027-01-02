@@ -19,11 +19,13 @@ const want = o => { if (o.kid) return !HERE.includes('k') ? [] : [['k', `k_${o.y
   const e = eraOf(o.year), old = /[amr]/.test(e), k = kindOf(o, old), ks = { n: old ? ['g'] : ['n', 'h'], q: ['q', 'f'], u: ['u', 'c'], k: ['k', 'c'] }[k] || [k], L = [];
   if (old) { const fam = o.fam && /^(lat|hel|pun|prs|egy|skt|han|celt|nord|step|nil|yam|isl|mes|nam|sah)$/.test(o.fam) ? o.fam : OLDFAM[o.look][o.s % OLDFAM[o.look].length]; for (const s of e == 'a' ? ['a'] : e == 'm' ? ['m', 'a'] : ['r', 'm', 'a']) for (const q of ks) L.push([s, `${s}_${fam}_${q}`]); }
   else for (const s of e == '3' && !HERE.includes('3') ? ['2'] : [e]) for (const q of ks) L.push([s, `${s}_${o.look}_${q}`]); return L.filter(x => HERE.includes(x[0])); };
+// The faces shown while you choose a country. The new campaign starts with the same ones.
+const SHOWN = {}, choosing = () => { const e = document.getElementById('start'); return !!e && !e.hidden; };
 // null: no picture for this person, undefined: on its way
-const find = o => { if (o.hat) { if (!HERE.includes('h')) return null; const g = have('h'), id = `h_${o.look}_${o.f ? 'f' : 'm'}${o.hat}`; return g ? g[id] ? id + '>' : null : undefined; } const S = globalThis.G && G.S, key = o.s + '|' + (o.kid ? 'k' + (o.age < 8) : kindOf(o, o.year < 1800)), P = S && S.n ? S.pf ||= {} : null, was = P && P[key];
+const find = o => { if (o.hat) { if (!HERE.includes('h')) return null; const g = have('h'), id = `h_${o.look}_${o.f ? 'f' : 'm'}${o.hat}`; return g ? g[id] ? id + '>' : null : undefined; } const S = globalThis.G && G.S, key = o.s + '|' + (o.kid ? 'k' + (o.age < 8) : kindOf(o, o.year < 1800)), P = choosing() ? SHOWN : S && S.n ? S.pf ||= {} : SHOWN, was = P && P[key];
   if (was && HERE.includes(was[0])) { const g = have(was[0]); if (!g) return; if (g[was.slice(0, -1)]) return was; }
   let A; for (const [s, n] of want(o)) { if (!have(s)) return; A = list(s)[n]; if (A) break; } if (!A) return null;
-  const C = A.flatMap(id => [id + '<', id + '>']), h = hash(key); if (!P || o.kid) return C[h % C.length];
+  const C = A.flatMap(id => [id + '<', id + '>']), h = hash(key); if (o.kid) return C[h % C.length]; if (P != SHOWN && SHOWN[key] && C.includes(SHOWN[key])) return P[key] = SHOWN[key];
   // the face used least and longest ago, a mirrored copy of a used face counts as half used
   const all = Object.values(P).slice(-240), n = {}; all.forEach((v, i) => { const id = v.slice(0, -1); n[v] = (n[v] || 0) + 2 + i / 300; n[id] = (n[id] || 0) + 1; });
   let b = null, bv = 1e9; C.forEach((v, i) => { const c = (n[v] || 0) + (n[v.slice(0, -1)] || 0) + ((i * 7919 + h) % 997) / 9970; if (c < bv) { bv = c; b = v; } });

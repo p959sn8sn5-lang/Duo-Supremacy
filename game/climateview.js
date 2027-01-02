@@ -1,4 +1,4 @@
-// The climate on screen: one page (Politics, Climate, and World while the sea is in), a line on region pages, the map colours, and the sea that creeps over low coasts. Rules: climate.js.
+// The climate on screen: one page (Politics, Climate, and World while the sea is in), a line on region pages, the map colors, and the sea that creeps over low coasts. Rules: climate.js.
 'use strict';
 globalThis.CL = (() => {
 const C = G.cl, K = CLIMATE, S = () => G.S, me = () => G.S.me, { the, The, nm, rn } = G, pc = v => Math.round(v * 100) + '%', p1 = v => (Math.round(Math.abs(v) * 1000) / 10) + '%', deg = v => (Math.round(v * 10) / 10).toFixed(1) + '°', cm = v => v < 1 ? `${Math.round(v * 100)} cm` : `${v.toFixed(1)} m`; let U = null;

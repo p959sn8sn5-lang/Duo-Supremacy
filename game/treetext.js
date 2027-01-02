@@ -51,13 +51,13 @@ d 3.5 a | A fire on the cape | b:port=1 ind:2
 e .7 b | A bronze nose below the water | navy:3.5
 f 2 c | Wine goes out, tin comes in | ind:3 gold:6
 g 3.5 d | The stars have names | cul:6 res:1.03
-h 1.3 e/f | A wall across the harbour | b:coast=2
+h 1.3 e/f | A wall across the harbor | b:coast=2
 i 2.8 f/g | The wind that turns twice a year | allSmall:5 ind:3`,
 wld1: `
 a 2 - | A gift comes before a question | all:4
 b .6 a | Sons brought up at a foreign court | like2:26 trust:3
-c 2 a | Every neighbour is a cousin | allSmall:7 | d
-d 3.3 a | Every neighbour is late with his tribute | claim:1 gold:6 | c
+c 2 a | Every neighbor is a cousin | allSmall:7 | d
+d 3.3 a | Every neighbor is late with his tribute | claim:1 gold:6 | c
 e 0 b | A treaty sworn on two altars | trust:9
 f 1.2 b | The merchant who listens | agent:1 leak:.7/6
 g 2 c | Friends who pay no taxes | loyal:10 allSmall:4
@@ -73,14 +73,14 @@ e .3 b | The council of bakers | ind:4 sta:4
 f 1.3 b | City air makes you free | men:60 infl:1.03
 g 2.5 c | The lord eats with his people | sta:10
 h 3.7 d | A dispute with seven hundred students | res:1.06 cul:6
-i 1.3 e/f/g | Three ways to plough | men:50 ind:3
+i 1.3 e/f/g | Three ways to plow | men:50 ind:3
 j 3 g/h | A cathedral takes two hundred years | cul:20 sta:8 pts:1`,
 ind2: `
 a 2 - | A mill on every stream | ind:4
 b .7 a | The masters close their books | ind:4 sta:4 | c
 c 2 a | The fair is open to all | ind:3 all:3 infl:1.03 | b
 d 3.4 a | A bridge with shops on it | b:rail=1 gold:6
-e .3 b | A masterpiece, or no licence | prod:1.04
+e .3 b | A masterpiece, or no license | prod:1.04
 f 1.7 c | Silk, pepper and gossip | ind:4 agent:1
 g 3.4 d | Salt is worth a war | gold:10 claim:1 | h
 h 4.3 d | Salt without a tax | sta:10 ind:2 | g
@@ -103,7 +103,7 @@ b .7 a | The dragon on the bow | navy:3 atk:1.03/10 | c
 c 2.2 a | A cog full of herring | ind:5 | b
 d 3.7 a | A needle that knows the north | res:1.03 navy:1
 e .7 b | A beach at dawn | navy:2 claim:1
-f 2.2 c | The league of harbours | ind:4 allSmall:4
+f 2.2 c | The league of harbors | ind:4 allSmall:4
 g 3.7 d | A map with the edges filled in | cul:6 infl:1.05
 h 1.5 e/f | Castles on both ends of a ship | navy:4
 i 3 f/g | A rudder behind, not beside | navy:2.5 b:port=1`,
@@ -128,7 +128,7 @@ e .2 b | A coffee house full of opinions | cul:10 infl:1.04
 f 1.2 b | Everyone may pray as they like | all:5 sta:6 calm:1
 g 2.2 c | The king is the sun | sta:10 cul:8
 h 3.5 d | A small scratch against the pox | men:90 sta:3
-i 1.2 e/f/g | A theatre with cheap seats | cul:12 sta:5
+i 1.2 e/f/g | A theater with cheap seats | cul:12 sta:5
 j 3 g/h+d | The society of curious people | res:1.07 lab:.3`,
 ind3: `
 a 2 - | Shares in a ship | gold:10 ind:2
@@ -162,7 +162,7 @@ e .7 b | The line of battle | navy:4 atk:1.03/8
 f 2.2 c | The pirate becomes a governor | navy:3 sta:4
 g 3.7 d | A clock that works at sea | res:1.05 navy:1
 h 1.4 e/f | Lemons | navy:3 men:20
-i 2.9 f/g | A harbour on the other side | b:port=2 allSmall:5
+i 2.9 f/g | A harbor on the other side | b:port=2 allSmall:5
 j 2.2 h+i | Nobody sails without our leave | navy:5 infl:1.05`,
 wld3: `
 a 2 - | An embassy that stays | infl:1.05 agent:1
@@ -239,12 +239,12 @@ a 2 - | The voice by the fireside | sta:8 infl:1.04
 b .6 a | Work for idle hands | ind:5 sta:5 | c
 c 2 a | Tighten every belt | gold:14 unit:.95/5 sta:-4 | b
 d 3.5 a | Bread, butter and ration books | sta:6 men:30
-e .2 b | Theatres built by the unemployed | cul:12 sta:4
+e .2 b | Theaters built by the unemployed | cul:12 sta:4
 f 1.2 b | A holiday, paid | sta:10
 g 2.2 c | War bonds at school | gold:14 ind:2
 h 3.5 d | Women run the assembly line | ind:6 men:40
 i 1.2 e/f/g | The cellar becomes a shelter | dfn:1.05/8 b:aa=1
-j 2.8 g/h | Mould that saves lives | men:120 res:1.03
+j 2.8 g/h | Mold that saves lives | men:120 res:1.03
 k 2 i+j | Nobody is left behind | sta:14 pts:2`,
 ind5: `
 a 2 - | The five-year blueprint | ind:5
@@ -386,7 +386,7 @@ arm7: `
 a 2 - | No more drafted boys | unit:.93/10 atk:1.03/12 men:-30
 b .5 a | The bomb that looks out of the window | atk:1.09/10 | c
 c 1.8 a | Cheap, simple and very many | tr:5/3/2/0 | b
-d 3.5 a | Armour that explodes outwards | dfn:1.07/12 tr:0/2/0/0
+d 3.5 a | Armor that explodes outwards | dfn:1.07/12 tr:0/2/0/0
 e .5 b | A hundred hours | atk:1.08/8 tr:0/2/0/2
 f 1.8 c | Every cousin has a rifle | dfn:1.09/12 men:60
 g 3.5 d | Blue helmets | pts:4 trust:6 | h
@@ -449,7 +449,7 @@ b .5 a | A swarm in a suitcase | atk:1.09/10 | c
 c 1.8 a | Dig in again | dfn:1.1/12 b:fort=1 | b
 d 3.5 a | The first shot is an e-mail | agent:2
 e .5 b | Ten thousand propellers | tr:0/0/0/5
-f 1.8 c | The gun that shoots forty kilometres | tr:0/0/5/0
+f 1.8 c | The gun that shoots forty kilometers | tr:0/0/5/0
 g 3.1 d | Patch the holes | leak:.4/10 dfn:1.04/10 | h
 h 4.2 d | Know the holes, tell nobody | agent:2 spread:1.3/8 | g
 i 1.1 e/f | Nets, wires and old tricks | dfn:1.07/12
@@ -542,7 +542,7 @@ ppl10: `
 a 2 - | Born in orbit | cul:10 sta:5
 b .6 a | We stay human | sta:12 cul:6 | c
 c 2 a | We become something new | res:1.09 sta:-5 | b
-d 3.5 a | Old age is cancelled | men:120 sta:4
+d 3.5 a | Old age is canceled | men:120 sta:4
 e .6 b | Handwriting is taught again | cul:18 sta:5
 f 2 c | One thought, many heads | res:1.07 leak:.4/12
 g 3.5 d | A festival that lasts a year | sta:14 cul:8
@@ -562,7 +562,7 @@ arm10: `
 a 2 - | The guard in zero gravity | tr:6/2/2/2
 b .7 a | A sword of light | atk:1.12/12 | c
 c 2.2 a | A wall of light | dfn:1.13/12 | b
-d 3.7 a | Thinking armour | unit:.85/12
+d 3.7 a | Thinking armor | unit:.85/12
 e .7 b | One ship, one planet | atk:1.1/10 tr:0/0/0/6
 f 2.2 c | No weapon works here | shield:5
 g 3.7 d | The army grows on trees | tr:8/3/3/0

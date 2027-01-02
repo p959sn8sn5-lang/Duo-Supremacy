@@ -6,13 +6,13 @@
 globalThis.CLIMATE = { // all the numbers to tune
   smoke: 8.1e-6,                                        // degrees a year for one unit of industry without any clean energy
   temp: [[1800, 0], [1936, .2], [1950, .27], [2000, .8], [2040, 1.9], [2100, 3.4]], sea: [[1900, 0], [1936, .05], [2000, .18], [2040, .45], [2100, 1.3]], // where a game that starts or is loaded in that year begins
-  rise: [.0045, .001], heal: .0008,                     // metres a year for each degree, and for each degree squared. heal: share of the warming that fades each year
+  rise: [.0045, .001], heal: .0008,                     // meters a year for each degree, and for each degree squared. heal: share of the warming that fades each year
   wake: [.45, 1960], talk: .6,                          // warming and year at which people notice, and at which summits talk about it
   from: .4, heat: .025, cold: .5, top: .35,             // industry lost to heat: above this warming, how much, how far cold lands gain, the most
-  drown: .5, deep: 1.2, free: .2,                       // most of a low region's industry the sea takes, metres for most of that, metres nobody feels
+  drown: .5, deep: 1.2, free: .2,                       // most of a low region's industry the sea takes, meters for most of that, meters nobody feels
   plan: [0, .005, .012], aim: [.35, .75, 1], speed: [.012, .025, .045], oil: .3, kept: .4, // clean energy: share of GDP, how much of what is possible it reaches, how fast, oil saved at 100%, cost once it is reached
-  wall: [0, .002, .006], build: [.003, .014, .038],     // sea walls: share of GDP, metres a year
-  pay: .01, all: .003, fund: [.045, .035], years: 10, cool: .06, dim: .02, // who pays: one polluter, or everyone. Metres of wall a year everywhere. Shading the sky: degrees a year, industry lost everywhere
+  wall: [0, .002, .006], build: [.003, .014, .038],     // sea walls: share of GDP, meters a year
+  pay: .01, all: .003, fund: [.045, .035], years: 10, cool: .06, dim: .02, // who pays: one polluter, or everyone. Meters of wall a year everywhere. Shading the sky: degrees a year, industry lost everywhere
   ask: 3650 };
 G.cl = (() => {
 const { N, RM, clamp, sum, isP, alive, powers, boss, the, The, rn, regs } = G, S = () => G.S, me = () => G.S.me, K = CLIMATE, POL = G.pol, SM = G.sm;
@@ -22,7 +22,7 @@ const hash = t => { let h = (S().seed0 ?? 7) | 0; for (const c of t) h = Math.im
 // ---------- what a country can do with what it knows ----------
 // Clean share that is possible: water power first, then reactors, sunlight and fusion. Above 100% takes smoke back out of the air.
 const TECHS = [['atom', .2], ['solar', .32], ['fusion', .35], ['anti', .1]], has = (n, t) => isP(n) && !!N(n).te && G.te.has(n, t), cap = n => .1 + sum(TECHS.map(([t, v]) => has(n, t) ? v : 0)), next = n => { const t = TECHS.find(([t]) => !has(n, t)); return t && G.te.T[t[0]]; };
-// t: warming, s: sea level in metres, y: calendar year counted so far, n: powers {g clean share, p clean plan, w wall plan, q smoke made so far, a smoke of a year}, w: height of sea walls by region, mv: regions whose people moved inland,
+// t: warming, s: sea level in meters, y: calendar year counted so far, n: powers {g clean share, p clean plan, w wall plan, q smoke made so far, a smoke of a year}, w: height of sea walls by region, mv: regions whose people moved inland,
 // ru: what summits decided, wx: warming the weather follows, changed once a year, h: [year, warming, sea], k: smoke of everyone in a year, told: what the player has heard.
 const X = () => S().cl ??= make(), make = () => { const y = G.cy(), t = line(K.temp, y), s = line(K.sea, y); return { t, s, y, t0: y, n: {}, w: { NED: .5 }, mv: {}, ru: [], wx: t, h: [[r3(y), r3(t), r3(s)]], k: 0, told: t >= K.wake[0] ? 1 : 0, big: [1.5, 2.5, 4].filter(v => t >= v).length, ask: -9e9, sum: 0, last: {} }; };
 const P = n => X().n[n] ??= { g: r3(cap(n) * (G.cy() >= 2030 ? .5 : .33)), p: 0, w: 0, q: 0, a: 0 };
@@ -31,7 +31,7 @@ const awake = () => !!S().cl && S().cl.told > 0;
 // ---------- where it hurts ----------
 // How low the land lies: 1 is a country behind dykes.
 const LOW = { NED: 1, PAC: 1, BUR: .8, IDC: .6, EGY: .6, NAN: .6, DEN: .5, BEL: .5, SIA: .5, CAN: .5, INW: .45, HAM: .4, TEX: .4, LON: .35, CUB: .35, TOK: .35, PEK: .35, PHI: .35, NIG: .35, MIL: .35, MOZ: .3, OSA: .3, INE: .3, MAL: .3, NYC: .25, VEN: .25, BOM: .25, WAF: .25, LEN: .25, POZ: .25, SIL: .2, TAI: .2, MLT: .2, BRA: .2, ARG: .2, ARA: .2, KOR: .15, BAL: .15, MID: .15, KIE: .15, AUS: .12, CAL: .1, BRE: .1 };
-const low = id => RM[id] ? LOW[id] || 0 : 0, wall = id => X().w[id] || 0, over = id => low(id) ? Math.max(0, X().s - K.free - wall(id)) : 0; // metres of water above the walls
+const low = id => RM[id] ? LOW[id] || 0 : 0, wall = id => X().w[id] || 0, over = id => low(id) ? Math.max(0, X().s - K.free - wall(id)) : 0; // meters of water above the walls
 // 1 near the equator, 0 around Paris and Moscow, below 0 further north. Deserts suffer more.
 const zone = id => { const d = Math.abs(RM[id].y - 1000); return clamp((560 - d) / 320, -.7, 1) + (RM[id].t == 'desert' ? .2 : 0); };
 const heatOf = (id, t = X().t) => { const h = Math.max(0, t - K.from), z = zone(id), v = K.heat * Math.pow(h, 1.5) * z * (z < 0 ? K.cold : 1); return clamp(v, -.12, K.top); }, seaOf = id => { const o = over(id); return o ? low(id) * K.drown * (1 - Math.exp(-o / K.deep)) * (X().mv[id] ? .5 : 1) : 0; };

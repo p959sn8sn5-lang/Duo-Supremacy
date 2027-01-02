@@ -40,7 +40,7 @@ const named = t => { const out = [], ok = (i, w) => !/[\p{L}]/u.test(t[i - 1] ||
 const KIND = {
   betray: [/broke its word and declared war on/, 3, 1], war: [/declared war on/, 3, 1], fall: [/surrenders to/, 3, 1], small: [/has fallen to/, 2, 1], end: [/stands alone as the last great|held most of the world|^Your government fell/, 3, 1],
   peace: [/ made peace/, 3, 1], alone: [/^(.+) abandoned (.+) and did not join/, 2, 1], moon: [/first people on the Moon/, 3, 1], bomb: [/tested a weapon that could end the world/, 3, 1], proj: [/finished its (.+)\.$/, 3, 1],
-  land: [/^Visitors from space landed/, 3, 1], hello: [/^Visitors from space came in peace/, 3, 1], gone: [/^The visitors (are beaten|left)/, 3, 1], rock: [/^A giant rock fell/, 3, 1], saved: [/saved the world from a falling rock|^A giant rock missed/, 3, 1], beast: [/^A monster walked out of the sea/, 3, 1], vanish: [/^One person in fifty vanished/, 3, 1], fever: [/^The grey fever/, 3, 1],
+  land: [/^Visitors from space landed/, 3, 1], hello: [/^Visitors from space came in peace/, 3, 1], gone: [/^The visitors (are beaten|left)/, 3, 1], rock: [/^A giant rock fell/, 3, 1], saved: [/saved the world from a falling rock|^A giant rock missed/, 3, 1], beast: [/^A monster walked out of the sea/, 3, 1], vanish: [/^One person in fifty vanished/, 3, 1], fever: [/^The gr[ae]y fever/, 3, 1],
   cold: [/^A long standoff began/, 3, 1], thaw: [/standoff .*(ends|ended|is over)/, 3, 1], brink: [/holds its breath|nuclear|missiles? /i, 3, 0], free: [/rose up and threw out/, 1, 1], gov: [/ became an? (.+?)(?:,| after|\.)/, 2, 1], vote: [/^Voters in .+ threw out/, 2, 1], shot: [/ (was|is) (shot|killed|assassinated)|assassin/, 3, 1], join: [/agreed to join| joined /, 2, 1],
   leak: [/^Secret treaty/, 2, 1], sea: [/^Battle in the (.+?): /, 2, 1], civil: [/civil war/i, 3, 0], raze: [/ razed /, 3, 0], annex: [/ annexed | restored | its independence/, 2, 0],
 };
@@ -114,7 +114,7 @@ const watch = () => { const h = hb(), m = me(), f = h.f, foes = G.enemies(m), o 
   return G.hb.earn(); };
 const earn = () => { const h = hb(), m = me(); // achievements
   const got = []; if (!S().ch && !S().xc) for (const k in FEATS) if (!store()[k]) { let y = false; try { y = FEATS[k].ok(); } catch {} if (y) { store()[k] = { n: m, d: S().day, ...(G.off ? { y: G.yn() } : {}) }; got.push(k); } } if (got.length) { h.a = store(); (h.got ||= []).push(...got); keep(); G.onFeat && G.onFeat(got); } return got; };
-// Called when a battle ends in the player's favour while defending.
+// Called when a battle ends in the player's favor while defending.
 const held = (id, won1, B) => { if (S() && !won1 && B && B.fought && S().r[id].c == me() && B.an != me()) { const h = hb(); h.n.held = (h.n.held || 0) + 1; } };
 const finish = () => { names(); snap(); watch(); };
 

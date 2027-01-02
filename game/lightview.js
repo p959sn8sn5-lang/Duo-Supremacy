@@ -1,5 +1,5 @@
 // A light map. On a computer without a graphics card of its own, and at the highest speeds when pictures come late, the small moving things
-// (waves, clouds, roads with traffic, harbours, the glow of battles) are left out first, so the map and the days keep an even beat. Armies, battles, arrows, names and weather always stay.
+// (waves, clouds, roads with traffic, harbors, the glow of battles) are left out first, so the map and the days keep an even beat. Armies, battles, arrows, names and weather always stay.
 // Touches no rule and no save. LITE.lv: 0 everything is drawn, 1 no small things, 2 no night either.
 'use strict';
 globalThis.LITE = (() => {

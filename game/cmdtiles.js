@@ -1,0 +1,20 @@
+// One small grid of tiles on Politics instead of fifteen rows: everything about the people at home, and everything abroad. Loads before cmdpol.js, after every cmd file that puts its own row on Politics.
+// Each of those files still makes its row (title, state, color). This file takes the rows out of the page and draws tiles. A row that isn't listed here stays where it is. To add a page: one line in TILE.
+'use strict';
+globalThis.TILE = { // data-a: [part, icon, '' for the picture of the row itself]
+  factions: ['home', 'fist'], house: ['home', ''], homeland: ['home', 'factory'], people: ['home', 'men'], rule: ['home', 'crown'], police: ['home', 'shield'], press: ['home', 'talk'], rebels: ['home', 'sun'], theories: ['home', 'eye'], cartoons: ['home', 'scroll'],
+  sway: ['far', 'globe'], ties: ['far', 'hands'], embassy: ['far', 'ship'], prizes: ['far', 'star'], village: ['far', 'flag'] };
+globalThis.TILES = (() => {
+const ROW = /<div class="card fce">[^]*?<\/button><\/div>|<div class="(?:hne|kye)">[^]*?<\/button><\/div>|<button class="(?:hoe|tne)[^]*?<\/button>|<button class="fold[^"]*" data-a="(?:rule|ties|people)"[^]*?<\/button>/g, plain = t => t.replace(/<[^>]*>/g, '').replace(/\s*›\s*$/, '').trim();
+const cap = t => t && t[0].toUpperCase() + t.slice(1);
+const split = h => { const l = []; for (const row of h.match(ROW) || []) for (const b of row.match(/<button[^]*?<\/button>/g) || []) { const a = (b.match(/data-a="([^"]+)"/) || [])[1]; if (!TILE[a]) continue; const t = plain((b.match(/<b>([^]*?)<\/b>/) || [])[1] || ''), s = b.match(/<(?:small|span) class="((?:sm )?(?:hi|bad|dim|)?)">([^]*?)<\/(?:small|span)>/) || b.match(/<(small)>([^]*?)<\/small>/) || [], m = (s[1] || '').match(/hi|bad/); l.push({ a, g: (b.match(/<svg[^]*?<\/svg>/) || [])[0], t, s: cap(plain(s[2] || '')), m: m ? m[0] : '', c: (b.match(/data-ct="([^"]+)"/) || [])[1] }); } return l; };
+const NAME = { homeland: 'Country at home', theories: 'Conspiracies', cartoons: 'Cartoons', embassy: 'Embassies, bases', village: 'Smallest republic', police: 'Order in the land' };
+const tile = o => `<button class="tli ${o.m}" data-a="${o.a}" ${o.c ? `data-ct="${o.c}"` : ''} aria-label="${o.t}. ${o.s.replace(/"/g, '')}">${TILE[o.a][1] || !o.g ? CMD.art(TILE[o.a][1], 20) : o.g}<b>${NAME[o.a] || o.t}</b>${o.m ? `<small>${o.a == 'cartoons' ? 'A new one' : o.s}</small>` : ''}</button>`, grid = (l, k, t) => { const o = Object.keys(TILE), q = l.filter(x => TILE[x.a][0] == k).sort((a, b) => o.indexOf(a.a) - o.indexOf(b.a)); return q.length ? `<h3>${t}</h3><div class="tlg">${q.map(tile).join('')}</div>` : ''; };
+const draw = h => { const l = split(h); if (l.length < 4) return h; let at = -1; const r = h.replace(ROW, (row, i) => { const a = (row.match(/data-a="([^"]+)"/) || [])[1]; if (!TILE[a]) return row; if (at < 0) { at = i; return '\u0001'; } return ''; }); return r.replace('\u0001', () => `<div class="tlw">${grid(l, 'home', 'At home')}${grid(l, 'far', 'Abroad')}</div>`); };
+(globalThis.SCREENS ||= []).push(({ V }) => { const v0 = V.politics; if (v0) V.politics = a => globalThis.CMD ? draw(v0(a)) : v0(a); });
+const css = document.createElement('style'); if (globalThis.CA) CA.own.add(css); css.textContent = `
+.tlw{column-span:all;margin:4px 0 8px}.tlw h3{margin:8px 0 5px}.tlg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tlg button.tli,.desk.pc #app .tlg button.tli{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 4px!important;text-align:center;min-width:0}.tli b{font:600 15px/1.1 'Barlow Condensed','Arial Narrow',sans-serif}.tli small{font:500 13px/1.15 Barlow,sans-serif;color:var(--mhi);max-width:100%}.tli.bad small{color:var(--bad)}.tlg button.tli.hi{box-shadow:inset 0 0 0 1px var(--mhi),0 0 0 1px #000}.tlg button.tli.bad{box-shadow:inset 0 0 0 1px var(--bad),0 0 0 1px #000}.tli svg{flex:none}
+html:not(.desk) .tlg{grid-template-columns:repeat(3,minmax(0,1fr))}
+`; document.head.append(css);
+return { split, draw };
+})();
