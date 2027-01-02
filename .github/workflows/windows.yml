@@ -12,8 +12,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       # The published game, in the small size for handing out: exactly what is handed out.
-      - run: node tools/pack.js game
-      - run: node windows/build.js web
+      - run: node windows/live.js web
+      - run: node windows/build.js web x 24
       - run: npm install --no-save playwright-core
       - shell: pwsh
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force

@@ -1,6 +1,6 @@
 // Duo Supremacy for Windows: the same packed game as the home screen version, in its own window.
 // The page is shown by WebView2, which is part of Windows 11. Everything needed to play is inside this program, so it works offline.
-// Kept in %LOCALAPPDATA%\DuoSupremacy: game\ (the game's files), browser\ (campaigns), saves\ (a second copy of the campaigns), window.txt.
+// Kept in %LOCALAPPDATA%\DuoSupremacy: game\ (the game's files, packed by Windows), browser\ (campaigns), saves\ (a second copy of the campaigns), window.txt.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -8,6 +8,7 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -71,11 +72,12 @@ static class Files {
     else { Program.Unzip("payload.zip", Dir(m[0])); Version = m[0]; when = long.Parse(m[1]); Program.Write("state.txt", mine); }
     try { foreach (var d in Directory.GetDirectories(Path.Combine(Program.Home, "game"))) if (Path.GetFileName(d) != Version) Directory.Delete(d, true); } catch { }
   }
-  static string Print(byte[] b) { using (var h = SHA256.Create()) return string.Concat(h.ComputeHash(b).Take(6).Select(x => x.ToString("x2"))); }
+  static string Print(byte[] b) => Parts.Print(b, 0, b.Length); static long got;
 
   // Looks at the game's web address. sw.js there names the version and every picture and music file with its fingerprint. Only what changed is downloaded. True = a new version is ready.
   public static async Task<bool> Look() {
-    using (var web = new HttpClient { Timeout = TimeSpan.FromMinutes(5) }) {
+    ServicePointManager.DefaultConnectionLimit = 8; got = 0;
+    using (var web = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip }) { Timeout = TimeSpan.FromMinutes(10) }) using (var raw = new HttpClient { Timeout = TimeSpan.FromMinutes(5) }) {
       web.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
       var r = await web.GetAsync(Site + "sw.js?t=" + DateTime.UtcNow.Ticks); r.EnsureSuccessStatusCode(); var sw = await r.Content.ReadAsStringAsync();
       var v = Regex.Match(sw, "'duo-([0-9a-f]{12})'").Groups[1].Value; var at = (r.Content.Headers.LastModified ?? DateTimeOffset.MinValue).ToUnixTimeSeconds(); if (v == "") throw new Exception("no version in sw.js");
@@ -84,10 +86,28 @@ static class Files {
       if (v == Version) { foreach (var s in songs) if (!File.Exists(Local(Folder, s.Key))) Put(Local(Folder, s.Key), await Get(web, s.Key, s.Value)); return false; }
       if (at <= when) return false;
       var to = Dir(v) + ".part"; Directory.CreateDirectory(to);
-      var page = await web.GetByteArrayAsync(Site + "?v=" + v); if (!Encoding.UTF8.GetString(page).Contains("\"" + v + "\"")) throw new Exception("page and version differ"); Put(Path.Combine(to, "index.html"), page);
-      foreach (var s in songs) { var f = Local(to, s.Key); if (File.Exists(f) && Print(File.ReadAllBytes(f)) == s.Value) continue; var old = Local(Folder, s.Key); byte[] b = File.Exists(old) ? File.ReadAllBytes(old) : null; if (b == null || Print(b) != s.Value) b = await Get(web, s.Key, s.Value); Put(f, b); }
-      if (Directory.Exists(Dir(v))) Directory.Delete(Dir(v), true); Directory.Move(to, Dir(v)); Ready = v; when = at; Program.Write("state.txt", v + " " + at); Program.Log("new version " + v); return true;
+      var page = await Better(web, raw, "index.html", v, File.ReadAllBytes(Path.Combine(Folder, "index.html")), null) ?? await web.GetByteArrayAsync(Site + "?v=" + v); if (!Encoding.UTF8.GetString(page).Contains("\"" + v + "\"")) throw new Exception("page and version differ"); Put(Path.Combine(to, "index.html"), page);
+      foreach (var s in songs) {
+        var f = Local(to, s.Key); if (File.Exists(f) && Print(File.ReadAllBytes(f)) == s.Value) continue; var old = Local(Folder, s.Key); byte[] b = File.Exists(old) ? File.ReadAllBytes(old) : null;
+        if (b != null && Print(b) == s.Value) { Directory.CreateDirectory(Path.GetDirectoryName(f)); if (File.Exists(f)) File.Delete(f); if (!CreateHardLink(f, old, IntPtr.Zero)) Put(f, b); } // the same file under two names: nothing is written again
+        else Put(f, (b == null ? null : await Better(web, raw, s.Key, s.Value, b, s.Value)) ?? await Get(web, s.Key, s.Value));
+      }
+      if (Directory.Exists(Dir(v))) Directory.Delete(Dir(v), true); Directory.Move(to, Dir(v)); Ready = v; when = at; Program.Write("state.txt", v + " " + at); Program.Log("new version " + v + ", " + got / 1024 + " KB in pieces"); return true;
     }
+  }
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool CreateHardLink(string to, string from, IntPtr no);
+  // Only the changed pieces of a file. Null = fetch it whole.
+  static async Task<byte[]> Better(HttpClient web, HttpClient raw, string f, string v, byte[] old, string want) {
+    try { var l = await web.GetAsync(Site + "parts/" + f + ".txt?v=" + v); if (!l.IsSuccessStatusCode) return null; return await Parts.Build(raw, Site + f + "?v=" + v, await l.Content.ReadAsStringAsync(), old, want, n => Interlocked.Add(ref got, n)); }
+    catch (Exception e) { Program.Log("pieces of " + f + ": " + e.Message); return null; }
+  }
+  // Windows keeps the game's own files packed and unpacks them as they are read: same pictures and sounds, less room. Campaigns (browser\ and saves\) are never touched.
+  public static void Slim() {
+    try {
+      var all = new DirectoryInfo(Folder).GetFiles("*", SearchOption.AllDirectories); var now = Version + " " + all.Length; if (Program.Read("slim.txt") == now) return;
+      var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "compact.exe"), "/c /i /q /exe:lzx /s:\"" + Folder + "\" *") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }); try { p.PriorityClass = ProcessPriorityClass.Idle; } catch { }
+      var t = p.StandardOutput.ReadToEnd(); p.WaitForExit(); Program.Log("packed: " + Regex.Replace(t, "\\s+", " ").Trim()); Program.Write("slim.txt", now); // not tried again for this version, also if the disk can't do it
+    } catch (Exception e) { Program.Log("packing: " + e.Message); }
   }
   static string Local(string d, string f) => Path.Combine(d, f.Replace('/', '\\'));
   static async Task<byte[]> Get(HttpClient web, string f, string print) { var b = await web.GetByteArrayAsync(Site + f + "?v=" + print); if (Print(b) != print) throw new Exception(f + " is not whole"); return b; }
@@ -159,7 +179,7 @@ class Window : Form {
   }
 
   async void Look() { // At the start and every half hour. Without internet nothing happens.
-    while (!closing) { try { if (await Task.Run(() => Files.Look())) Ask("duoApp.fresh()"); } catch (Exception e) { Program.Log("update: " + e.Message); } await Task.Delay(TimeSpan.FromMinutes(30)); }
+    while (!closing) { try { if (await Task.Run(() => Files.Look())) Ask("duoApp.fresh()"); } catch (Exception e) { Program.Log("update: " + e.Message); } await Task.Delay(20000); if (!closing) await Task.Run(() => Files.Slim()); await Task.Delay(TimeSpan.FromMinutes(30)); }
   }
 
   void Heard(object s, CoreWebView2WebMessageReceivedEventArgs e) {
