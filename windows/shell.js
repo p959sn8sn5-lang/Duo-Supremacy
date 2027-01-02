@@ -5,6 +5,7 @@ const say = m => window.chrome.webview.postMessage(m), mine = () => { const o = 
 // Nothing kept at all: a first start, or the campaigns were lost. Program.cs looks for its copy.
 if (!Object.keys(mine()).length) say('empty');
 window.duoApp = {
+  second: true, // this program can open the second window; older ones cannot
   save: () => { const o = mine(); say('saves:' + (Object.keys(o).length ? JSON.stringify(o) : '')); },
   leave: () => { try { dispatchEvent(new Event('pagehide')); } catch {} duoApp.save(); },
   back: b => { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); for (const k in o) localStorage.setItem(k, o[k]); location.reload(); },
