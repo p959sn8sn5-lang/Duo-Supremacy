@@ -8,7 +8,7 @@ let rough = null; const warm = () => { const c = document.createElement('canvas'
 // c: a canvas whose units are map units times 10. One call for each copy of the world that is in view.
 const under = c => { if (!ok('sea')) return; c.imageSmoothingQuality = 'high'; c.drawImage(pix('sea'), 0, 0, MAP.W * 10 + 12, MAP.H * 10); };
 const over = (c, PATH, px, k, seen, much = .8) => { c.save(); c.globalCompositeOperation = 'hard-light'; c.imageSmoothingQuality = 'high';
-  if (ok('relief') && much) { c.globalAlpha = much; c.drawImage(pix('relief'), 0, 0, MAP.W * 10, MAP.H * 10); }
+  if (ok('relief') && much) { c.globalAlpha = much; c.drawImage(pix('relief'), 0, 0, MAP.W * 10, MAP.H * 10); if (globalThis.FINE && FINE.hills(c, much)) k = 0; } // real hills take the place of the rough ground
   if (ok('rough') && k > 1.1) { const all = new Path2D(); for (const id in PATH) if (!seen || seen(id)) all.addPath(PATH[id]); rough ||= c.createPattern(IM.rough, 'repeat'); rough.setTransform(new DOMMatrix().scale(1.15)); c.globalAlpha = Math.min(.5, (k - 1.1) * .5); c.fillStyle = rough; c.fill(all); }
   c.restore(); };
 

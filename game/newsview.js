@@ -3,6 +3,12 @@
 // It also decides whether this device has played before, so that the tutorial is only offered once (ui.js asks WN.played).
 'use strict';
 const ISSUES = [ // n: number. d: date. t: headline. l: [what, a sentence or two about it]
+  { n: 36, d: '2 January 2027', t: 'Finer coasts for big screens, smoother at high speed', l: [
+    ['Finer coasts and hills', 'Zoom in on a big screen: real fjords, bays and mountain ridges now appear. Switch under Settings, Video.'],
+    ['Advice without a hitch', 'Looking at a choice from both sides no longer makes the whole map draw itself again.'],
+    ['Smoother at 16x and 32x', 'Waves, clouds and traffic step aside when your computer falls behind. Settings, Video, "Small moving things" decides.'],
+    ['More painted scenes', 'They now cover every great power of 336 BC.'],
+  ] },
   { n: 35, d: '2 January 2027', t: 'Painted short scenes and realistic units for every age', l: [
     ['Painted short scenes', 'Wars, peace, treaties and new rulers are painted now, and every great power has its own city, people and flag. Ancient times, 2000 and 2040 follow as their pictures are finished.'],
     ['Realistic units for every age', 'From the phalanx to the far future.'],

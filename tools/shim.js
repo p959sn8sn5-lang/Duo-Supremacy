@@ -44,7 +44,7 @@ if (native) {
   window.claude = { hot: { ready: start => Promise.race([ready, new Promise(r => setTimeout(r, 3000))]).then(() => { start(null); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(() => {}))); }) } };
 } else if (location.protocol == 'https:' || location.hostname == 'localhost') {
   navigator.storage?.persist?.().catch(() => {});
-  navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { setTimeout(() => r.active?.postMessage('music'), 4000); setInterval(look, 15 * 60e3); addEventListener('online', look); document.addEventListener('visibilitychange', () => document.hidden || look()); }).catch(() => {});
+  navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { setTimeout(() => r.active?.postMessage({ music: 1, pc: matchMedia('(hover:hover) and (pointer:fine)').matches }), 4000); setInterval(look, 15 * 60e3); addEventListener('online', look); document.addEventListener('visibilitychange', () => document.hidden || look()); }).catch(() => {});
   // A new version is on the phone. On the start screen it opens at once; in a game the player chooses when, and the save carries on.
   // Which ages are being played: the open game first, then every saved campaign. sw.js lets go of pictures and music of the others after a while.
   const ages = () => { try { if (!G.S || !document.getElementById('start').hidden) return; const y = CP.list().map(m => /(\d+)( BC)?\D*$/.exec(m.date)).map(x => x ? x[2] ? -x[1] : +x[1] : NaN); navigator.serviceWorker.controller?.postMessage({ ages: [G.cy(), ...y] }); } catch {} }; setTimeout(ages, 45e3); setInterval(ages, 5 * 60e3);
